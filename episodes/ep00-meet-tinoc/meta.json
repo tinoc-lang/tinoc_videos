@@ -6,8 +6,8 @@
   "voice": "en-US-AndrewNeural",
   "rate": "+0%",
   "pitch": "+0Hz",
-  "youtubeTitle": "This New C11-Compiled Language Has Zero Hidden Allocations #tinoc #programming #shorts",
-  "youtubeDescription": "Meet Tinoc (beta-v1.0-p1): a procedural systems language that compiles to clean C11/C23, catches null references at compile time, and gives you explicit allocators with defer.\n\nAll code & diagnostics verified with the real tinoc beta-v1.0-p1 compiler.\nOfficial repo: https://github.com/tinoc-lang/tinoc.git\n\nFollow for all 70 sixty-second Shorts covering every chapter of The Tinoc Programming Book!",
+  "youtubeTitle": "This New C11-Compiled Language Runs in 11ms (Zero Hidden Allocations) #tinoc #programming #shorts",
+  "youtubeDescription": "Meet Tinoc (beta-v1.0-p1): a procedural systems language that compiles to clean C11/C23, ships with a builtin libtcc JIT, catches null references at compile time, and gives you explicit allocators with defer.\n\nImportant Links:\n- Official Tinoc Compiler & Docs: https://github.com/tinoc-lang/tinoc\n- The Tinoc Programming Book (70 Shorts Series): https://github.com/tinoc-lang/tinoc\n\nAll code & diagnostics verified against the real tinoc beta-v1.0-p1 compiler.\nFollow for EP 01 tomorrow (Chapter 1: First Tinoc Program)!",
   "tags": [
     "tinoc",
     "programming",

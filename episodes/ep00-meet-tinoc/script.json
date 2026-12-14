@@ -7,7 +7,7 @@
       "filename": "main.tnc",
       "code": "import std.io;\n\nproc main(): i32 {\n    io.printlnf(\"Hello, {}!\", \"Tinoc\");\n    return 0;\n}",
       "highlightLines": [3],
-      "terminal": "tinoc[RUN]: main.tnc\n  ╭─[ debug · builtin ]\n  ├─ front    9.47 ms  lex · parse · sema\n  ├─ cc       2.15 ms  <jit>\n  ╰─ ok      11.62 ms\nHello, Tinoc!",
+      "terminal": "tinoc[RUN]: main.tnc\n  ╭─[ debug · builtin ]\n  ├─ front    9.47 ms  lex · parse · sema · codegen\n  ├─ cc       2.15 ms  <jit>\n  ╰─ ok      11.62 ms\nHello, Tinoc!",
       "terminalTone": "ok",
       "narration": "What if a language compiled to pure C eleven in eleven milliseconds, had zero hidden allocations, and caught null pointers before your code even ran?",
       "pause_after": 0.22
@@ -19,7 +19,7 @@
       "filename": "pointers.tnc",
       "code": "mut score: i32 = 50;\n\n// Non-null reference (.&)\nlet r: &mut i32 = &mut score;\nr.& += 10;\n\n// Nullable raw pointer (.*)\nlet p: *i32 = &raw score;",
       "highlightLines": [3, 4],
-      "terminal": "tinoc[RUN]: pointers.tnc\n  ╭─[ debug · builtin ]\n  ╰─ ok      10.84 ms\nscore = 60",
+      "terminal": "tinoc[RUN]: pointers.tnc\n  ╭─[ debug · builtin ]\n  ├─ front    9.32 ms  lex · parse · sema · codegen\n  ├─ cc       2.10 ms  <jit>\n  ╰─ ok      11.42 ms\nscore = 60",
       "terminalTone": "ok",
       "narration": "Meet Tinoc. Non-null references use dot-ampersand, and nullable raw pointers use dot-star, so you always know what can be null.",
       "pause_after": 0.22
@@ -31,7 +31,7 @@
       "filename": "fail_null.tnc",
       "code": "proc main(): i32 {\n    let bad: &i32 = nullptr;\n    return 0;\n}",
       "highlightLines": [1],
-      "terminal": "error[TYPE]: type mismatch in initializer\n  ╭─[ fail_null.tnc:2:21 ]\n2 │     let bad: &i32 = nullptr;\n  │                     ^^^^^^^ cannot assign\n  ╰─ note: references are always non-null",
+      "terminal": "error[TYPE]: type mismatch in initializer\n  ╭─[ fail_null.tnc:2:21 ]\n2 │     let bad: &i32 = nullptr;\n  │     ──────┬──────   ^^^^^^^ cannot assign 'nullptr' to a reference\n  │           ╰── variable declared here\n  ├─ found:    nullptr\n  ├─ expected: &i32\n  ╰─ note:     references are always non-null in Tinoc",
       "terminalTone": "error",
       "narration": "Try putting null pointer into a reference, and Tinoc catches the bug right at compile time with a clean diagnostic.",
       "pause_after": 0.24
@@ -43,7 +43,7 @@
       "filename": "arena.tnc",
       "code": "import std.mem;\n\nproc work(): void {\n    mut a = mem.Arena.create(mem.kb(64));\n    defer a.destroy();\n\n    let buf = a.alloc_slice(u8, 1024);\n}",
       "highlightLines": [3, 4],
-      "terminal": "tinoc[RUN]: arena.tnc\n  ╭─[ debug · builtin ]\n  ╰─ ok      11.12 ms\nallocated 1024 bytes",
+      "terminal": "tinoc[RUN]: arena.tnc\n  ╭─[ debug · builtin ]\n  ├─ front    9.85 ms  lex · parse · sema · codegen\n  ├─ cc       2.12 ms  <jit>\n  ╰─ ok      11.97 ms\nallocated 1024 bytes",
       "terminalTone": "ok",
       "narration": "There is no garbage collector and no hidden destructors. Pair any allocator with defer, and cleanup runs automatically on every exit path.",
       "pause_after": 0.22
@@ -55,7 +55,7 @@
       "filename": "interop.tnc",
       "code": "extern import c {\n    <math.h>;\n}\n\nproc max_of(a: $T, b: $T): $T {\n    if a > b { return a; }\n    return b;\n}",
       "highlightLines": [0, 4],
-      "terminal": "tinoc[RUN]: interop.tnc\n  ╭─[ debug · builtin ]\n  ╰─ ok      10.95 ms\nmax = 42",
+      "terminal": "tinoc[RUN]: interop.tnc\n  ╭─[ debug · builtin ]\n  ├─ front    9.60 ms  lex · parse · sema · codegen\n  ├─ cc       2.15 ms  <jit>\n  ╰─ ok      11.75 ms\nmax = 42",
       "terminalTone": "info",
       "narration": "Generics use dollar-T with zero angle brackets, and extern import lets you call C headers directly with zero wrapper code.",
       "pause_after": 0.22
@@ -67,9 +67,9 @@
       "filename": "toolchain.sh",
       "code": "tinoc new app     // scaffold project\ntinoc run         // 11ms builtin JIT\ntinoc test --all  // built-in #test\ntinoc fmt && lsp  // formatter + LSP",
       "highlightLines": [0, 1, 2, 3],
-      "terminal": "EP 01 Tomorrow → Chapter 1: First Program\ngithub.com/tinoc-lang/tinoc",
+      "terminal": "EP 01 Tomorrow → Chapter 1: First Program\nSee Description for important links ↓\ngithub.com/tinoc-lang/tinoc",
       "terminalTone": "ok",
-      "narration": "One tiny binary gives you a just-in-time compiler, test runner, formatter, and L-S-P. I am teaching all of Tinoc in seventy Shorts, so follow for Chapter one tomorrow.",
+      "narration": "One tiny binary gives you a just-in-time compiler, test runner, formatter, and L-S-P. I am teaching all of Tinoc in seventy Shorts—follow for Chapter one tomorrow, and see the description for important links.",
       "pause_after": 0.45
     }
   ]

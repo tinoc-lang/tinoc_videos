@@ -67,11 +67,11 @@ function computeCodeCardHeight(code: string, isWide: boolean): number {
 function computeTerminalFontSize(terminal: string, isWide: boolean): number {
   const maxLen = Math.max(1, ...terminal.split('\n').map((line) => line.length));
   if (isWide) {
-    return maxLen <= 58 ? 23 : 19;
+    return maxLen <= 60 ? 22 : 18;
   }
   if (maxLen <= 44) return 21;
   if (maxLen <= 50) return 19;
-  if (maxLen <= 56) return 17;
+  if (maxLen <= 58) return 17;
   return 15;
 }
 
