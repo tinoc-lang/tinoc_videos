@@ -1,0 +1,24 @@
+{
+  "name": "tinoc-videos",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Programmatic YouTube Shorts & tutorial video engine for the Tinoc Programming Language (Revideo + edge-tts + GitHub Actions).",
+  "scripts": {
+    "editor": "vite",
+    "render": "node scripts/render.mjs",
+    "render:force": "node scripts/render.mjs --force",
+    "check:changed": "python3 scripts/detect_changed.py",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@revideo/2d": "^0.10.4",
+    "@revideo/core": "^0.10.4",
+    "@revideo/renderer": "^0.10.4",
+    "@revideo/vite-plugin": "^0.10.4"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "vite": "^5.4.11"
+  }
+}

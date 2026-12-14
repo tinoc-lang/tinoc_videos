@@ -1,0 +1,21 @@
+{
+  "slug": "ep00-meet-tinoc",
+  "episodeBadge": "EP 00 · MEET TINOC",
+  "title": "C's Speed, Zero Hidden Allocations — Meet Tinoc",
+  "format": "short",
+  "voice": "en-US-AndrewNeural",
+  "rate": "+10%",
+  "pitch": "+0Hz",
+  "youtubeTitle": "This New C-Compiled Language Runs in 11ms (Zero Hidden Allocations) #tinoc #programming #shorts",
+  "youtubeDescription": "Meet Tinoc (beta-v1.0-p1): a procedural systems language that compiles to clean C11/C23, ships with builtin libtcc JIT, catches null references at compile time, and gives you explicit allocators with defer.\n\nOfficial repo: https://github.com/tinoc-lang/tinoc.git\n\nFollow for all 70 sixty-second Shorts covering every chapter of The Tinoc Programming Book!",
+  "tags": [
+    "tinoc",
+    "programming",
+    "systems programming",
+    "c",
+    "rust",
+    "zig",
+    "compiler",
+    "coding shorts"
+  ]
+}
