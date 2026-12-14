@@ -1,0 +1,76 @@
+{
+  "beats": [
+    {
+      "id": "hook",
+      "badge": "EP 01 · CHAPTER 1 (PART 1)",
+      "headline": "Run Your First\nTinoc Program in 10s.",
+      "filename": "install.sh",
+      "code": "git clone https://github.com/tinoc-lang/tinoc\ncd tinoc && ./install.sh\ntinoc --version",
+      "highlightLines": [2],
+      "terminal": "$ tinoc --version\ntinoc beta-v1.0-p1",
+      "terminalTone": "ok",
+      "narration": "Welcome to Chapter one, Part one. Most C languages force you to install a huge compiler first, but Tinoc installs in seconds with a built-in C compiler right inside one binary.",
+      "pause_after": 0.22
+    },
+    {
+      "id": "hello_code",
+      "badge": "LISTING 1.1 · 01_hello.tnc",
+      "headline": "Every Program Starts\nInside proc main().",
+      "filename": "01_hello.tnc",
+      "code": "import std.io;\n\nproc main(): i32 {\n    io.println(\"Hello, Tinoc!\");\n    io.printlnf(\"Welcome to {}.\", \"Tinoc\");\n    return 0;\n}",
+      "highlightLines": [2],
+      "terminal": "",
+      "terminalTone": "info",
+      "narration": "Every Tinoc file ends in dot-t-n-c. Import standard I-O at the top, and write proc main returning an i thirty-two exit code.",
+      "pause_after": 0.22
+    },
+    {
+      "id": "run_jit",
+      "badge": "BUILTIN LIBTCC JIT",
+      "headline": "Runs From Memory.\nZero Disk Cache Needed.",
+      "filename": "01_hello.tnc",
+      "code": "import std.io;\n\nproc main(): i32 {\n    io.println(\"Hello, Tinoc!\");\n    io.printlnf(\"Welcome to {}.\", \"Tinoc\");\n    return 0;\n}",
+      "highlightLines": [3, 4],
+      "terminal": "tinoc[RUN]: 01_hello.tnc\n  ╭─[ debug · builtin ]\n  ├─ front    9.47 ms  lex · parse · sema · codegen\n  ├─ cc       2.15 ms  <jit>\n  ╰─ ok      11.62 ms\nHello, Tinoc!\nWelcome to Tinoc.",
+      "terminalTone": "ok",
+      "narration": "Run tinoc run, and its built-in lib-t-c-c compiler executes your code straight from memory via J-I-T in eleven milliseconds.",
+      "pause_after": 0.22
+    },
+    {
+      "id": "cc_release",
+      "badge": "DEBUG JIT VS GCC / CLANG",
+      "headline": "Debug with JIT.\nShip with Clang or GCC.",
+      "filename": "backends.sh",
+      "code": "tinoc run 01_hello.tnc             // libtcc JIT\ntinoc run --cc gcc 01_hello.tnc    // .tinoc/bin\ntinoc build --release 01_hello.tnc // -O2 native",
+      "highlightLines": [1, 2],
+      "terminal": "tinoc[RUN]: 01_hello.tnc\n  ╭─[ debug · gcc ]\n  ├─ front   14.70 ms  lex · parse · sema · codegen\n  ├─ cc      86.83 ms  .tinoc/bin/01_hello\n  ╰─ ok     101.53 ms",
+      "terminalTone": "info",
+      "narration": "Use the fast J-I-T while coding, or pass C-C gcc or release mode to compile a cached, optimized native binary.",
+      "pause_after": 0.22
+    },
+    {
+      "id": "tinoc_check",
+      "badge": "PRO TIP · TINOC CHECK",
+      "headline": "Catch Missing Semicolons\nin Milliseconds.",
+      "filename": "bad_hello.tnc",
+      "code": "import std.io;\n\nproc main(): i32 {\n    io.println(\"Hello, Tinoc!\")\n    return 0;\n}",
+      "highlightLines": [3],
+      "terminal": "error[PARSE]: expected ';'\n  ╭─[ bad_hello.tnc:5:5 ]\n4 │     io.println(\"Hello, Tinoc!\")\n5 │     return 0;\n  │     ^^^^^^ expected ';'\n  ├─ found:    'return'\n  ╰─ expected: ';'",
+      "terminalTone": "error",
+      "narration": "While editing, tinoc check skips C compilation and catches syntax mistakes like a missing semicolon in milliseconds.",
+      "pause_after": 0.24
+    },
+    {
+      "id": "cta",
+      "badge": "NEXT · CHAPTER 1 (PART 2)",
+      "headline": "Next Up: Exit Codes\n& All CLI Commands.",
+      "filename": "next_episode.sh",
+      "code": "tinoc new my_app     // scaffold project\ntinoc check app.tnc  // fast type check\ntinoc emit app.tnc   // inspect C11 output",
+      "highlightLines": [0, 1, 2],
+      "terminal": "EP 02 Tomorrow → Ch. 1 (Part 2): Exit Codes & CLI\nSee Description for important links ↓\ngithub.com/tinoc-lang/tinoc",
+      "terminalTone": "ok",
+      "narration": "Follow for Part two tomorrow on exit codes and the full C-L-I, and see the description for important links.",
+      "pause_after": 0.45
+    }
+  ]
+}

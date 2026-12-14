@@ -106,6 +106,15 @@ CAPTION_RESTORE = {
     "l-s-p": "LSP",
     "l-s-p.": "LSP.",
     "l-s-p,": "LSP,",
+    "c-l-i": "CLI",
+    "c-l-i,": "CLI,",
+    "c-l-i.": "CLI.",
+    "lib-t-c-c": "libtcc",
+    "j-i-t": "JIT",
+    "dot-t-n-c": ".tnc",
+    "dot-t-n-c.": ".tnc.",
+    "i-o": "IO",
+    "c-c": "--cc",
 }
 
 
