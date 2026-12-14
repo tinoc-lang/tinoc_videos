@@ -11,14 +11,16 @@ Your First Tinoc Program in 11ms (Builtin C Compiler!) #tinoc #shorts
 
 ## 3. Description
 ```text
-Chapter 1 (Part 1) of The Tinoc Programming Book: how Tinoc installs in seconds with a built-in libtcc JIT compiler, runs your first .tnc program in 11ms, and catches missing semicolons with tinoc check.
+Chapter 1 (Part 1) of The Tinoc Programming Book: how Tinoc installs in seconds with a built-in Tiny C compiler, runs your first program from memory in 11ms, and catches missing semicolons with tinoc check.
+
+This Short series summarizes The Tinoc Programming Book — every chapter is covered in 2 fast episodes (70 Shorts total).
 
 Important Links:
-- Official Tinoc Compiler & Docs: https://github.com/tinoc-lang/tinoc
-- The Tinoc Programming Book (70 Shorts Series): https://github.com/tinoc-lang/tinoc
+- Full Book (PDF, Website & Code): https://github.com/tinoc-lang/tinoc_book
+- Official Tinoc Compiler: https://github.com/tinoc-lang/tinoc
 
 All code & diagnostics verified against the real tinoc beta-v1.0-p1 compiler.
-Follow for EP 02 tomorrow: Chapter 1 (Part 2) — Exit Codes & Full CLI!
+Follow for EP 02 tomorrow: Chapter 1 (Part 2) — Exit Codes & Core Commands!
 
 #tinoc #programming #coding #systemsprogramming #clang #rustlang #zig #compilers #shorts
 ```

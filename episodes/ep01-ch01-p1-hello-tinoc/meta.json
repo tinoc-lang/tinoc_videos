@@ -7,7 +7,7 @@
   "rate": "+0%",
   "pitch": "+0Hz",
   "youtubeTitle": "Your First Tinoc Program in 11ms (Builtin C Compiler!) #tinoc #shorts",
-  "youtubeDescription": "Chapter 1 (Part 1) of The Tinoc Programming Book: how Tinoc installs in seconds with a built-in libtcc JIT compiler, runs your first .tnc program in 11ms, and catches missing semicolons with tinoc check.\n\nImportant Links:\n- Official Tinoc Compiler & Docs: https://github.com/tinoc-lang/tinoc\n- The Tinoc Programming Book (70 Shorts Series): https://github.com/tinoc-lang/tinoc\n\nAll code & diagnostics verified against the real tinoc beta-v1.0-p1 compiler.\nFollow for EP 02 tomorrow: Chapter 1 (Part 2) — Exit Codes & Full CLI!\n\n#tinoc #programming #coding #systemsprogramming #clang #rustlang #zig #compilers #shorts",
+  "youtubeDescription": "Chapter 1 (Part 1) of The Tinoc Programming Book: how Tinoc installs in seconds with a built-in Tiny C compiler, runs your first program from memory in 11ms, and catches missing semicolons with tinoc check.\n\nThis Short series summarizes The Tinoc Programming Book — every chapter is covered in 2 fast episodes (70 Shorts total).\n\nImportant Links:\n- Full Book (PDF, Website & Code): https://github.com/tinoc-lang/tinoc_book\n- Official Tinoc Compiler: https://github.com/tinoc-lang/tinoc\n\nAll code & diagnostics verified against the real tinoc beta-v1.0-p1 compiler.\nFollow for EP 02 tomorrow: Chapter 1 (Part 2) — Exit Codes & Core Commands!\n\n#tinoc #programming #coding #systemsprogramming #clang #rustlang #zig #compilers #shorts",
   "tags": [
     "tinoc",
     "tinoc tutorial",

@@ -1,6 +1,6 @@
 {
   "slug": "ep01-ch01-p1-hello-tinoc",
-  "sourceHash": "e0e3bf20b98b670cb4e3451003b4bad406702bbd2bf1f75d622ff62afaf37b46",
+  "sourceHash": "9f95c32431948f3b7a4933e7b992c922258c8548d87c5bac848b86059ce245f6",
   "meta": {
     "slug": "ep01-ch01-p1-hello-tinoc",
     "episodeBadge": "EP 01 \u00b7 CHAPTER 1 (PART 1)",
@@ -10,7 +10,7 @@
     "rate": "+0%",
     "pitch": "+0Hz",
     "youtubeTitle": "Your First Tinoc Program in 11ms (Builtin C Compiler!) #tinoc #shorts",
-    "youtubeDescription": "Chapter 1 (Part 1) of The Tinoc Programming Book: how Tinoc installs in seconds with a built-in libtcc JIT compiler, runs your first .tnc program in 11ms, and catches missing semicolons with tinoc check.\n\nImportant Links:\n- Official Tinoc Compiler & Docs: https://github.com/tinoc-lang/tinoc\n- The Tinoc Programming Book (70 Shorts Series): https://github.com/tinoc-lang/tinoc\n\nAll code & diagnostics verified against the real tinoc beta-v1.0-p1 compiler.\nFollow for EP 02 tomorrow: Chapter 1 (Part 2) \u2014 Exit Codes & Full CLI!\n\n#tinoc #programming #coding #systemsprogramming #clang #rustlang #zig #compilers #shorts",
+    "youtubeDescription": "Chapter 1 (Part 1) of The Tinoc Programming Book: how Tinoc installs in seconds with a built-in Tiny C compiler, runs your first program from memory in 11ms, and catches missing semicolons with tinoc check.\n\nThis Short series summarizes The Tinoc Programming Book \u2014 every chapter is covered in 2 fast episodes (70 Shorts total).\n\nImportant Links:\n- Full Book (PDF, Website & Code): https://github.com/tinoc-lang/tinoc_book\n- Official Tinoc Compiler: https://github.com/tinoc-lang/tinoc\n\nAll code & diagnostics verified against the real tinoc beta-v1.0-p1 compiler.\nFollow for EP 02 tomorrow: Chapter 1 (Part 2) \u2014 Exit Codes & Core Commands!\n\n#tinoc #programming #coding #systemsprogramming #clang #rustlang #zig #compilers #shorts",
     "tags": [
       "tinoc",
       "tinoc tutorial",
@@ -26,7 +26,7 @@
     ]
   },
   "audioSrc": "/audio/ep01-ch01-p1-hello-tinoc.mp3",
-  "totalDuration": 47.3975,
+  "totalDuration": 52.26,
   "beats": [
     {
       "id": "hook",
@@ -677,8 +677,8 @@
     },
     {
       "id": "cta",
-      "badge": "NEXT \u00b7 CHAPTER 1 (PART 2)",
-      "headline": "Next Up: Exit Codes\n& All CLI Commands.",
+      "badge": "TINOC BOOK \u00b7 2 EPISODES / CHAPTER",
+      "headline": "2 Shorts Per Chapter.\nRead the Full Book Free.",
       "filename": "next_episode.sh",
       "code": "tinoc new my_app     // scaffold project\ntinoc check app.tnc  // fast type check\ntinoc emit app.tnc   // inspect C11 output",
       "highlightLines": [
@@ -686,108 +686,173 @@
         1,
         2
       ],
-      "terminal": "EP 02 Tomorrow \u2192 Ch. 1 (Part 2): Exit Codes & CLI\nSee Description for important links \u2193\ngithub.com/tinoc-lang/tinoc",
+      "terminal": "EP 02 Tomorrow \u2192 Ch. 1 (Part 2): Exit Codes & CLI\nFull chapter (PDF & Website) \u2192 tinoc_book repo\ngithub.com/tinoc-lang/tinoc_book",
       "terminalTone": "ok",
-      "narration": "Follow for Part two tomorrow on exit codes and all Tinoc commands, and see the description for important links.",
+      "narration": "This series follows the Tinoc book, summarizing each chapter in two short episodes. For the complete chapter, check the tinoc book repo for the PDF and website\u2014links are in the description.",
       "pause_after": 0.45,
       "start": 40.6325,
-      "duration": 6.765,
-      "speech_duration": 6.315,
+      "duration": 11.6275,
+      "speech_duration": 11.1775,
       "words": [
         {
-          "word": "Follow",
+          "word": "This",
           "start": 40.7325,
-          "end": 41.17
+          "end": 40.995
         },
         {
-          "word": "for",
-          "start": 41.1825,
-          "end": 41.3325
+          "word": "series",
+          "start": 41.0075,
+          "end": 41.32
         },
         {
-          "word": "Part",
-          "start": 41.345,
-          "end": 41.6325
-        },
-        {
-          "word": "two",
-          "start": 41.645,
-          "end": 41.845
-        },
-        {
-          "word": "tomorrow",
-          "start": 41.8575,
-          "end": 42.3075
-        },
-        {
-          "word": "on",
-          "start": 42.32,
-          "end": 42.4575
-        },
-        {
-          "word": "exit",
-          "start": 42.4825,
-          "end": 42.7575
-        },
-        {
-          "word": "codes",
-          "start": 42.77,
-          "end": 43.2575
-        },
-        {
-          "word": "and",
-          "start": 43.32,
-          "end": 43.4575
-        },
-        {
-          "word": "all",
-          "start": 43.47,
-          "end": 43.6325
-        },
-        {
-          "word": "Tinoc",
-          "start": 43.645,
-          "end": 43.97
-        },
-        {
-          "word": "commands",
-          "start": 43.9825,
-          "end": 44.57
-        },
-        {
-          "word": "and",
-          "start": 44.795,
-          "end": 44.9075
-        },
-        {
-          "word": "see",
-          "start": 44.92,
-          "end": 45.12
+          "word": "follows",
+          "start": 41.3325,
+          "end": 41.695
         },
         {
           "word": "the",
-          "start": 45.1325,
-          "end": 45.2075
+          "start": 41.7075,
+          "end": 41.8075
         },
         {
-          "word": "description",
-          "start": 45.22,
-          "end": 45.77
+          "word": "Tinoc",
+          "start": 41.82,
+          "end": 42.195
+        },
+        {
+          "word": "book",
+          "start": 42.2075,
+          "end": 42.47
+        },
+        {
+          "word": "summarizing",
+          "start": 42.7325,
+          "end": 43.32
+        },
+        {
+          "word": "each",
+          "start": 43.3325,
+          "end": 43.5075
+        },
+        {
+          "word": "chapter",
+          "start": 43.52,
+          "end": 43.945
+        },
+        {
+          "word": "in",
+          "start": 43.9575,
+          "end": 44.095
+        },
+        {
+          "word": "two",
+          "start": 44.1075,
+          "end": 44.37
+        },
+        {
+          "word": "short",
+          "start": 44.3825,
+          "end": 44.695
+        },
+        {
+          "word": "episodes",
+          "start": 44.7075,
+          "end": 45.345
+        },
+        {
+          "word": "For",
+          "start": 45.7075,
+          "end": 45.9075
+        },
+        {
+          "word": "the",
+          "start": 45.92,
+          "end": 45.995
+        },
+        {
+          "word": "complete",
+          "start": 46.0075,
+          "end": 46.42
+        },
+        {
+          "word": "chapter",
+          "start": 46.4325,
+          "end": 46.9325
+        },
+        {
+          "word": "check",
+          "start": 47.2325,
+          "end": 47.445
+        },
+        {
+          "word": "the",
+          "start": 47.4575,
+          "end": 47.545
+        },
+        {
+          "word": "Tinoc",
+          "start": 47.5575,
+          "end": 47.9325
+        },
+        {
+          "word": "book",
+          "start": 47.945,
+          "end": 48.1575
+        },
+        {
+          "word": "repo",
+          "start": 48.17,
+          "end": 48.5825
         },
         {
           "word": "for",
-          "start": 45.7825,
-          "end": 45.9575
+          "start": 48.595,
+          "end": 48.7075
         },
         {
-          "word": "important",
-          "start": 45.97,
-          "end": 46.395
+          "word": "the",
+          "start": 48.72,
+          "end": 48.795
+        },
+        {
+          "word": "PDF",
+          "start": 48.8075,
+          "end": 49.5325
+        },
+        {
+          "word": "and",
+          "start": 49.6825,
+          "end": 49.795
+        },
+        {
+          "word": "website",
+          "start": 49.8075,
+          "end": 50.32
         },
         {
           "word": "links",
-          "start": 46.4075,
-          "end": 46.8075
+          "start": 50.5575,
+          "end": 50.82
+        },
+        {
+          "word": "are",
+          "start": 50.8325,
+          "end": 50.945
+        },
+        {
+          "word": "in",
+          "start": 50.9575,
+          "end": 51.0325
+        },
+        {
+          "word": "the",
+          "start": 51.045,
+          "end": 51.12
+        },
+        {
+          "word": "description",
+          "start": 51.1325,
+          "end": 51.67
         }
       ]
     }
@@ -1586,9 +1651,9 @@
       ]
     },
     {
-      "text": "in milliseconds Follow",
+      "text": "in milliseconds This",
       "start": 39.415,
-      "end": 41.17,
+      "end": 40.995,
       "words": [
         {
           "word": "in",
@@ -1601,141 +1666,241 @@
           "end": 40.2525
         },
         {
-          "word": "Follow",
+          "word": "This",
           "start": 40.7325,
-          "end": 41.17
+          "end": 40.995
         }
       ]
     },
     {
-      "text": "for Part two",
-      "start": 41.1825,
-      "end": 41.845,
+      "text": "series follows the",
+      "start": 41.0075,
+      "end": 41.8075,
       "words": [
         {
-          "word": "for",
-          "start": 41.1825,
-          "end": 41.3325
+          "word": "series",
+          "start": 41.0075,
+          "end": 41.32
         },
         {
-          "word": "Part",
-          "start": 41.345,
-          "end": 41.6325
-        },
-        {
-          "word": "two",
-          "start": 41.645,
-          "end": 41.845
-        }
-      ]
-    },
-    {
-      "text": "tomorrow on exit",
-      "start": 41.8575,
-      "end": 42.7575,
-      "words": [
-        {
-          "word": "tomorrow",
-          "start": 41.8575,
-          "end": 42.3075
-        },
-        {
-          "word": "on",
-          "start": 42.32,
-          "end": 42.4575
-        },
-        {
-          "word": "exit",
-          "start": 42.4825,
-          "end": 42.7575
-        }
-      ]
-    },
-    {
-      "text": "codes and all",
-      "start": 42.77,
-      "end": 43.6325,
-      "words": [
-        {
-          "word": "codes",
-          "start": 42.77,
-          "end": 43.2575
-        },
-        {
-          "word": "and",
-          "start": 43.32,
-          "end": 43.4575
-        },
-        {
-          "word": "all",
-          "start": 43.47,
-          "end": 43.6325
-        }
-      ]
-    },
-    {
-      "text": "Tinoc commands and",
-      "start": 43.645,
-      "end": 44.9075,
-      "words": [
-        {
-          "word": "Tinoc",
-          "start": 43.645,
-          "end": 43.97
-        },
-        {
-          "word": "commands",
-          "start": 43.9825,
-          "end": 44.57
-        },
-        {
-          "word": "and",
-          "start": 44.795,
-          "end": 44.9075
-        }
-      ]
-    },
-    {
-      "text": "see the description",
-      "start": 44.92,
-      "end": 45.77,
-      "words": [
-        {
-          "word": "see",
-          "start": 44.92,
-          "end": 45.12
+          "word": "follows",
+          "start": 41.3325,
+          "end": 41.695
         },
         {
           "word": "the",
-          "start": 45.1325,
-          "end": 45.2075
-        },
-        {
-          "word": "description",
-          "start": 45.22,
-          "end": 45.77
+          "start": 41.7075,
+          "end": 41.8075
         }
       ]
     },
     {
-      "text": "for important links",
-      "start": 45.7825,
-      "end": 46.8075,
+      "text": "Tinoc book summarizing",
+      "start": 41.82,
+      "end": 43.32,
+      "words": [
+        {
+          "word": "Tinoc",
+          "start": 41.82,
+          "end": 42.195
+        },
+        {
+          "word": "book",
+          "start": 42.2075,
+          "end": 42.47
+        },
+        {
+          "word": "summarizing",
+          "start": 42.7325,
+          "end": 43.32
+        }
+      ]
+    },
+    {
+      "text": "each chapter in",
+      "start": 43.3325,
+      "end": 44.095,
+      "words": [
+        {
+          "word": "each",
+          "start": 43.3325,
+          "end": 43.5075
+        },
+        {
+          "word": "chapter",
+          "start": 43.52,
+          "end": 43.945
+        },
+        {
+          "word": "in",
+          "start": 43.9575,
+          "end": 44.095
+        }
+      ]
+    },
+    {
+      "text": "two short episodes",
+      "start": 44.1075,
+      "end": 45.345,
+      "words": [
+        {
+          "word": "two",
+          "start": 44.1075,
+          "end": 44.37
+        },
+        {
+          "word": "short",
+          "start": 44.3825,
+          "end": 44.695
+        },
+        {
+          "word": "episodes",
+          "start": 44.7075,
+          "end": 45.345
+        }
+      ]
+    },
+    {
+      "text": "For the complete",
+      "start": 45.7075,
+      "end": 46.42,
+      "words": [
+        {
+          "word": "For",
+          "start": 45.7075,
+          "end": 45.9075
+        },
+        {
+          "word": "the",
+          "start": 45.92,
+          "end": 45.995
+        },
+        {
+          "word": "complete",
+          "start": 46.0075,
+          "end": 46.42
+        }
+      ]
+    },
+    {
+      "text": "chapter check the",
+      "start": 46.4325,
+      "end": 47.545,
+      "words": [
+        {
+          "word": "chapter",
+          "start": 46.4325,
+          "end": 46.9325
+        },
+        {
+          "word": "check",
+          "start": 47.2325,
+          "end": 47.445
+        },
+        {
+          "word": "the",
+          "start": 47.4575,
+          "end": 47.545
+        }
+      ]
+    },
+    {
+      "text": "Tinoc book repo",
+      "start": 47.5575,
+      "end": 48.5825,
+      "words": [
+        {
+          "word": "Tinoc",
+          "start": 47.5575,
+          "end": 47.9325
+        },
+        {
+          "word": "book",
+          "start": 47.945,
+          "end": 48.1575
+        },
+        {
+          "word": "repo",
+          "start": 48.17,
+          "end": 48.5825
+        }
+      ]
+    },
+    {
+      "text": "for the PDF",
+      "start": 48.595,
+      "end": 49.5325,
       "words": [
         {
           "word": "for",
-          "start": 45.7825,
-          "end": 45.9575
+          "start": 48.595,
+          "end": 48.7075
         },
         {
-          "word": "important",
-          "start": 45.97,
-          "end": 46.395
+          "word": "the",
+          "start": 48.72,
+          "end": 48.795
+        },
+        {
+          "word": "PDF",
+          "start": 48.8075,
+          "end": 49.5325
+        }
+      ]
+    },
+    {
+      "text": "and website links",
+      "start": 49.6825,
+      "end": 50.82,
+      "words": [
+        {
+          "word": "and",
+          "start": 49.6825,
+          "end": 49.795
+        },
+        {
+          "word": "website",
+          "start": 49.8075,
+          "end": 50.32
         },
         {
           "word": "links",
-          "start": 46.4075,
-          "end": 46.8075
+          "start": 50.5575,
+          "end": 50.82
+        }
+      ]
+    },
+    {
+      "text": "are in the",
+      "start": 50.8325,
+      "end": 51.12,
+      "words": [
+        {
+          "word": "are",
+          "start": 50.8325,
+          "end": 50.945
+        },
+        {
+          "word": "in",
+          "start": 50.9575,
+          "end": 51.0325
+        },
+        {
+          "word": "the",
+          "start": 51.045,
+          "end": 51.12
+        }
+      ]
+    },
+    {
+      "text": "description",
+      "start": 51.1325,
+      "end": 51.67,
+      "words": [
+        {
+          "word": "description",
+          "start": 51.1325,
+          "end": 51.67
         }
       ]
     }
