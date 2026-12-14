@@ -1,6 +1,6 @@
 {
   "slug": "ep01-ch01-p1-hello-tinoc",
-  "sourceHash": "e48beda7348905a0add1febf7bd8df45e52cc921656550d5c9780dc7c63a4300",
+  "sourceHash": "e0e3bf20b98b670cb4e3451003b4bad406702bbd2bf1f75d622ff62afaf37b46",
   "meta": {
     "slug": "ep01-ch01-p1-hello-tinoc",
     "episodeBadge": "EP 01 \u00b7 CHAPTER 1 (PART 1)",
@@ -26,7 +26,7 @@
     ]
   },
   "audioSrc": "/audio/ep01-ch01-p1-hello-tinoc.mp3",
-  "totalDuration": 48.3975,
+  "totalDuration": 47.3975,
   "beats": [
     {
       "id": "hook",
@@ -39,11 +39,11 @@
       ],
       "terminal": "$ tinoc --version\ntinoc beta-v1.0-p1",
       "terminalTone": "ok",
-      "narration": "Welcome to Chapter one, Part one. Most C languages force you to install a huge compiler first, but Tinoc installs in seconds with a built-in C compiler right inside one binary.",
+      "narration": "Welcome to Chapter one, Part one. Most C languages make you install a giant compiler first, but Tinoc installs in seconds with a built-in C compiler right inside one binary.",
       "pause_after": 0.22,
       "start": 0.0,
-      "duration": 10.86,
-      "speech_duration": 10.64,
+      "duration": 10.6225,
+      "speech_duration": 10.4025,
       "words": [
         {
           "word": "Welcome",
@@ -88,117 +88,112 @@
         {
           "word": "languages",
           "start": 2.7625,
-          "end": 3.25
+          "end": 3.2625
         },
         {
-          "word": "force",
-          "start": 3.2625,
-          "end": 3.6
+          "word": "make",
+          "start": 3.275,
+          "end": 3.45
         },
         {
           "word": "you",
-          "start": 3.6125,
-          "end": 3.6875
-        },
-        {
-          "word": "to",
-          "start": 3.7,
-          "end": 3.8
+          "start": 3.4625,
+          "end": 3.575
         },
         {
           "word": "install",
-          "start": 3.8125,
-          "end": 4.2375
+          "start": 3.5875,
+          "end": 4.05
         },
         {
           "word": "a",
-          "start": 4.25,
-          "end": 4.2875
+          "start": 4.0625,
+          "end": 4.1
         },
         {
-          "word": "huge",
-          "start": 4.3,
-          "end": 4.775
+          "word": "giant",
+          "start": 4.1125,
+          "end": 4.5125
         },
         {
           "word": "compiler",
-          "start": 4.7875,
-          "end": 5.2875
+          "start": 4.525,
+          "end": 5.0375
         },
         {
           "word": "first",
-          "start": 5.3,
-          "end": 5.8125
+          "start": 5.05,
+          "end": 5.5625
         },
         {
           "word": "but",
-          "start": 6.05,
-          "end": 6.2125
+          "start": 5.8375,
+          "end": 5.9875
         },
         {
           "word": "Tinoc",
-          "start": 6.225,
-          "end": 6.6125
+          "start": 6.0,
+          "end": 6.3875
         },
         {
           "word": "installs",
-          "start": 6.625,
-          "end": 7.1125
+          "start": 6.4,
+          "end": 6.8875
         },
         {
           "word": "in",
-          "start": 7.125,
-          "end": 7.2125
+          "start": 6.9,
+          "end": 6.9875
         },
         {
           "word": "seconds",
-          "start": 7.225,
-          "end": 7.6875
+          "start": 7.0,
+          "end": 7.4625
         },
         {
           "word": "with",
-          "start": 7.7,
-          "end": 7.825
+          "start": 7.475,
+          "end": 7.6
         },
         {
           "word": "a",
-          "start": 7.8375,
-          "end": 7.9
+          "start": 7.6125,
+          "end": 7.675
         },
         {
           "word": "built-in",
-          "start": 7.925,
-          "end": 8.25
+          "start": 7.7,
+          "end": 8.025
         },
         {
           "word": "C",
-          "start": 8.2625,
-          "end": 8.475
+          "start": 8.0375,
+          "end": 8.25
         },
         {
           "word": "compiler",
-          "start": 8.4875,
-          "end": 9.025
+          "start": 8.2625,
+          "end": 8.8
         },
         {
           "word": "right",
-          "start": 9.0375,
-          "end": 9.25
+          "start": 8.8125,
+          "end": 9.025
         },
         {
           "word": "inside",
-          "start": 9.2625,
-          "end": 9.7375
+          "start": 9.0375,
+          "end": 9.5
         },
         {
           "word": "one",
-          "start": 9.75,
-          "end": 9.9375
+          "start": 9.5125,
+          "end": 9.7125
         },
         {
           "word": "binary",
-          "start": 9.95,
-          "end": 10.5
+          "start": 9.725,
+          "end": 10.2625
         }
       ]
     },
@@ -213,121 +208,101 @@
       ],
       "terminal": "",
       "terminalTone": "info",
-      "narration": "Every Tinoc file ends in dot-t-n-c. Import standard I-O at the top, and write proc main returning an i thirty-two exit code.",
+      "narration": "Every Tinoc program starts by importing standard input and output, then writing proc main returning an exit code.",
       "pause_after": 0.22,
-      "start": 10.86,
-      "duration": 7.96,
-      "speech_duration": 7.74,
+      "start": 10.6225,
+      "duration": 6.9725,
+      "speech_duration": 6.7525,
       "words": [
         {
           "word": "Every",
-          "start": 10.96,
-          "end": 11.2725
+          "start": 10.7225,
+          "end": 11.035
         },
         {
           "word": "Tinoc",
-          "start": 11.285,
-          "end": 11.66
+          "start": 11.0475,
+          "end": 11.3725
         },
         {
-          "word": "file",
-          "start": 11.6725,
-          "end": 12.0725
+          "word": "program",
+          "start": 11.385,
+          "end": 11.8975
         },
         {
-          "word": "ends",
-          "start": 12.085,
-          "end": 12.31
+          "word": "starts",
+          "start": 11.9225,
+          "end": 12.2725
         },
         {
-          "word": "in",
-          "start": 12.3225,
-          "end": 12.41
+          "word": "by",
+          "start": 12.285,
+          "end": 12.4475
         },
         {
-          "word": ".tnc",
-          "start": 12.4225,
-          "end": 13.31
-        },
-        {
-          "word": "Import",
-          "start": 13.6725,
-          "end": 13.985
+          "word": "importing",
+          "start": 12.46,
+          "end": 12.91
         },
         {
           "word": "standard",
-          "start": 13.9975,
-          "end": 14.4225
+          "start": 12.9225,
+          "end": 13.36
         },
         {
-          "word": "IO",
-          "start": 14.435,
-          "end": 14.66
-        },
-        {
-          "word": "at",
-          "start": 14.6725,
-          "end": 14.7475
-        },
-        {
-          "word": "the",
-          "start": 14.76,
-          "end": 14.8475
-        },
-        {
-          "word": "top",
-          "start": 14.86,
-          "end": 15.1975
+          "word": "input",
+          "start": 13.4475,
+          "end": 13.86
         },
         {
           "word": "and",
-          "start": 15.56,
-          "end": 15.6725
+          "start": 13.885,
+          "end": 14.0475
         },
         {
-          "word": "write",
-          "start": 15.685,
-          "end": 15.8975
+          "word": "output",
+          "start": 14.06,
+          "end": 14.485
+        },
+        {
+          "word": "then",
+          "start": 14.9225,
+          "end": 15.0475
+        },
+        {
+          "word": "writing",
+          "start": 15.06,
+          "end": 15.36
         },
         {
           "word": "proc",
-          "start": 15.91,
-          "end": 16.2725
+          "start": 15.3725,
+          "end": 15.71
         },
         {
           "word": "main",
-          "start": 16.285,
-          "end": 16.5475
+          "start": 15.7225,
+          "end": 15.9475
         },
         {
           "word": "returning",
-          "start": 16.56,
-          "end": 17.0225
+          "start": 15.96,
+          "end": 16.4225
         },
         {
           "word": "an",
-          "start": 17.035,
-          "end": 17.11
-        },
-        {
-          "word": "i",
-          "start": 17.1225,
-          "end": 17.1975
-        },
-        {
-          "word": "thirty-two",
-          "start": 17.21,
-          "end": 17.7725
+          "start": 16.435,
+          "end": 16.535
         },
         {
           "word": "exit",
-          "start": 17.785,
-          "end": 18.06
+          "start": 16.56,
+          "end": 16.835
         },
         {
           "word": "code",
-          "start": 18.0725,
-          "end": 18.46
+          "start": 16.8475,
+          "end": 17.235
         }
       ]
     },
@@ -343,106 +318,126 @@
       ],
       "terminal": "tinoc[RUN]: 01_hello.tnc\n  \u256d\u2500[ debug \u00b7 builtin ]\n  \u251c\u2500 front    9.47 ms  lex \u00b7 parse \u00b7 sema \u00b7 codegen\n  \u251c\u2500 cc       2.15 ms  <jit>\n  \u2570\u2500 ok      11.62 ms\nHello, Tinoc!\nWelcome to Tinoc.",
       "terminalTone": "ok",
-      "narration": "Run tinoc run, and its built-in lib-t-c-c compiler executes your code straight from memory via J-I-T in eleven milliseconds.",
+      "narration": "Run tinoc run, and its built-in Tiny C compiler executes your code straight from memory in eleven milliseconds, with zero disk cache needed.",
       "pause_after": 0.22,
-      "start": 18.82,
-      "duration": 7.735,
-      "speech_duration": 7.515,
+      "start": 17.595,
+      "duration": 8.385,
+      "speech_duration": 8.165,
       "words": [
         {
           "word": "Run",
-          "start": 18.92,
-          "end": 19.2075
+          "start": 17.695,
+          "end": 17.995
         },
         {
           "word": "Tinoc",
-          "start": 19.22,
-          "end": 19.5825
+          "start": 18.0075,
+          "end": 18.3825
         },
         {
           "word": "run",
-          "start": 19.595,
-          "end": 19.8825
+          "start": 18.395,
+          "end": 18.67
         },
         {
           "word": "and",
-          "start": 20.2325,
-          "end": 20.3075
+          "start": 19.045,
+          "end": 19.1325
         },
         {
           "word": "its",
-          "start": 20.32,
-          "end": 20.4575
+          "start": 19.145,
+          "end": 19.2825
         },
         {
           "word": "built-in",
-          "start": 20.47,
-          "end": 20.77
+          "start": 19.295,
+          "end": 19.595
         },
         {
-          "word": "libtcc",
-          "start": 20.7825,
-          "end": 21.595
+          "word": "Tiny",
+          "start": 19.6075,
+          "end": 19.945
+        },
+        {
+          "word": "C",
+          "start": 19.9575,
+          "end": 20.17
         },
         {
           "word": "compiler",
-          "start": 21.6075,
-          "end": 22.195
+          "start": 20.1825,
+          "end": 20.77
         },
         {
           "word": "executes",
-          "start": 22.2075,
-          "end": 22.7075
+          "start": 20.7825,
+          "end": 21.295
         },
         {
           "word": "your",
-          "start": 22.72,
-          "end": 22.82
+          "start": 21.3075,
+          "end": 21.42
         },
         {
           "word": "code",
-          "start": 22.8325,
-          "end": 23.1825
+          "start": 21.4325,
+          "end": 21.77
         },
         {
           "word": "straight",
-          "start": 23.195,
-          "end": 23.57
+          "start": 21.7825,
+          "end": 22.1075
         },
         {
           "word": "from",
-          "start": 23.5825,
-          "end": 23.7325
+          "start": 22.12,
+          "end": 22.27
         },
         {
           "word": "memory",
-          "start": 23.745,
-          "end": 24.145
-        },
-        {
-          "word": "via",
-          "start": 24.1575,
-          "end": 24.42
-        },
-        {
-          "word": "JIT",
-          "start": 24.4325,
-          "end": 25.0075
+          "start": 22.2825,
+          "end": 22.72
         },
         {
           "word": "in",
-          "start": 25.02,
-          "end": 25.12
+          "start": 22.7325,
+          "end": 22.8325
         },
         {
           "word": "eleven",
-          "start": 25.1325,
-          "end": 25.445
+          "start": 22.845,
+          "end": 23.1825
         },
         {
           "word": "milliseconds",
-          "start": 25.4575,
-          "end": 26.195
+          "start": 23.195,
+          "end": 23.9075
+        },
+        {
+          "word": "with",
+          "start": 24.1825,
+          "end": 24.32
+        },
+        {
+          "word": "zero",
+          "start": 24.3325,
+          "end": 24.6575
+        },
+        {
+          "word": "disk",
+          "start": 24.67,
+          "end": 24.9325
+        },
+        {
+          "word": "cache",
+          "start": 24.945,
+          "end": 25.2325
+        },
+        {
+          "word": "needed",
+          "start": 25.245,
+          "end": 25.62
         }
       ]
     },
@@ -451,118 +446,123 @@
       "badge": "DEBUG JIT VS GCC / CLANG",
       "headline": "Debug with JIT.\nShip with Clang or GCC.",
       "filename": "backends.sh",
-      "code": "tinoc run 01_hello.tnc             // libtcc JIT\ntinoc run --cc gcc 01_hello.tnc    // .tinoc/bin\ntinoc build --release 01_hello.tnc // -O2 native",
+      "code": "tinoc run hello.tnc             // builtin JIT\ntinoc run --cc gcc hello.tnc    // .tinoc/bin\ntinoc build --release hello.tnc // -O2 native",
       "highlightLines": [
         1,
         2
       ],
-      "terminal": "tinoc[RUN]: 01_hello.tnc\n  \u256d\u2500[ debug \u00b7 gcc ]\n  \u251c\u2500 front   14.70 ms  lex \u00b7 parse \u00b7 sema \u00b7 codegen\n  \u251c\u2500 cc      86.83 ms  .tinoc/bin/01_hello\n  \u2570\u2500 ok     101.53 ms",
+      "terminal": "tinoc[RUN]: hello.tnc\n  \u256d\u2500[ debug \u00b7 gcc ]\n  \u251c\u2500 front   14.70 ms  lex \u00b7 parse \u00b7 sema \u00b7 codegen\n  \u251c\u2500 cc      86.83 ms  .tinoc/bin/hello\n  \u2570\u2500 ok     101.53 ms",
       "terminalTone": "info",
-      "narration": "Use the fast J-I-T while coding, or pass C-C gcc or release mode to compile a cached, optimized native binary.",
+      "narration": "Use the fast built-in runner while coding, or switch to GCC or release mode to build a cached, optimized native binary.",
       "pause_after": 0.22,
-      "start": 26.555,
-      "duration": 8.0725,
-      "speech_duration": 7.8525,
+      "start": 25.98,
+      "duration": 7.51,
+      "speech_duration": 7.29,
       "words": [
         {
           "word": "Use",
-          "start": 26.655,
-          "end": 26.905
+          "start": 26.08,
+          "end": 26.33
         },
         {
           "word": "the",
-          "start": 26.9175,
-          "end": 27.0175
+          "start": 26.3425,
+          "end": 26.4425
         },
         {
           "word": "fast",
-          "start": 27.03,
-          "end": 27.3925
+          "start": 26.455,
+          "end": 26.8425
         },
         {
-          "word": "JIT",
-          "start": 27.405,
-          "end": 27.93
+          "word": "built-in",
+          "start": 26.855,
+          "end": 27.155
+        },
+        {
+          "word": "runner",
+          "start": 27.1675,
+          "end": 27.4425
         },
         {
           "word": "while",
-          "start": 27.9425,
-          "end": 28.155
+          "start": 27.455,
+          "end": 27.6175
         },
         {
           "word": "coding",
-          "start": 28.1675,
-          "end": 28.63
+          "start": 27.63,
+          "end": 28.1175
         },
         {
           "word": "or",
-          "start": 28.98,
-          "end": 29.055
+          "start": 28.33,
+          "end": 28.405
         },
         {
-          "word": "pass",
-          "start": 29.0675,
-          "end": 29.4175
-        },
-        {
-          "word": "--cc",
-          "start": 29.43,
-          "end": 29.805
-        },
-        {
-          "word": "gcc",
-          "start": 29.83,
-          "end": 30.6425
-        },
-        {
-          "word": "or",
-          "start": 30.73,
-          "end": 30.8925
-        },
-        {
-          "word": "release",
-          "start": 30.905,
-          "end": 31.23
-        },
-        {
-          "word": "mode",
-          "start": 31.2425,
-          "end": 31.5425
+          "word": "switch",
+          "start": 28.4175,
+          "end": 28.73
         },
         {
           "word": "to",
-          "start": 31.555,
-          "end": 31.6425
+          "start": 28.7425,
+          "end": 28.83
         },
         {
-          "word": "compile",
-          "start": 31.655,
-          "end": 32.055
+          "word": "GCC",
+          "start": 28.8425,
+          "end": 29.655
+        },
+        {
+          "word": "or",
+          "start": 29.7425,
+          "end": 29.93
+        },
+        {
+          "word": "release",
+          "start": 29.9425,
+          "end": 30.2925
+        },
+        {
+          "word": "mode",
+          "start": 30.305,
+          "end": 30.58
+        },
+        {
+          "word": "to",
+          "start": 30.5925,
+          "end": 30.655
+        },
+        {
+          "word": "build",
+          "start": 30.6675,
+          "end": 30.8675
         },
         {
           "word": "a",
-          "start": 32.0675,
-          "end": 32.105
+          "start": 30.88,
+          "end": 30.9175
         },
         {
           "word": "cached",
-          "start": 32.1175,
-          "end": 32.58
+          "start": 30.93,
+          "end": 31.405
         },
         {
           "word": "optimized",
-          "start": 32.8925,
-          "end": 33.405
+          "start": 31.7175,
+          "end": 32.2425
         },
         {
           "word": "native",
-          "start": 33.4175,
-          "end": 33.73
+          "start": 32.255,
+          "end": 32.5675
         },
         {
           "word": "binary",
-          "start": 33.7425,
-          "end": 34.2675
+          "start": 32.58,
+          "end": 33.13
         }
       ]
     },
@@ -577,96 +577,101 @@
       ],
       "terminal": "error[PARSE]: expected ';'\n  \u256d\u2500[ bad_hello.tnc:5:5 ]\n4 \u2502     io.println(\"Hello, Tinoc!\")\n5 \u2502     return 0;\n  \u2502     ^^^^^^ expected ';'\n  \u251c\u2500 found:    'return'\n  \u2570\u2500 expected: ';'",
       "terminalTone": "error",
-      "narration": "While editing, tinoc check skips C compilation and catches syntax mistakes like a missing semicolon in milliseconds.",
+      "narration": "While you edit, tinoc check skips C compilation and catches syntax mistakes like a missing semicolon in milliseconds.",
       "pause_after": 0.24,
-      "start": 34.6275,
-      "duration": 6.98,
-      "speech_duration": 6.74,
+      "start": 33.49,
+      "duration": 7.1425,
+      "speech_duration": 6.9025,
       "words": [
         {
           "word": "While",
-          "start": 34.7275,
-          "end": 35.0275
+          "start": 33.59,
+          "end": 33.89
         },
         {
-          "word": "editing",
-          "start": 35.04,
-          "end": 35.4525
+          "word": "you",
+          "start": 33.9025,
+          "end": 34.015
+        },
+        {
+          "word": "edit",
+          "start": 34.0275,
+          "end": 34.29
         },
         {
           "word": "Tinoc",
-          "start": 35.5025,
-          "end": 35.84
+          "start": 34.515,
+          "end": 34.865
         },
         {
           "word": "check",
-          "start": 35.8525,
-          "end": 36.1025
+          "start": 34.8775,
+          "end": 35.1525
         },
         {
           "word": "skips",
-          "start": 36.115,
-          "end": 36.415
+          "start": 35.165,
+          "end": 35.4525
         },
         {
           "word": "C",
-          "start": 36.4275,
-          "end": 36.5775
+          "start": 35.465,
+          "end": 35.615
         },
         {
           "word": "compilation",
-          "start": 36.59,
-          "end": 37.39
+          "start": 35.6275,
+          "end": 36.44
         },
         {
           "word": "and",
-          "start": 37.4025,
-          "end": 37.5525
+          "start": 36.4525,
+          "end": 36.6025
         },
         {
           "word": "catches",
-          "start": 37.565,
-          "end": 38.0025
+          "start": 36.615,
+          "end": 37.04
         },
         {
           "word": "syntax",
-          "start": 38.015,
-          "end": 38.59
+          "start": 37.0525,
+          "end": 37.64
         },
         {
           "word": "mistakes",
-          "start": 38.6025,
-          "end": 39.1025
+          "start": 37.6525,
+          "end": 38.1525
         },
         {
           "word": "like",
-          "start": 39.115,
-          "end": 39.2525
+          "start": 38.165,
+          "end": 38.29
         },
         {
           "word": "a",
-          "start": 39.265,
-          "end": 39.3025
+          "start": 38.3025,
+          "end": 38.34
         },
         {
           "word": "missing",
-          "start": 39.315,
-          "end": 39.715
+          "start": 38.3525,
+          "end": 38.74
         },
         {
           "word": "semicolon",
-          "start": 39.7275,
-          "end": 40.3775
+          "start": 38.7525,
+          "end": 39.4025
         },
         {
           "word": "in",
-          "start": 40.39,
-          "end": 40.465
+          "start": 39.415,
+          "end": 39.49
         },
         {
           "word": "milliseconds",
-          "start": 40.4775,
-          "end": 41.2275
+          "start": 39.5025,
+          "end": 40.2525
         }
       ]
     },
@@ -683,106 +688,106 @@
       ],
       "terminal": "EP 02 Tomorrow \u2192 Ch. 1 (Part 2): Exit Codes & CLI\nSee Description for important links \u2193\ngithub.com/tinoc-lang/tinoc",
       "terminalTone": "ok",
-      "narration": "Follow for Part two tomorrow on exit codes and the full C-L-I, and see the description for important links.",
+      "narration": "Follow for Part two tomorrow on exit codes and all Tinoc commands, and see the description for important links.",
       "pause_after": 0.45,
-      "start": 41.6075,
-      "duration": 6.79,
-      "speech_duration": 6.34,
+      "start": 40.6325,
+      "duration": 6.765,
+      "speech_duration": 6.315,
       "words": [
         {
           "word": "Follow",
-          "start": 41.7075,
-          "end": 42.17
+          "start": 40.7325,
+          "end": 41.17
         },
         {
           "word": "for",
-          "start": 42.1825,
-          "end": 42.32
+          "start": 41.1825,
+          "end": 41.3325
         },
         {
           "word": "Part",
-          "start": 42.3325,
-          "end": 42.62
+          "start": 41.345,
+          "end": 41.6325
         },
         {
           "word": "two",
-          "start": 42.6325,
-          "end": 42.8325
+          "start": 41.645,
+          "end": 41.845
         },
         {
           "word": "tomorrow",
-          "start": 42.845,
-          "end": 43.32
+          "start": 41.8575,
+          "end": 42.3075
         },
         {
           "word": "on",
-          "start": 43.3325,
-          "end": 43.4825
+          "start": 42.32,
+          "end": 42.4575
         },
         {
           "word": "exit",
-          "start": 43.5075,
-          "end": 43.795
+          "start": 42.4825,
+          "end": 42.7575
         },
         {
           "word": "codes",
-          "start": 43.8075,
-          "end": 44.295
+          "start": 42.77,
+          "end": 43.2575
         },
         {
           "word": "and",
-          "start": 44.3825,
-          "end": 44.495
+          "start": 43.32,
+          "end": 43.4575
         },
         {
-          "word": "the",
-          "start": 44.5075,
+          "word": "all",
+          "start": 43.47,
+          "end": 43.6325
+        },
+        {
+          "word": "Tinoc",
+          "start": 43.645,
+          "end": 43.97
+        },
+        {
+          "word": "commands",
+          "start": 43.9825,
           "end": 44.57
         },
         {
-          "word": "full",
-          "start": 44.5825,
-          "end": 44.8575
-        },
-        {
-          "word": "CLI",
-          "start": 44.87,
-          "end": 45.37
-        },
-        {
           "word": "and",
-          "start": 45.7575,
-          "end": 45.87
+          "start": 44.795,
+          "end": 44.9075
         },
         {
           "word": "see",
-          "start": 45.8825,
-          "end": 46.095
+          "start": 44.92,
+          "end": 45.12
         },
         {
           "word": "the",
-          "start": 46.1075,
-          "end": 46.1825
+          "start": 45.1325,
+          "end": 45.2075
         },
         {
           "word": "description",
-          "start": 46.195,
-          "end": 46.7575
+          "start": 45.22,
+          "end": 45.77
         },
         {
           "word": "for",
-          "start": 46.77,
-          "end": 46.9325
+          "start": 45.7825,
+          "end": 45.9575
         },
         {
           "word": "important",
-          "start": 46.945,
-          "end": 47.3825
+          "start": 45.97,
+          "end": 46.395
         },
         {
           "word": "links",
-          "start": 47.395,
-          "end": 47.8075
+          "start": 46.4075,
+          "end": 46.8075
         }
       ]
     }
@@ -835,7 +840,7 @@
     {
       "text": "Most C languages",
       "start": 2.225,
-      "end": 3.25,
+      "end": 3.2625,
       "words": [
         {
           "word": "Most",
@@ -850,882 +855,887 @@
         {
           "word": "languages",
           "start": 2.7625,
-          "end": 3.25
+          "end": 3.2625
         }
       ]
     },
     {
-      "text": "force you to",
-      "start": 3.2625,
-      "end": 3.8,
+      "text": "make you install",
+      "start": 3.275,
+      "end": 4.05,
       "words": [
         {
-          "word": "force",
-          "start": 3.2625,
-          "end": 3.6
+          "word": "make",
+          "start": 3.275,
+          "end": 3.45
         },
         {
           "word": "you",
-          "start": 3.6125,
-          "end": 3.6875
+          "start": 3.4625,
+          "end": 3.575
         },
-        {
-          "word": "to",
-          "start": 3.7,
-          "end": 3.8
-        }
-      ]
-    },
-    {
-      "text": "install a huge",
-      "start": 3.8125,
-      "end": 4.775,
-      "words": [
         {
           "word": "install",
-          "start": 3.8125,
-          "end": 4.2375
-        },
-        {
-          "word": "a",
-          "start": 4.25,
-          "end": 4.2875
-        },
-        {
-          "word": "huge",
-          "start": 4.3,
-          "end": 4.775
+          "start": 3.5875,
+          "end": 4.05
         }
       ]
     },
     {
-      "text": "compiler first but",
-      "start": 4.7875,
-      "end": 6.2125,
+      "text": "a giant compiler",
+      "start": 4.0625,
+      "end": 5.0375,
       "words": [
         {
-          "word": "compiler",
-          "start": 4.7875,
-          "end": 5.2875
+          "word": "a",
+          "start": 4.0625,
+          "end": 4.1
         },
         {
+          "word": "giant",
+          "start": 4.1125,
+          "end": 4.5125
+        },
+        {
+          "word": "compiler",
+          "start": 4.525,
+          "end": 5.0375
+        }
+      ]
+    },
+    {
+      "text": "first but Tinoc",
+      "start": 5.05,
+      "end": 6.3875,
+      "words": [
+        {
           "word": "first",
-          "start": 5.3,
-          "end": 5.8125
+          "start": 5.05,
+          "end": 5.5625
         },
         {
           "word": "but",
-          "start": 6.05,
-          "end": 6.2125
+          "start": 5.8375,
+          "end": 5.9875
+        },
+        {
+          "word": "Tinoc",
+          "start": 6.0,
+          "end": 6.3875
         }
       ]
     },
     {
-      "text": "Tinoc installs in",
-      "start": 6.225,
-      "end": 7.2125,
+      "text": "installs in seconds",
+      "start": 6.4,
+      "end": 7.4625,
       "words": [
         {
-          "word": "Tinoc",
-          "start": 6.225,
-          "end": 6.6125
-        },
-        {
           "word": "installs",
-          "start": 6.625,
-          "end": 7.1125
+          "start": 6.4,
+          "end": 6.8875
         },
         {
           "word": "in",
-          "start": 7.125,
-          "end": 7.2125
+          "start": 6.9,
+          "end": 6.9875
+        },
+        {
+          "word": "seconds",
+          "start": 7.0,
+          "end": 7.4625
         }
       ]
     },
     {
-      "text": "seconds with a",
-      "start": 7.225,
-      "end": 7.9,
+      "text": "with a built-in",
+      "start": 7.475,
+      "end": 8.025,
       "words": [
         {
-          "word": "seconds",
-          "start": 7.225,
-          "end": 7.6875
-        },
-        {
           "word": "with",
-          "start": 7.7,
-          "end": 7.825
+          "start": 7.475,
+          "end": 7.6
         },
         {
           "word": "a",
-          "start": 7.8375,
-          "end": 7.9
+          "start": 7.6125,
+          "end": 7.675
+        },
+        {
+          "word": "built-in",
+          "start": 7.7,
+          "end": 8.025
         }
       ]
     },
     {
-      "text": "built-in C compiler",
-      "start": 7.925,
+      "text": "C compiler right",
+      "start": 8.0375,
       "end": 9.025,
       "words": [
         {
-          "word": "built-in",
-          "start": 7.925,
+          "word": "C",
+          "start": 8.0375,
           "end": 8.25
         },
         {
-          "word": "C",
+          "word": "compiler",
           "start": 8.2625,
-          "end": 8.475
+          "end": 8.8
         },
         {
-          "word": "compiler",
-          "start": 8.4875,
+          "word": "right",
+          "start": 8.8125,
           "end": 9.025
         }
       ]
     },
     {
-      "text": "right inside one",
+      "text": "inside one binary",
       "start": 9.0375,
-      "end": 9.9375,
+      "end": 10.2625,
       "words": [
         {
-          "word": "right",
-          "start": 9.0375,
-          "end": 9.25
-        },
-        {
           "word": "inside",
-          "start": 9.2625,
-          "end": 9.7375
+          "start": 9.0375,
+          "end": 9.5
         },
         {
           "word": "one",
-          "start": 9.75,
-          "end": 9.9375
+          "start": 9.5125,
+          "end": 9.7125
+        },
+        {
+          "word": "binary",
+          "start": 9.725,
+          "end": 10.2625
         }
       ]
     },
     {
-      "text": "binary Every Tinoc",
-      "start": 9.95,
-      "end": 11.66,
+      "text": "Every Tinoc program",
+      "start": 10.7225,
+      "end": 11.8975,
       "words": [
         {
-          "word": "binary",
-          "start": 9.95,
-          "end": 10.5
-        },
-        {
           "word": "Every",
-          "start": 10.96,
-          "end": 11.2725
+          "start": 10.7225,
+          "end": 11.035
         },
         {
           "word": "Tinoc",
-          "start": 11.285,
-          "end": 11.66
+          "start": 11.0475,
+          "end": 11.3725
+        },
+        {
+          "word": "program",
+          "start": 11.385,
+          "end": 11.8975
         }
       ]
     },
     {
-      "text": "file ends in",
-      "start": 11.6725,
-      "end": 12.41,
+      "text": "starts by importing",
+      "start": 11.9225,
+      "end": 12.91,
       "words": [
         {
-          "word": "file",
-          "start": 11.6725,
-          "end": 12.0725
+          "word": "starts",
+          "start": 11.9225,
+          "end": 12.2725
         },
         {
-          "word": "ends",
-          "start": 12.085,
-          "end": 12.31
+          "word": "by",
+          "start": 12.285,
+          "end": 12.4475
         },
         {
-          "word": "in",
-          "start": 12.3225,
-          "end": 12.41
+          "word": "importing",
+          "start": 12.46,
+          "end": 12.91
         }
       ]
     },
     {
-      "text": ".tnc Import standard",
-      "start": 12.4225,
-      "end": 14.4225,
+      "text": "standard input and",
+      "start": 12.9225,
+      "end": 14.0475,
       "words": [
-        {
-          "word": ".tnc",
-          "start": 12.4225,
-          "end": 13.31
-        },
-        {
-          "word": "Import",
-          "start": 13.6725,
-          "end": 13.985
-        },
         {
           "word": "standard",
-          "start": 13.9975,
-          "end": 14.4225
-        }
-      ]
-    },
-    {
-      "text": "IO at the",
-      "start": 14.435,
-      "end": 14.8475,
-      "words": [
-        {
-          "word": "IO",
-          "start": 14.435,
-          "end": 14.66
+          "start": 12.9225,
+          "end": 13.36
         },
         {
-          "word": "at",
-          "start": 14.6725,
-          "end": 14.7475
-        },
-        {
-          "word": "the",
-          "start": 14.76,
-          "end": 14.8475
-        }
-      ]
-    },
-    {
-      "text": "top and write",
-      "start": 14.86,
-      "end": 15.8975,
-      "words": [
-        {
-          "word": "top",
-          "start": 14.86,
-          "end": 15.1975
+          "word": "input",
+          "start": 13.4475,
+          "end": 13.86
         },
         {
           "word": "and",
-          "start": 15.56,
-          "end": 15.6725
+          "start": 13.885,
+          "end": 14.0475
+        }
+      ]
+    },
+    {
+      "text": "output then writing",
+      "start": 14.06,
+      "end": 15.36,
+      "words": [
+        {
+          "word": "output",
+          "start": 14.06,
+          "end": 14.485
         },
         {
-          "word": "write",
-          "start": 15.685,
-          "end": 15.8975
+          "word": "then",
+          "start": 14.9225,
+          "end": 15.0475
+        },
+        {
+          "word": "writing",
+          "start": 15.06,
+          "end": 15.36
         }
       ]
     },
     {
       "text": "proc main returning",
-      "start": 15.91,
-      "end": 17.0225,
+      "start": 15.3725,
+      "end": 16.4225,
       "words": [
         {
           "word": "proc",
-          "start": 15.91,
-          "end": 16.2725
+          "start": 15.3725,
+          "end": 15.71
         },
         {
           "word": "main",
-          "start": 16.285,
-          "end": 16.5475
+          "start": 15.7225,
+          "end": 15.9475
         },
         {
           "word": "returning",
-          "start": 16.56,
-          "end": 17.0225
+          "start": 15.96,
+          "end": 16.4225
         }
       ]
     },
     {
-      "text": "an i thirty-two",
-      "start": 17.035,
-      "end": 17.7725,
+      "text": "an exit code",
+      "start": 16.435,
+      "end": 17.235,
       "words": [
         {
           "word": "an",
-          "start": 17.035,
-          "end": 17.11
+          "start": 16.435,
+          "end": 16.535
         },
-        {
-          "word": "i",
-          "start": 17.1225,
-          "end": 17.1975
-        },
-        {
-          "word": "thirty-two",
-          "start": 17.21,
-          "end": 17.7725
-        }
-      ]
-    },
-    {
-      "text": "exit code Run",
-      "start": 17.785,
-      "end": 19.2075,
-      "words": [
         {
           "word": "exit",
-          "start": 17.785,
-          "end": 18.06
+          "start": 16.56,
+          "end": 16.835
         },
         {
           "word": "code",
-          "start": 18.0725,
-          "end": 18.46
-        },
-        {
-          "word": "Run",
-          "start": 18.92,
-          "end": 19.2075
+          "start": 16.8475,
+          "end": 17.235
         }
       ]
     },
     {
-      "text": "Tinoc run and",
-      "start": 19.22,
-      "end": 20.3075,
+      "text": "Run Tinoc run",
+      "start": 17.695,
+      "end": 18.67,
       "words": [
         {
+          "word": "Run",
+          "start": 17.695,
+          "end": 17.995
+        },
+        {
           "word": "Tinoc",
-          "start": 19.22,
-          "end": 19.5825
+          "start": 18.0075,
+          "end": 18.3825
         },
         {
           "word": "run",
-          "start": 19.595,
-          "end": 19.8825
-        },
-        {
-          "word": "and",
-          "start": 20.2325,
-          "end": 20.3075
+          "start": 18.395,
+          "end": 18.67
         }
       ]
     },
     {
-      "text": "its built-in libtcc",
-      "start": 20.32,
-      "end": 21.595,
+      "text": "and its built-in",
+      "start": 19.045,
+      "end": 19.595,
       "words": [
         {
+          "word": "and",
+          "start": 19.045,
+          "end": 19.1325
+        },
+        {
           "word": "its",
-          "start": 20.32,
-          "end": 20.4575
+          "start": 19.145,
+          "end": 19.2825
         },
         {
           "word": "built-in",
-          "start": 20.47,
-          "end": 20.77
-        },
-        {
-          "word": "libtcc",
-          "start": 20.7825,
-          "end": 21.595
+          "start": 19.295,
+          "end": 19.595
         }
       ]
     },
     {
-      "text": "compiler executes your",
-      "start": 21.6075,
-      "end": 22.82,
+      "text": "Tiny C compiler",
+      "start": 19.6075,
+      "end": 20.77,
       "words": [
         {
-          "word": "compiler",
-          "start": 21.6075,
-          "end": 22.195
+          "word": "Tiny",
+          "start": 19.6075,
+          "end": 19.945
         },
         {
+          "word": "C",
+          "start": 19.9575,
+          "end": 20.17
+        },
+        {
+          "word": "compiler",
+          "start": 20.1825,
+          "end": 20.77
+        }
+      ]
+    },
+    {
+      "text": "executes your code",
+      "start": 20.7825,
+      "end": 21.77,
+      "words": [
+        {
           "word": "executes",
-          "start": 22.2075,
-          "end": 22.7075
+          "start": 20.7825,
+          "end": 21.295
         },
         {
           "word": "your",
-          "start": 22.72,
-          "end": 22.82
+          "start": 21.3075,
+          "end": 21.42
+        },
+        {
+          "word": "code",
+          "start": 21.4325,
+          "end": 21.77
         }
       ]
     },
     {
-      "text": "code straight from",
-      "start": 22.8325,
-      "end": 23.7325,
+      "text": "straight from memory",
+      "start": 21.7825,
+      "end": 22.72,
       "words": [
         {
-          "word": "code",
-          "start": 22.8325,
-          "end": 23.1825
-        },
-        {
           "word": "straight",
-          "start": 23.195,
-          "end": 23.57
+          "start": 21.7825,
+          "end": 22.1075
         },
         {
           "word": "from",
-          "start": 23.5825,
-          "end": 23.7325
-        }
-      ]
-    },
-    {
-      "text": "memory via JIT",
-      "start": 23.745,
-      "end": 25.0075,
-      "words": [
+          "start": 22.12,
+          "end": 22.27
+        },
         {
           "word": "memory",
-          "start": 23.745,
-          "end": 24.145
-        },
-        {
-          "word": "via",
-          "start": 24.1575,
-          "end": 24.42
-        },
-        {
-          "word": "JIT",
-          "start": 24.4325,
-          "end": 25.0075
+          "start": 22.2825,
+          "end": 22.72
         }
       ]
     },
     {
       "text": "in eleven milliseconds",
-      "start": 25.02,
-      "end": 26.195,
+      "start": 22.7325,
+      "end": 23.9075,
       "words": [
         {
           "word": "in",
-          "start": 25.02,
-          "end": 25.12
+          "start": 22.7325,
+          "end": 22.8325
         },
         {
           "word": "eleven",
-          "start": 25.1325,
-          "end": 25.445
+          "start": 22.845,
+          "end": 23.1825
         },
         {
           "word": "milliseconds",
-          "start": 25.4575,
-          "end": 26.195
+          "start": 23.195,
+          "end": 23.9075
         }
       ]
     },
     {
-      "text": "Use the fast",
-      "start": 26.655,
-      "end": 27.3925,
+      "text": "with zero disk",
+      "start": 24.1825,
+      "end": 24.9325,
       "words": [
         {
-          "word": "Use",
-          "start": 26.655,
-          "end": 26.905
+          "word": "with",
+          "start": 24.1825,
+          "end": 24.32
         },
         {
+          "word": "zero",
+          "start": 24.3325,
+          "end": 24.6575
+        },
+        {
+          "word": "disk",
+          "start": 24.67,
+          "end": 24.9325
+        }
+      ]
+    },
+    {
+      "text": "cache needed Use",
+      "start": 24.945,
+      "end": 26.33,
+      "words": [
+        {
+          "word": "cache",
+          "start": 24.945,
+          "end": 25.2325
+        },
+        {
+          "word": "needed",
+          "start": 25.245,
+          "end": 25.62
+        },
+        {
+          "word": "Use",
+          "start": 26.08,
+          "end": 26.33
+        }
+      ]
+    },
+    {
+      "text": "the fast built-in",
+      "start": 26.3425,
+      "end": 27.155,
+      "words": [
+        {
           "word": "the",
-          "start": 26.9175,
-          "end": 27.0175
+          "start": 26.3425,
+          "end": 26.4425
         },
         {
           "word": "fast",
-          "start": 27.03,
-          "end": 27.3925
+          "start": 26.455,
+          "end": 26.8425
+        },
+        {
+          "word": "built-in",
+          "start": 26.855,
+          "end": 27.155
         }
       ]
     },
     {
-      "text": "JIT while coding",
-      "start": 27.405,
-      "end": 28.63,
+      "text": "runner while coding",
+      "start": 27.1675,
+      "end": 28.1175,
       "words": [
         {
-          "word": "JIT",
-          "start": 27.405,
-          "end": 27.93
+          "word": "runner",
+          "start": 27.1675,
+          "end": 27.4425
         },
         {
           "word": "while",
-          "start": 27.9425,
-          "end": 28.155
+          "start": 27.455,
+          "end": 27.6175
         },
         {
           "word": "coding",
-          "start": 28.1675,
-          "end": 28.63
+          "start": 27.63,
+          "end": 28.1175
         }
       ]
     },
     {
-      "text": "or pass --cc",
-      "start": 28.98,
-      "end": 29.805,
+      "text": "or switch to",
+      "start": 28.33,
+      "end": 28.83,
       "words": [
         {
           "word": "or",
-          "start": 28.98,
-          "end": 29.055
+          "start": 28.33,
+          "end": 28.405
         },
         {
-          "word": "pass",
-          "start": 29.0675,
-          "end": 29.4175
-        },
-        {
-          "word": "--cc",
-          "start": 29.43,
-          "end": 29.805
-        }
-      ]
-    },
-    {
-      "text": "gcc or release",
-      "start": 29.83,
-      "end": 31.23,
-      "words": [
-        {
-          "word": "gcc",
-          "start": 29.83,
-          "end": 30.6425
-        },
-        {
-          "word": "or",
-          "start": 30.73,
-          "end": 30.8925
-        },
-        {
-          "word": "release",
-          "start": 30.905,
-          "end": 31.23
-        }
-      ]
-    },
-    {
-      "text": "mode to compile",
-      "start": 31.2425,
-      "end": 32.055,
-      "words": [
-        {
-          "word": "mode",
-          "start": 31.2425,
-          "end": 31.5425
+          "word": "switch",
+          "start": 28.4175,
+          "end": 28.73
         },
         {
           "word": "to",
-          "start": 31.555,
-          "end": 31.6425
+          "start": 28.7425,
+          "end": 28.83
+        }
+      ]
+    },
+    {
+      "text": "GCC or release",
+      "start": 28.8425,
+      "end": 30.2925,
+      "words": [
+        {
+          "word": "GCC",
+          "start": 28.8425,
+          "end": 29.655
         },
         {
-          "word": "compile",
-          "start": 31.655,
-          "end": 32.055
+          "word": "or",
+          "start": 29.7425,
+          "end": 29.93
+        },
+        {
+          "word": "release",
+          "start": 29.9425,
+          "end": 30.2925
+        }
+      ]
+    },
+    {
+      "text": "mode to build",
+      "start": 30.305,
+      "end": 30.8675,
+      "words": [
+        {
+          "word": "mode",
+          "start": 30.305,
+          "end": 30.58
+        },
+        {
+          "word": "to",
+          "start": 30.5925,
+          "end": 30.655
+        },
+        {
+          "word": "build",
+          "start": 30.6675,
+          "end": 30.8675
         }
       ]
     },
     {
       "text": "a cached optimized",
-      "start": 32.0675,
-      "end": 33.405,
+      "start": 30.88,
+      "end": 32.2425,
       "words": [
         {
           "word": "a",
-          "start": 32.0675,
-          "end": 32.105
+          "start": 30.88,
+          "end": 30.9175
         },
         {
           "word": "cached",
-          "start": 32.1175,
-          "end": 32.58
+          "start": 30.93,
+          "end": 31.405
         },
         {
           "word": "optimized",
-          "start": 32.8925,
-          "end": 33.405
+          "start": 31.7175,
+          "end": 32.2425
         }
       ]
     },
     {
       "text": "native binary While",
-      "start": 33.4175,
-      "end": 35.0275,
+      "start": 32.255,
+      "end": 33.89,
       "words": [
         {
           "word": "native",
-          "start": 33.4175,
-          "end": 33.73
+          "start": 32.255,
+          "end": 32.5675
         },
         {
           "word": "binary",
-          "start": 33.7425,
-          "end": 34.2675
+          "start": 32.58,
+          "end": 33.13
         },
         {
           "word": "While",
-          "start": 34.7275,
-          "end": 35.0275
+          "start": 33.59,
+          "end": 33.89
         }
       ]
     },
     {
-      "text": "editing Tinoc check",
-      "start": 35.04,
-      "end": 36.1025,
+      "text": "you edit Tinoc",
+      "start": 33.9025,
+      "end": 34.865,
       "words": [
         {
-          "word": "editing",
-          "start": 35.04,
-          "end": 35.4525
+          "word": "you",
+          "start": 33.9025,
+          "end": 34.015
+        },
+        {
+          "word": "edit",
+          "start": 34.0275,
+          "end": 34.29
         },
         {
           "word": "Tinoc",
-          "start": 35.5025,
-          "end": 35.84
-        },
-        {
-          "word": "check",
-          "start": 35.8525,
-          "end": 36.1025
+          "start": 34.515,
+          "end": 34.865
         }
       ]
     },
     {
-      "text": "skips C compilation",
-      "start": 36.115,
-      "end": 37.39,
+      "text": "check skips C",
+      "start": 34.8775,
+      "end": 35.615,
       "words": [
         {
+          "word": "check",
+          "start": 34.8775,
+          "end": 35.1525
+        },
+        {
           "word": "skips",
-          "start": 36.115,
-          "end": 36.415
+          "start": 35.165,
+          "end": 35.4525
         },
         {
           "word": "C",
-          "start": 36.4275,
-          "end": 36.5775
-        },
-        {
-          "word": "compilation",
-          "start": 36.59,
-          "end": 37.39
+          "start": 35.465,
+          "end": 35.615
         }
       ]
     },
     {
-      "text": "and catches syntax",
-      "start": 37.4025,
-      "end": 38.59,
+      "text": "compilation and catches",
+      "start": 35.6275,
+      "end": 37.04,
       "words": [
         {
+          "word": "compilation",
+          "start": 35.6275,
+          "end": 36.44
+        },
+        {
           "word": "and",
-          "start": 37.4025,
-          "end": 37.5525
+          "start": 36.4525,
+          "end": 36.6025
         },
         {
           "word": "catches",
-          "start": 37.565,
-          "end": 38.0025
-        },
-        {
-          "word": "syntax",
-          "start": 38.015,
-          "end": 38.59
+          "start": 36.615,
+          "end": 37.04
         }
       ]
     },
     {
-      "text": "mistakes like a",
-      "start": 38.6025,
-      "end": 39.3025,
+      "text": "syntax mistakes like",
+      "start": 37.0525,
+      "end": 38.29,
       "words": [
         {
+          "word": "syntax",
+          "start": 37.0525,
+          "end": 37.64
+        },
+        {
           "word": "mistakes",
-          "start": 38.6025,
-          "end": 39.1025
+          "start": 37.6525,
+          "end": 38.1525
         },
         {
           "word": "like",
-          "start": 39.115,
-          "end": 39.2525
-        },
-        {
-          "word": "a",
-          "start": 39.265,
-          "end": 39.3025
+          "start": 38.165,
+          "end": 38.29
         }
       ]
     },
     {
-      "text": "missing semicolon in",
-      "start": 39.315,
-      "end": 40.465,
+      "text": "a missing semicolon",
+      "start": 38.3025,
+      "end": 39.4025,
       "words": [
         {
+          "word": "a",
+          "start": 38.3025,
+          "end": 38.34
+        },
+        {
           "word": "missing",
-          "start": 39.315,
-          "end": 39.715
+          "start": 38.3525,
+          "end": 38.74
         },
         {
           "word": "semicolon",
-          "start": 39.7275,
-          "end": 40.3775
-        },
-        {
-          "word": "in",
-          "start": 40.39,
-          "end": 40.465
+          "start": 38.7525,
+          "end": 39.4025
         }
       ]
     },
     {
-      "text": "milliseconds Follow for",
-      "start": 40.4775,
-      "end": 42.32,
+      "text": "in milliseconds Follow",
+      "start": 39.415,
+      "end": 41.17,
       "words": [
         {
+          "word": "in",
+          "start": 39.415,
+          "end": 39.49
+        },
+        {
           "word": "milliseconds",
-          "start": 40.4775,
-          "end": 41.2275
+          "start": 39.5025,
+          "end": 40.2525
         },
         {
           "word": "Follow",
-          "start": 41.7075,
-          "end": 42.17
-        },
-        {
-          "word": "for",
-          "start": 42.1825,
-          "end": 42.32
+          "start": 40.7325,
+          "end": 41.17
         }
       ]
     },
     {
-      "text": "Part two tomorrow",
-      "start": 42.3325,
-      "end": 43.32,
+      "text": "for Part two",
+      "start": 41.1825,
+      "end": 41.845,
       "words": [
         {
+          "word": "for",
+          "start": 41.1825,
+          "end": 41.3325
+        },
+        {
           "word": "Part",
-          "start": 42.3325,
-          "end": 42.62
+          "start": 41.345,
+          "end": 41.6325
         },
         {
           "word": "two",
-          "start": 42.6325,
-          "end": 42.8325
-        },
-        {
-          "word": "tomorrow",
-          "start": 42.845,
-          "end": 43.32
+          "start": 41.645,
+          "end": 41.845
         }
       ]
     },
     {
-      "text": "on exit codes",
-      "start": 43.3325,
-      "end": 44.295,
+      "text": "tomorrow on exit",
+      "start": 41.8575,
+      "end": 42.7575,
       "words": [
         {
+          "word": "tomorrow",
+          "start": 41.8575,
+          "end": 42.3075
+        },
+        {
           "word": "on",
-          "start": 43.3325,
-          "end": 43.4825
+          "start": 42.32,
+          "end": 42.4575
         },
         {
           "word": "exit",
-          "start": 43.5075,
-          "end": 43.795
-        },
-        {
-          "word": "codes",
-          "start": 43.8075,
-          "end": 44.295
+          "start": 42.4825,
+          "end": 42.7575
         }
       ]
     },
     {
-      "text": "and the full",
-      "start": 44.3825,
-      "end": 44.8575,
+      "text": "codes and all",
+      "start": 42.77,
+      "end": 43.6325,
       "words": [
         {
-          "word": "and",
-          "start": 44.3825,
-          "end": 44.495
+          "word": "codes",
+          "start": 42.77,
+          "end": 43.2575
         },
         {
-          "word": "the",
-          "start": 44.5075,
+          "word": "and",
+          "start": 43.32,
+          "end": 43.4575
+        },
+        {
+          "word": "all",
+          "start": 43.47,
+          "end": 43.6325
+        }
+      ]
+    },
+    {
+      "text": "Tinoc commands and",
+      "start": 43.645,
+      "end": 44.9075,
+      "words": [
+        {
+          "word": "Tinoc",
+          "start": 43.645,
+          "end": 43.97
+        },
+        {
+          "word": "commands",
+          "start": 43.9825,
           "end": 44.57
         },
         {
-          "word": "full",
-          "start": 44.5825,
-          "end": 44.8575
+          "word": "and",
+          "start": 44.795,
+          "end": 44.9075
         }
       ]
     },
     {
-      "text": "CLI and see",
-      "start": 44.87,
-      "end": 46.095,
+      "text": "see the description",
+      "start": 44.92,
+      "end": 45.77,
       "words": [
-        {
-          "word": "CLI",
-          "start": 44.87,
-          "end": 45.37
-        },
-        {
-          "word": "and",
-          "start": 45.7575,
-          "end": 45.87
-        },
         {
           "word": "see",
-          "start": 45.8825,
-          "end": 46.095
-        }
-      ]
-    },
-    {
-      "text": "the description for",
-      "start": 46.1075,
-      "end": 46.9325,
-      "words": [
+          "start": 44.92,
+          "end": 45.12
+        },
         {
           "word": "the",
-          "start": 46.1075,
-          "end": 46.1825
+          "start": 45.1325,
+          "end": 45.2075
         },
         {
           "word": "description",
-          "start": 46.195,
-          "end": 46.7575
-        },
-        {
-          "word": "for",
-          "start": 46.77,
-          "end": 46.9325
+          "start": 45.22,
+          "end": 45.77
         }
       ]
     },
     {
-      "text": "important links",
-      "start": 46.945,
-      "end": 47.8075,
+      "text": "for important links",
+      "start": 45.7825,
+      "end": 46.8075,
       "words": [
         {
+          "word": "for",
+          "start": 45.7825,
+          "end": 45.9575
+        },
+        {
           "word": "important",
-          "start": 46.945,
-          "end": 47.3825
+          "start": 45.97,
+          "end": 46.395
         },
         {
           "word": "links",
-          "start": 47.395,
-          "end": 47.8075
+          "start": 46.4075,
+          "end": 46.8075
         }
       ]
     }
