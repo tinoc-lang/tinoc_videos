@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+process.env.DISABLE_TELEMETRY = process.env.DISABLE_TELEMETRY || 'true';
 import { renderVideo } from '@revideo/renderer';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -132,6 +133,7 @@ async function main() {
           fps: 60,
         },
         puppeteer: {
+          ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}),
           args: [
             '--no-sandbox',
             '--disable-setuid-sandbox',

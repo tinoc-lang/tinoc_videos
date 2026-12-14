@@ -1,5 +1,10 @@
 import { defineConfig } from 'vite';
-import revideo from '@revideo/vite-plugin';
+import revideoPkg from '@revideo/vite-plugin';
+
+const revideo =
+  typeof revideoPkg === 'function'
+    ? revideoPkg
+    : (revideoPkg as { default: typeof revideoPkg }).default;
 
 export default defineConfig({
   plugins: [
