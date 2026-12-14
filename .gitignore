@@ -1,8 +1,6 @@
 node_modules/
 output/
 .cache/
-public/audio/
-episodes/*/generated/
 *.log
 .DS_Store
 __pycache__/

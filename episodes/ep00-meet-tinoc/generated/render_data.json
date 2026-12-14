@@ -1,0 +1,1831 @@
+{
+  "slug": "ep00-meet-tinoc",
+  "sourceHash": "70bcab05a793b8049589c0c223b25cd3c51a3877df3273498c2ac7bbd0ede1df",
+  "meta": {
+    "slug": "ep00-meet-tinoc",
+    "episodeBadge": "EP 00 \u00b7 MEET TINOC",
+    "title": "C's Speed, Zero Hidden Allocations \u2014 Meet Tinoc",
+    "format": "short",
+    "voice": "en-US-AndrewNeural",
+    "rate": "+10%",
+    "pitch": "+0Hz",
+    "youtubeTitle": "This New C-Compiled Language Runs in 11ms (Zero Hidden Allocations) #tinoc #programming #shorts",
+    "youtubeDescription": "Meet Tinoc (beta-v1.0-p1): a procedural systems language that compiles to clean C11/C23, ships with builtin libtcc JIT, catches null references at compile time, and gives you explicit allocators with defer.\n\nOfficial repo: https://github.com/tinoc-lang/tinoc.git\n\nFollow for all 70 sixty-second Shorts covering every chapter of The Tinoc Programming Book!",
+    "tags": [
+      "tinoc",
+      "programming",
+      "systems programming",
+      "c",
+      "rust",
+      "zig",
+      "compiler",
+      "coding shorts"
+    ]
+  },
+  "audioSrc": "/audio/ep00-meet-tinoc.mp3",
+  "totalDuration": 43.7451,
+  "beats": [
+    {
+      "id": "hook",
+      "badge": "EP 00 \u00b7 MEET TINOC",
+      "headline": "C11 Speed in 11ms. Zero Hidden Allocations.",
+      "filename": "main.tnc",
+      "code": "import std.io;\n\nproc main(): i32 {\n    io.printlnf(\"Hello, {}!\", \"Prathmesh\");\n    return 0;\n}",
+      "highlightLines": [
+        3
+      ],
+      "terminal": "$ tinoc run main.tnc\n  \u256d\u2500[ debug \u00b7 builtin ]\n  \u2570\u2500 ok  11.30 ms\nHello, Prathmesh!",
+      "terminalTone": "ok",
+      "narration": "What if a language compiled to pure C eleven in eleven milliseconds, had zero hidden allocations, and caught null pointers before your code even ran?",
+      "pause_after": 0.14,
+      "start": 0.0,
+      "duration": 7.4233,
+      "speech_duration": 7.2833,
+      "words": [
+        {
+          "word": "What",
+          "start": 0.1,
+          "end": 0.2932
+        },
+        {
+          "word": "if",
+          "start": 0.3045,
+          "end": 0.3841
+        },
+        {
+          "word": "a",
+          "start": 0.3955,
+          "end": 0.4409
+        },
+        {
+          "word": "language",
+          "start": 0.4523,
+          "end": 0.85
+        },
+        {
+          "word": "compiled",
+          "start": 0.8614,
+          "end": 1.2932
+        },
+        {
+          "word": "to",
+          "start": 1.3045,
+          "end": 1.35
+        },
+        {
+          "word": "pure",
+          "start": 1.3614,
+          "end": 1.5773
+        },
+        {
+          "word": "C",
+          "start": 1.5886,
+          "end": 1.7477
+        },
+        {
+          "word": "eleven",
+          "start": 1.7591,
+          "end": 2.0772
+        },
+        {
+          "word": "in",
+          "start": 2.0886,
+          "end": 2.1795
+        },
+        {
+          "word": "eleven",
+          "start": 2.1909,
+          "end": 2.475
+        },
+        {
+          "word": "milliseconds",
+          "start": 2.4864,
+          "end": 3.1568
+        },
+        {
+          "word": "had",
+          "start": 3.4295,
+          "end": 3.5659
+        },
+        {
+          "word": "zero",
+          "start": 3.5773,
+          "end": 3.8841
+        },
+        {
+          "word": "hidden",
+          "start": 3.8955,
+          "end": 4.1568
+        },
+        {
+          "word": "allocations",
+          "start": 4.1682,
+          "end": 4.9295
+        },
+        {
+          "word": "and",
+          "start": 5.1227,
+          "end": 5.2363
+        },
+        {
+          "word": "caught",
+          "start": 5.2477,
+          "end": 5.5204
+        },
+        {
+          "word": "null",
+          "start": 5.5318,
+          "end": 5.7023
+        },
+        {
+          "word": "pointers",
+          "start": 5.7136,
+          "end": 6.1113
+        },
+        {
+          "word": "before",
+          "start": 6.1227,
+          "end": 6.4636
+        },
+        {
+          "word": "your",
+          "start": 6.475,
+          "end": 6.5886
+        },
+        {
+          "word": "code",
+          "start": 6.6,
+          "end": 6.8614
+        },
+        {
+          "word": "even",
+          "start": 6.9068,
+          "end": 7.1455
+        },
+        {
+          "word": "ran",
+          "start": 7.1568,
+          "end": 7.2833
+        }
+      ]
+    },
+    {
+      "id": "pointers",
+      "badge": "FEATURE 1 \u00b7 EXPLICIT POINTERS",
+      "headline": "Non-Null (.&) vs Nullable (.*)",
+      "filename": "pointers.tnc",
+      "code": "mut score: i32 = 50;\n\n// Guaranteed non-null reference (.&)\nlet r: &mut i32 = &mut score;\nr.& += 10;\n\n// Nullable raw pointer (.*)\nlet p: *i32 = &raw score;",
+      "highlightLines": [
+        3,
+        4
+      ],
+      "terminal": "",
+      "terminalTone": "info",
+      "narration": "Meet Tinoc. Non-null references use dot-ampersand, and nullable raw pointers use dot-star, so you always know what can be null.",
+      "pause_after": 0.14,
+      "start": 7.4233,
+      "duration": 6.7511,
+      "speech_duration": 6.6111,
+      "words": [
+        {
+          "word": "Meet",
+          "start": 7.5233,
+          "end": 7.7733
+        },
+        {
+          "word": "Tinoc",
+          "start": 7.7847,
+          "end": 8.1824
+        },
+        {
+          "word": "Non-null",
+          "start": 8.5074,
+          "end": 9.0074
+        },
+        {
+          "word": "references",
+          "start": 9.0188,
+          "end": 9.4733
+        },
+        {
+          "word": "use",
+          "start": 9.4847,
+          "end": 9.6097
+        },
+        {
+          "word": "dot-ampersand",
+          "start": 9.621,
+          "end": 10.3824
+        },
+        {
+          "word": "and",
+          "start": 10.6324,
+          "end": 10.7574
+        },
+        {
+          "word": "nullable",
+          "start": 10.7688,
+          "end": 11.1324
+        },
+        {
+          "word": "raw",
+          "start": 11.1438,
+          "end": 11.3142
+        },
+        {
+          "word": "pointers",
+          "start": 11.3256,
+          "end": 11.7006
+        },
+        {
+          "word": "use",
+          "start": 11.7119,
+          "end": 11.871
+        },
+        {
+          "word": "dot-star",
+          "start": 11.8824,
+          "end": 12.4051
+        },
+        {
+          "word": "so",
+          "start": 12.7233,
+          "end": 12.8142
+        },
+        {
+          "word": "you",
+          "start": 12.8256,
+          "end": 12.962
+        },
+        {
+          "word": "always",
+          "start": 12.9733,
+          "end": 13.3142
+        },
+        {
+          "word": "know",
+          "start": 13.3256,
+          "end": 13.4733
+        },
+        {
+          "word": "what",
+          "start": 13.4847,
+          "end": 13.5983
+        },
+        {
+          "word": "can",
+          "start": 13.6097,
+          "end": 13.7006
+        },
+        {
+          "word": "be",
+          "start": 13.7119,
+          "end": 13.8142
+        },
+        {
+          "word": "null",
+          "start": 13.8256,
+          "end": 14.0344
+        }
+      ]
+    },
+    {
+      "id": "null_error",
+      "badge": "COMPILE-TIME SAFETY",
+      "headline": "Null Reference? Blocked Instantly.",
+      "filename": "fail_null.tnc",
+      "code": "proc main(): i32 {\n    // Compile error: &i32 is never null!\n    let bad: &i32 = nullptr;\n    return bad.&;\n}",
+      "highlightLines": [
+        2
+      ],
+      "terminal": "error[TYPE]: type mismatch in initializer\n  5 \u2502 let bad: &i32 = nullptr;\n    \u2502                 ^^^^^^^ cannot assign 'nullptr'\n  \u2570\u2500 note: references are always non-null in Tinoc",
+      "terminalTone": "error",
+      "narration": "Try putting null pointer into a reference, and Tinoc catches the bug right at compile time with a clean diagnostic.",
+      "pause_after": 0.16,
+      "start": 14.1744,
+      "duration": 5.5506,
+      "speech_duration": 5.3906,
+      "words": [
+        {
+          "word": "Try",
+          "start": 14.2744,
+          "end": 14.5358
+        },
+        {
+          "word": "putting",
+          "start": 14.5471,
+          "end": 14.7971
+        },
+        {
+          "word": "null",
+          "start": 14.8085,
+          "end": 14.9903
+        },
+        {
+          "word": "pointer",
+          "start": 15.0017,
+          "end": 15.3312
+        },
+        {
+          "word": "into",
+          "start": 15.3426,
+          "end": 15.5699
+        },
+        {
+          "word": "a",
+          "start": 15.5812,
+          "end": 15.6381
+        },
+        {
+          "word": "reference",
+          "start": 15.6494,
+          "end": 16.1494
+        },
+        {
+          "word": "and",
+          "start": 16.3312,
+          "end": 16.4335
+        },
+        {
+          "word": "Tinoc",
+          "start": 16.4449,
+          "end": 16.8085
+        },
+        {
+          "word": "catches",
+          "start": 16.8199,
+          "end": 17.1494
+        },
+        {
+          "word": "the",
+          "start": 17.1608,
+          "end": 17.2403
+        },
+        {
+          "word": "bug",
+          "start": 17.2517,
+          "end": 17.5244
+        },
+        {
+          "word": "right",
+          "start": 17.5358,
+          "end": 17.7289
+        },
+        {
+          "word": "at",
+          "start": 17.7403,
+          "end": 17.8085
+        },
+        {
+          "word": "compile",
+          "start": 17.8199,
+          "end": 18.2176
+        },
+        {
+          "word": "time",
+          "start": 18.2289,
+          "end": 18.4562
+        },
+        {
+          "word": "with",
+          "start": 18.4676,
+          "end": 18.5699
+        },
+        {
+          "word": "a",
+          "start": 18.5812,
+          "end": 18.6267
+        },
+        {
+          "word": "clean",
+          "start": 18.638,
+          "end": 18.9449
+        },
+        {
+          "word": "diagnostic",
+          "start": 18.9562,
+          "end": 19.565
+        }
+      ]
+    },
+    {
+      "id": "arena_defer",
+      "badge": "FEATURE 2 \u00b7 EXPLICIT MEMORY",
+      "headline": "Arena + defer = Zero Leaks",
+      "filename": "arena.tnc",
+      "code": "import std.mem;\n\nproc work(): void {\n    mut arena = mem.Arena.create(mem.kb(64));\n    defer arena.destroy();\n\n    let buf = arena.alloc_slice(u8, 1024);\n}",
+      "highlightLines": [
+        3,
+        4
+      ],
+      "terminal": "\u2713 TrackingAllocator: has_leaks = false (0 bytes)",
+      "terminalTone": "ok",
+      "narration": "There is no garbage collector and no hidden destructors. Pair any allocator with defer, and cleanup runs automatically on every exit path.",
+      "pause_after": 0.14,
+      "start": 19.725,
+      "duration": 7.29,
+      "speech_duration": 7.15,
+      "words": [
+        {
+          "word": "There",
+          "start": 19.825,
+          "end": 20.0182
+        },
+        {
+          "word": "is",
+          "start": 20.0295,
+          "end": 20.1091
+        },
+        {
+          "word": "no",
+          "start": 20.1205,
+          "end": 20.2909
+        },
+        {
+          "word": "garbage",
+          "start": 20.3023,
+          "end": 20.6546
+        },
+        {
+          "word": "collector",
+          "start": 20.6659,
+          "end": 21.1773
+        },
+        {
+          "word": "and",
+          "start": 21.2227,
+          "end": 21.325
+        },
+        {
+          "word": "no",
+          "start": 21.3364,
+          "end": 21.5068
+        },
+        {
+          "word": "hidden",
+          "start": 21.5182,
+          "end": 21.7795
+        },
+        {
+          "word": "destructors",
+          "start": 21.7909,
+          "end": 22.4045
+        },
+        {
+          "word": "Pair",
+          "start": 22.7295,
+          "end": 22.9682
+        },
+        {
+          "word": "any",
+          "start": 22.9795,
+          "end": 23.1614
+        },
+        {
+          "word": "allocator",
+          "start": 23.1727,
+          "end": 23.65
+        },
+        {
+          "word": "with",
+          "start": 23.6614,
+          "end": 23.7864
+        },
+        {
+          "word": "defer",
+          "start": 23.7977,
+          "end": 24.2182
+        },
+        {
+          "word": "and",
+          "start": 24.4568,
+          "end": 24.5364
+        },
+        {
+          "word": "cleanup",
+          "start": 24.5477,
+          "end": 24.9568
+        },
+        {
+          "word": "runs",
+          "start": 24.9682,
+          "end": 25.2295
+        },
+        {
+          "word": "automatically",
+          "start": 25.2409,
+          "end": 25.9341
+        },
+        {
+          "word": "on",
+          "start": 25.9455,
+          "end": 26.0932
+        },
+        {
+          "word": "every",
+          "start": 26.1386,
+          "end": 26.3659
+        },
+        {
+          "word": "exit",
+          "start": 26.3773,
+          "end": 26.6387
+        },
+        {
+          "word": "path",
+          "start": 26.65,
+          "end": 26.875
+        }
+      ]
+    },
+    {
+      "id": "generics_c",
+      "badge": "FEATURE 3 \u00b7 $T GENERICS & C INTEROP",
+      "headline": "Zero Angle Brackets. Direct C Headers.",
+      "filename": "interop.tnc",
+      "code": "extern import c {\n    <math.h>;\n}\n\nproc max_of(a: $T, b: $T): $T {\n    if a > b { return a; }\n    return b;\n}",
+      "highlightLines": [
+        0,
+        4
+      ],
+      "terminal": "\u2713 Zero FFI wrappers \u00b7 Pure C11 & C23 ABI",
+      "terminalTone": "info",
+      "narration": "Generics use dollar-T with zero angle brackets, and extern import lets you call C headers directly with zero wrapper code.",
+      "pause_after": 0.14,
+      "start": 27.015,
+      "duration": 6.3038,
+      "speech_duration": 6.1638,
+      "words": [
+        {
+          "word": "Generics",
+          "start": 27.115,
+          "end": 27.5695
+        },
+        {
+          "word": "use",
+          "start": 27.5809,
+          "end": 27.7173
+        },
+        {
+          "word": "dollar-T",
+          "start": 27.7286,
+          "end": 28.2172
+        },
+        {
+          "word": "with",
+          "start": 28.2286,
+          "end": 28.365
+        },
+        {
+          "word": "zero",
+          "start": 28.3764,
+          "end": 28.74
+        },
+        {
+          "word": "angle",
+          "start": 28.7514,
+          "end": 29.0241
+        },
+        {
+          "word": "brackets",
+          "start": 29.0355,
+          "end": 29.5127
+        },
+        {
+          "word": "and",
+          "start": 29.7286,
+          "end": 29.8536
+        },
+        {
+          "word": "extern",
+          "start": 29.865,
+          "end": 30.24
+        },
+        {
+          "word": "import",
+          "start": 30.2627,
+          "end": 30.6263
+        },
+        {
+          "word": "lets",
+          "start": 30.6377,
+          "end": 30.8082
+        },
+        {
+          "word": "you",
+          "start": 30.8195,
+          "end": 30.8991
+        },
+        {
+          "word": "call",
+          "start": 30.9105,
+          "end": 31.1264
+        },
+        {
+          "word": "C",
+          "start": 31.1377,
+          "end": 31.3195
+        },
+        {
+          "word": "headers",
+          "start": 31.3309,
+          "end": 31.6832
+        },
+        {
+          "word": "directly",
+          "start": 31.7059,
+          "end": 32.1832
+        },
+        {
+          "word": "with",
+          "start": 32.1945,
+          "end": 32.3764
+        },
+        {
+          "word": "zero",
+          "start": 32.3877,
+          "end": 32.6832
+        },
+        {
+          "word": "wrapper",
+          "start": 32.6945,
+          "end": 32.9672
+        },
+        {
+          "word": "code",
+          "start": 32.9786,
+          "end": 33.1788
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "badge": "70 SHORTS \u00b7 FULL TINOC BOOK",
+      "headline": "One Binary. 35 Chapters. Follow Along.",
+      "filename": "toolchain.sh",
+      "code": "tinoc new my_app       // scaffold project\ntinoc run              // 11ms builtin JIT\ntinoc test --all       // built-in #test runner\ntinoc fmt && tinoc lsp // formatter + LSP",
+      "highlightLines": [
+        0,
+        3
+      ],
+      "terminal": "EP 01 Tomorrow \u2192 Chapter 1: First Tinoc Program\ngithub.com/tinoc-lang/tinoc",
+      "terminalTone": "ok",
+      "narration": "One tiny binary gives you a just-in-time compiler, test runner, formatter, and L-S-P. I am teaching all of Tinoc in seventy sixty-second Shorts, so follow for Chapter one tomorrow.",
+      "pause_after": 0.35,
+      "start": 33.3188,
+      "duration": 10.4263,
+      "speech_duration": 10.0763,
+      "words": [
+        {
+          "word": "One",
+          "start": 33.4188,
+          "end": 33.6688
+        },
+        {
+          "word": "tiny",
+          "start": 33.6802,
+          "end": 33.9643
+        },
+        {
+          "word": "binary",
+          "start": 33.9756,
+          "end": 34.4983
+        },
+        {
+          "word": "gives",
+          "start": 34.5097,
+          "end": 34.7143
+        },
+        {
+          "word": "you",
+          "start": 34.7256,
+          "end": 34.8052
+        },
+        {
+          "word": "a",
+          "start": 34.8165,
+          "end": 34.8733
+        },
+        {
+          "word": "just-in-time",
+          "start": 34.8847,
+          "end": 35.4983
+        },
+        {
+          "word": "compiler",
+          "start": 35.5097,
+          "end": 36.0324
+        },
+        {
+          "word": "test",
+          "start": 36.3279,
+          "end": 36.5779
+        },
+        {
+          "word": "runner",
+          "start": 36.5893,
+          "end": 36.8506
+        },
+        {
+          "word": "formatter",
+          "start": 37.0779,
+          "end": 37.5893
+        },
+        {
+          "word": "and",
+          "start": 37.8506,
+          "end": 37.9756
+        },
+        {
+          "word": "L-S-P",
+          "start": 37.987,
+          "end": 38.521
+        },
+        {
+          "word": "I",
+          "start": 38.8461,
+          "end": 39.0052
+        },
+        {
+          "word": "am",
+          "start": 39.0165,
+          "end": 39.096
+        },
+        {
+          "word": "teaching",
+          "start": 39.1074,
+          "end": 39.4483
+        },
+        {
+          "word": "all",
+          "start": 39.4597,
+          "end": 39.5961
+        },
+        {
+          "word": "of",
+          "start": 39.6074,
+          "end": 39.687
+        },
+        {
+          "word": "Tinoc",
+          "start": 39.6983,
+          "end": 40.096
+        },
+        {
+          "word": "in",
+          "start": 40.1074,
+          "end": 40.1983
+        },
+        {
+          "word": "seventy",
+          "start": 40.2097,
+          "end": 40.5847
+        },
+        {
+          "word": "sixty-second",
+          "start": 40.5961,
+          "end": 41.2665
+        },
+        {
+          "word": "Shorts",
+          "start": 41.2779,
+          "end": 41.7552
+        },
+        {
+          "word": "so",
+          "start": 42.0279,
+          "end": 42.1643
+        },
+        {
+          "word": "follow",
+          "start": 42.1756,
+          "end": 42.5279
+        },
+        {
+          "word": "for",
+          "start": 42.5393,
+          "end": 42.6415
+        },
+        {
+          "word": "Chapter",
+          "start": 42.6529,
+          "end": 43.0052
+        },
+        {
+          "word": "one",
+          "start": 43.0165,
+          "end": 43.1188
+        },
+        {
+          "word": "tomorrow",
+          "start": 43.1302,
+          "end": 43.3951
+        }
+      ]
+    }
+  ],
+  "captions": [
+    {
+      "text": "What if a",
+      "start": 0.1,
+      "end": 0.4409,
+      "words": [
+        {
+          "word": "What",
+          "start": 0.1,
+          "end": 0.2932
+        },
+        {
+          "word": "if",
+          "start": 0.3045,
+          "end": 0.3841
+        },
+        {
+          "word": "a",
+          "start": 0.3955,
+          "end": 0.4409
+        }
+      ]
+    },
+    {
+      "text": "language compiled to",
+      "start": 0.4523,
+      "end": 1.35,
+      "words": [
+        {
+          "word": "language",
+          "start": 0.4523,
+          "end": 0.85
+        },
+        {
+          "word": "compiled",
+          "start": 0.8614,
+          "end": 1.2932
+        },
+        {
+          "word": "to",
+          "start": 1.3045,
+          "end": 1.35
+        }
+      ]
+    },
+    {
+      "text": "pure C eleven",
+      "start": 1.3614,
+      "end": 2.0772,
+      "words": [
+        {
+          "word": "pure",
+          "start": 1.3614,
+          "end": 1.5773
+        },
+        {
+          "word": "C",
+          "start": 1.5886,
+          "end": 1.7477
+        },
+        {
+          "word": "eleven",
+          "start": 1.7591,
+          "end": 2.0772
+        }
+      ]
+    },
+    {
+      "text": "in eleven milliseconds",
+      "start": 2.0886,
+      "end": 3.1568,
+      "words": [
+        {
+          "word": "in",
+          "start": 2.0886,
+          "end": 2.1795
+        },
+        {
+          "word": "eleven",
+          "start": 2.1909,
+          "end": 2.475
+        },
+        {
+          "word": "milliseconds",
+          "start": 2.4864,
+          "end": 3.1568
+        }
+      ]
+    },
+    {
+      "text": "had zero hidden",
+      "start": 3.4295,
+      "end": 4.1568,
+      "words": [
+        {
+          "word": "had",
+          "start": 3.4295,
+          "end": 3.5659
+        },
+        {
+          "word": "zero",
+          "start": 3.5773,
+          "end": 3.8841
+        },
+        {
+          "word": "hidden",
+          "start": 3.8955,
+          "end": 4.1568
+        }
+      ]
+    },
+    {
+      "text": "allocations and caught",
+      "start": 4.1682,
+      "end": 5.5204,
+      "words": [
+        {
+          "word": "allocations",
+          "start": 4.1682,
+          "end": 4.9295
+        },
+        {
+          "word": "and",
+          "start": 5.1227,
+          "end": 5.2363
+        },
+        {
+          "word": "caught",
+          "start": 5.2477,
+          "end": 5.5204
+        }
+      ]
+    },
+    {
+      "text": "null pointers before",
+      "start": 5.5318,
+      "end": 6.4636,
+      "words": [
+        {
+          "word": "null",
+          "start": 5.5318,
+          "end": 5.7023
+        },
+        {
+          "word": "pointers",
+          "start": 5.7136,
+          "end": 6.1113
+        },
+        {
+          "word": "before",
+          "start": 6.1227,
+          "end": 6.4636
+        }
+      ]
+    },
+    {
+      "text": "your code even",
+      "start": 6.475,
+      "end": 7.1455,
+      "words": [
+        {
+          "word": "your",
+          "start": 6.475,
+          "end": 6.5886
+        },
+        {
+          "word": "code",
+          "start": 6.6,
+          "end": 6.8614
+        },
+        {
+          "word": "even",
+          "start": 6.9068,
+          "end": 7.1455
+        }
+      ]
+    },
+    {
+      "text": "ran Meet Tinoc",
+      "start": 7.1568,
+      "end": 8.1824,
+      "words": [
+        {
+          "word": "ran",
+          "start": 7.1568,
+          "end": 7.2833
+        },
+        {
+          "word": "Meet",
+          "start": 7.5233,
+          "end": 7.7733
+        },
+        {
+          "word": "Tinoc",
+          "start": 7.7847,
+          "end": 8.1824
+        }
+      ]
+    },
+    {
+      "text": "Non-null references use",
+      "start": 8.5074,
+      "end": 9.6097,
+      "words": [
+        {
+          "word": "Non-null",
+          "start": 8.5074,
+          "end": 9.0074
+        },
+        {
+          "word": "references",
+          "start": 9.0188,
+          "end": 9.4733
+        },
+        {
+          "word": "use",
+          "start": 9.4847,
+          "end": 9.6097
+        }
+      ]
+    },
+    {
+      "text": "dot-ampersand and nullable",
+      "start": 9.621,
+      "end": 11.1324,
+      "words": [
+        {
+          "word": "dot-ampersand",
+          "start": 9.621,
+          "end": 10.3824
+        },
+        {
+          "word": "and",
+          "start": 10.6324,
+          "end": 10.7574
+        },
+        {
+          "word": "nullable",
+          "start": 10.7688,
+          "end": 11.1324
+        }
+      ]
+    },
+    {
+      "text": "raw pointers use",
+      "start": 11.1438,
+      "end": 11.871,
+      "words": [
+        {
+          "word": "raw",
+          "start": 11.1438,
+          "end": 11.3142
+        },
+        {
+          "word": "pointers",
+          "start": 11.3256,
+          "end": 11.7006
+        },
+        {
+          "word": "use",
+          "start": 11.7119,
+          "end": 11.871
+        }
+      ]
+    },
+    {
+      "text": "dot-star so you",
+      "start": 11.8824,
+      "end": 12.962,
+      "words": [
+        {
+          "word": "dot-star",
+          "start": 11.8824,
+          "end": 12.4051
+        },
+        {
+          "word": "so",
+          "start": 12.7233,
+          "end": 12.8142
+        },
+        {
+          "word": "you",
+          "start": 12.8256,
+          "end": 12.962
+        }
+      ]
+    },
+    {
+      "text": "always know what",
+      "start": 12.9733,
+      "end": 13.5983,
+      "words": [
+        {
+          "word": "always",
+          "start": 12.9733,
+          "end": 13.3142
+        },
+        {
+          "word": "know",
+          "start": 13.3256,
+          "end": 13.4733
+        },
+        {
+          "word": "what",
+          "start": 13.4847,
+          "end": 13.5983
+        }
+      ]
+    },
+    {
+      "text": "can be null",
+      "start": 13.6097,
+      "end": 14.0344,
+      "words": [
+        {
+          "word": "can",
+          "start": 13.6097,
+          "end": 13.7006
+        },
+        {
+          "word": "be",
+          "start": 13.7119,
+          "end": 13.8142
+        },
+        {
+          "word": "null",
+          "start": 13.8256,
+          "end": 14.0344
+        }
+      ]
+    },
+    {
+      "text": "Try putting null",
+      "start": 14.2744,
+      "end": 14.9903,
+      "words": [
+        {
+          "word": "Try",
+          "start": 14.2744,
+          "end": 14.5358
+        },
+        {
+          "word": "putting",
+          "start": 14.5471,
+          "end": 14.7971
+        },
+        {
+          "word": "null",
+          "start": 14.8085,
+          "end": 14.9903
+        }
+      ]
+    },
+    {
+      "text": "pointer into a",
+      "start": 15.0017,
+      "end": 15.6381,
+      "words": [
+        {
+          "word": "pointer",
+          "start": 15.0017,
+          "end": 15.3312
+        },
+        {
+          "word": "into",
+          "start": 15.3426,
+          "end": 15.5699
+        },
+        {
+          "word": "a",
+          "start": 15.5812,
+          "end": 15.6381
+        }
+      ]
+    },
+    {
+      "text": "reference and Tinoc",
+      "start": 15.6494,
+      "end": 16.8085,
+      "words": [
+        {
+          "word": "reference",
+          "start": 15.6494,
+          "end": 16.1494
+        },
+        {
+          "word": "and",
+          "start": 16.3312,
+          "end": 16.4335
+        },
+        {
+          "word": "Tinoc",
+          "start": 16.4449,
+          "end": 16.8085
+        }
+      ]
+    },
+    {
+      "text": "catches the bug",
+      "start": 16.8199,
+      "end": 17.5244,
+      "words": [
+        {
+          "word": "catches",
+          "start": 16.8199,
+          "end": 17.1494
+        },
+        {
+          "word": "the",
+          "start": 17.1608,
+          "end": 17.2403
+        },
+        {
+          "word": "bug",
+          "start": 17.2517,
+          "end": 17.5244
+        }
+      ]
+    },
+    {
+      "text": "right at compile",
+      "start": 17.5358,
+      "end": 18.2176,
+      "words": [
+        {
+          "word": "right",
+          "start": 17.5358,
+          "end": 17.7289
+        },
+        {
+          "word": "at",
+          "start": 17.7403,
+          "end": 17.8085
+        },
+        {
+          "word": "compile",
+          "start": 17.8199,
+          "end": 18.2176
+        }
+      ]
+    },
+    {
+      "text": "time with a",
+      "start": 18.2289,
+      "end": 18.6267,
+      "words": [
+        {
+          "word": "time",
+          "start": 18.2289,
+          "end": 18.4562
+        },
+        {
+          "word": "with",
+          "start": 18.4676,
+          "end": 18.5699
+        },
+        {
+          "word": "a",
+          "start": 18.5812,
+          "end": 18.6267
+        }
+      ]
+    },
+    {
+      "text": "clean diagnostic There",
+      "start": 18.638,
+      "end": 20.0182,
+      "words": [
+        {
+          "word": "clean",
+          "start": 18.638,
+          "end": 18.9449
+        },
+        {
+          "word": "diagnostic",
+          "start": 18.9562,
+          "end": 19.565
+        },
+        {
+          "word": "There",
+          "start": 19.825,
+          "end": 20.0182
+        }
+      ]
+    },
+    {
+      "text": "is no garbage",
+      "start": 20.0295,
+      "end": 20.6546,
+      "words": [
+        {
+          "word": "is",
+          "start": 20.0295,
+          "end": 20.1091
+        },
+        {
+          "word": "no",
+          "start": 20.1205,
+          "end": 20.2909
+        },
+        {
+          "word": "garbage",
+          "start": 20.3023,
+          "end": 20.6546
+        }
+      ]
+    },
+    {
+      "text": "collector and no",
+      "start": 20.6659,
+      "end": 21.5068,
+      "words": [
+        {
+          "word": "collector",
+          "start": 20.6659,
+          "end": 21.1773
+        },
+        {
+          "word": "and",
+          "start": 21.2227,
+          "end": 21.325
+        },
+        {
+          "word": "no",
+          "start": 21.3364,
+          "end": 21.5068
+        }
+      ]
+    },
+    {
+      "text": "hidden destructors Pair",
+      "start": 21.5182,
+      "end": 22.9682,
+      "words": [
+        {
+          "word": "hidden",
+          "start": 21.5182,
+          "end": 21.7795
+        },
+        {
+          "word": "destructors",
+          "start": 21.7909,
+          "end": 22.4045
+        },
+        {
+          "word": "Pair",
+          "start": 22.7295,
+          "end": 22.9682
+        }
+      ]
+    },
+    {
+      "text": "any allocator with",
+      "start": 22.9795,
+      "end": 23.7864,
+      "words": [
+        {
+          "word": "any",
+          "start": 22.9795,
+          "end": 23.1614
+        },
+        {
+          "word": "allocator",
+          "start": 23.1727,
+          "end": 23.65
+        },
+        {
+          "word": "with",
+          "start": 23.6614,
+          "end": 23.7864
+        }
+      ]
+    },
+    {
+      "text": "defer and cleanup",
+      "start": 23.7977,
+      "end": 24.9568,
+      "words": [
+        {
+          "word": "defer",
+          "start": 23.7977,
+          "end": 24.2182
+        },
+        {
+          "word": "and",
+          "start": 24.4568,
+          "end": 24.5364
+        },
+        {
+          "word": "cleanup",
+          "start": 24.5477,
+          "end": 24.9568
+        }
+      ]
+    },
+    {
+      "text": "runs automatically on",
+      "start": 24.9682,
+      "end": 26.0932,
+      "words": [
+        {
+          "word": "runs",
+          "start": 24.9682,
+          "end": 25.2295
+        },
+        {
+          "word": "automatically",
+          "start": 25.2409,
+          "end": 25.9341
+        },
+        {
+          "word": "on",
+          "start": 25.9455,
+          "end": 26.0932
+        }
+      ]
+    },
+    {
+      "text": "every exit path",
+      "start": 26.1386,
+      "end": 26.875,
+      "words": [
+        {
+          "word": "every",
+          "start": 26.1386,
+          "end": 26.3659
+        },
+        {
+          "word": "exit",
+          "start": 26.3773,
+          "end": 26.6387
+        },
+        {
+          "word": "path",
+          "start": 26.65,
+          "end": 26.875
+        }
+      ]
+    },
+    {
+      "text": "Generics use dollar-T",
+      "start": 27.115,
+      "end": 28.2172,
+      "words": [
+        {
+          "word": "Generics",
+          "start": 27.115,
+          "end": 27.5695
+        },
+        {
+          "word": "use",
+          "start": 27.5809,
+          "end": 27.7173
+        },
+        {
+          "word": "dollar-T",
+          "start": 27.7286,
+          "end": 28.2172
+        }
+      ]
+    },
+    {
+      "text": "with zero angle",
+      "start": 28.2286,
+      "end": 29.0241,
+      "words": [
+        {
+          "word": "with",
+          "start": 28.2286,
+          "end": 28.365
+        },
+        {
+          "word": "zero",
+          "start": 28.3764,
+          "end": 28.74
+        },
+        {
+          "word": "angle",
+          "start": 28.7514,
+          "end": 29.0241
+        }
+      ]
+    },
+    {
+      "text": "brackets and extern",
+      "start": 29.0355,
+      "end": 30.24,
+      "words": [
+        {
+          "word": "brackets",
+          "start": 29.0355,
+          "end": 29.5127
+        },
+        {
+          "word": "and",
+          "start": 29.7286,
+          "end": 29.8536
+        },
+        {
+          "word": "extern",
+          "start": 29.865,
+          "end": 30.24
+        }
+      ]
+    },
+    {
+      "text": "import lets you",
+      "start": 30.2627,
+      "end": 30.8991,
+      "words": [
+        {
+          "word": "import",
+          "start": 30.2627,
+          "end": 30.6263
+        },
+        {
+          "word": "lets",
+          "start": 30.6377,
+          "end": 30.8082
+        },
+        {
+          "word": "you",
+          "start": 30.8195,
+          "end": 30.8991
+        }
+      ]
+    },
+    {
+      "text": "call C headers",
+      "start": 30.9105,
+      "end": 31.6832,
+      "words": [
+        {
+          "word": "call",
+          "start": 30.9105,
+          "end": 31.1264
+        },
+        {
+          "word": "C",
+          "start": 31.1377,
+          "end": 31.3195
+        },
+        {
+          "word": "headers",
+          "start": 31.3309,
+          "end": 31.6832
+        }
+      ]
+    },
+    {
+      "text": "directly with zero",
+      "start": 31.7059,
+      "end": 32.6832,
+      "words": [
+        {
+          "word": "directly",
+          "start": 31.7059,
+          "end": 32.1832
+        },
+        {
+          "word": "with",
+          "start": 32.1945,
+          "end": 32.3764
+        },
+        {
+          "word": "zero",
+          "start": 32.3877,
+          "end": 32.6832
+        }
+      ]
+    },
+    {
+      "text": "wrapper code One",
+      "start": 32.6945,
+      "end": 33.6688,
+      "words": [
+        {
+          "word": "wrapper",
+          "start": 32.6945,
+          "end": 32.9672
+        },
+        {
+          "word": "code",
+          "start": 32.9786,
+          "end": 33.1788
+        },
+        {
+          "word": "One",
+          "start": 33.4188,
+          "end": 33.6688
+        }
+      ]
+    },
+    {
+      "text": "tiny binary gives",
+      "start": 33.6802,
+      "end": 34.7143,
+      "words": [
+        {
+          "word": "tiny",
+          "start": 33.6802,
+          "end": 33.9643
+        },
+        {
+          "word": "binary",
+          "start": 33.9756,
+          "end": 34.4983
+        },
+        {
+          "word": "gives",
+          "start": 34.5097,
+          "end": 34.7143
+        }
+      ]
+    },
+    {
+      "text": "you a just-in-time",
+      "start": 34.7256,
+      "end": 35.4983,
+      "words": [
+        {
+          "word": "you",
+          "start": 34.7256,
+          "end": 34.8052
+        },
+        {
+          "word": "a",
+          "start": 34.8165,
+          "end": 34.8733
+        },
+        {
+          "word": "just-in-time",
+          "start": 34.8847,
+          "end": 35.4983
+        }
+      ]
+    },
+    {
+      "text": "compiler test runner",
+      "start": 35.5097,
+      "end": 36.8506,
+      "words": [
+        {
+          "word": "compiler",
+          "start": 35.5097,
+          "end": 36.0324
+        },
+        {
+          "word": "test",
+          "start": 36.3279,
+          "end": 36.5779
+        },
+        {
+          "word": "runner",
+          "start": 36.5893,
+          "end": 36.8506
+        }
+      ]
+    },
+    {
+      "text": "formatter and L-S-P",
+      "start": 37.0779,
+      "end": 38.521,
+      "words": [
+        {
+          "word": "formatter",
+          "start": 37.0779,
+          "end": 37.5893
+        },
+        {
+          "word": "and",
+          "start": 37.8506,
+          "end": 37.9756
+        },
+        {
+          "word": "L-S-P",
+          "start": 37.987,
+          "end": 38.521
+        }
+      ]
+    },
+    {
+      "text": "I am teaching",
+      "start": 38.8461,
+      "end": 39.4483,
+      "words": [
+        {
+          "word": "I",
+          "start": 38.8461,
+          "end": 39.0052
+        },
+        {
+          "word": "am",
+          "start": 39.0165,
+          "end": 39.096
+        },
+        {
+          "word": "teaching",
+          "start": 39.1074,
+          "end": 39.4483
+        }
+      ]
+    },
+    {
+      "text": "all of Tinoc",
+      "start": 39.4597,
+      "end": 40.096,
+      "words": [
+        {
+          "word": "all",
+          "start": 39.4597,
+          "end": 39.5961
+        },
+        {
+          "word": "of",
+          "start": 39.6074,
+          "end": 39.687
+        },
+        {
+          "word": "Tinoc",
+          "start": 39.6983,
+          "end": 40.096
+        }
+      ]
+    },
+    {
+      "text": "in seventy sixty-second",
+      "start": 40.1074,
+      "end": 41.2665,
+      "words": [
+        {
+          "word": "in",
+          "start": 40.1074,
+          "end": 40.1983
+        },
+        {
+          "word": "seventy",
+          "start": 40.2097,
+          "end": 40.5847
+        },
+        {
+          "word": "sixty-second",
+          "start": 40.5961,
+          "end": 41.2665
+        }
+      ]
+    },
+    {
+      "text": "Shorts so follow",
+      "start": 41.2779,
+      "end": 42.5279,
+      "words": [
+        {
+          "word": "Shorts",
+          "start": 41.2779,
+          "end": 41.7552
+        },
+        {
+          "word": "so",
+          "start": 42.0279,
+          "end": 42.1643
+        },
+        {
+          "word": "follow",
+          "start": 42.1756,
+          "end": 42.5279
+        }
+      ]
+    },
+    {
+      "text": "for Chapter one",
+      "start": 42.5393,
+      "end": 43.1188,
+      "words": [
+        {
+          "word": "for",
+          "start": 42.5393,
+          "end": 42.6415
+        },
+        {
+          "word": "Chapter",
+          "start": 42.6529,
+          "end": 43.0052
+        },
+        {
+          "word": "one",
+          "start": 43.0165,
+          "end": 43.1188
+        }
+      ]
+    },
+    {
+      "text": "tomorrow",
+      "start": 43.1302,
+      "end": 43.3951,
+      "words": [
+        {
+          "word": "tomorrow",
+          "start": 43.1302,
+          "end": 43.3951
+        }
+      ]
+    }
+  ]
+}

@@ -106,33 +106,48 @@ def restore_caption_word(word: str) -> str:
 async def synth_beat(
     text: str, voice: str, rate: str, pitch: str, out_mp3: Path
 ) -> list[dict]:
-    """Synthesize a single beat and capture exact WordBoundary timestamps."""
+    """Synthesize a single beat with automatic retries and fallback voice."""
     import edge_tts
 
-    comm = edge_tts.Communicate(
-        text=apply_spoken_fixes(text),
-        voice=voice,
-        rate=rate,
-        pitch=pitch,
-        boundary="WordBoundary",
-    )
-    words: list[dict] = []
-    with out_mp3.open("wb") as f:
-        async for chunk in comm.stream():
-            ctype = chunk.get("type")
-            if ctype == "audio":
-                f.write(chunk["data"])
-            elif ctype == "WordBoundary":
-                start = chunk["offset"] / 10_000_000.0
-                dur = chunk["duration"] / 10_000_000.0
-                words.append(
-                    {
-                        "word": restore_caption_word(chunk["text"]),
-                        "start": round(start, 4),
-                        "end": round(start + dur, 4),
-                    }
+    spoken_text = apply_spoken_fixes(text)
+    voices_to_try = [voice]
+    for fb in ("en-US-AndrewNeural", "en-US-BrianNeural", "en-US-GuyNeural"):
+        if fb not in voices_to_try:
+            voices_to_try.append(fb)
+
+    last_err: Exception | None = None
+    for v in voices_to_try:
+        for attempt in range(3):
+            try:
+                comm = edge_tts.Communicate(
+                    text=spoken_text,
+                    voice=v,
+                    rate=rate,
+                    pitch=pitch,
+                    boundary="WordBoundary",
                 )
-    return words
+                words: list[dict] = []
+                with out_mp3.open("wb") as f:
+                    async for chunk in comm.stream():
+                        ctype = chunk.get("type")
+                        if ctype == "audio":
+                            f.write(chunk["data"])
+                        elif ctype == "WordBoundary":
+                            start = chunk["offset"] / 10_000_000.0
+                            dur = chunk["duration"] / 10_000_000.0
+                            words.append(
+                                {
+                                    "word": restore_caption_word(chunk["text"]),
+                                    "start": round(start, 4),
+                                    "end": round(start + dur, 4),
+                                }
+                            )
+                if out_mp3.stat().st_size > 0:
+                    return words
+            except Exception as exc:
+                last_err = exc
+                await asyncio.sleep(0.8 * (attempt + 1))
+    raise RuntimeError(f"edge-tts failed after retries: {last_err}")
 
 
 def group_captions(words: list[dict], max_words: int = 3) -> list[dict]:
@@ -283,13 +298,23 @@ async def process_episode(ep_dir: Path, force: bool = False) -> None:
 
     cur_hash = sha256_files([meta_path, script_path])
     cache = load_cache()
+    embedded_hash = None
+    if render_data_path.exists():
+        try:
+            embedded_hash = json.loads(render_data_path.read_text(encoding="utf-8")).get("sourceHash")
+        except Exception:
+            embedded_hash = None
+
     if (
         not force
-        and cache.get(slug) == cur_hash
+        and (embedded_hash == cur_hash or cache.get(slug) == cur_hash)
         and render_data_path.exists()
         and public_mp3.exists()
-        and srt_path.exists()
     ):
+        if not srt_path.exists():
+            rd = json.loads(render_data_path.read_text(encoding="utf-8"))
+            srt_path.parent.mkdir(parents=True, exist_ok=True)
+            srt_path.write_text(build_srt(rd.get("captions", [])), encoding="utf-8")
         print(f"[tts] SKIP (cached): {slug}")
         return
 
@@ -351,6 +376,7 @@ async def process_episode(ep_dir: Path, force: bool = False) -> None:
 
     render_data = {
         "slug": slug,
+        "sourceHash": cur_hash,
         "meta": meta,
         "audioSrc": f"/audio/{slug}.mp3",
         "totalDuration": round(total_duration, 4),
