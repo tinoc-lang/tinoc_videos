@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
 """
-Generate YouTube-ready voiceover MP3, word-level timings, SRT captions,
-and Revideo render_data.json from an episode's script.json + meta.json.
+Generate YouTube-ready voiceover MP3, sample-accurate word-level timings,
+SRT captions, and Revideo render_data.json from script.json + meta.json.
 
-Works natively in Android Termux, Linux, macOS, Windows, and GitHub Actions.
-Uses SHA-256 caching so unchanged episodes skip in milliseconds.
+Sync architecture (zero-drift):
+  1. Synthesize each beat with edge-tts (WordBoundary enabled).
+  2. Convert each beat to uncompressed 48 kHz mono PCM WAV WITHOUT trimming
+     leading audio (so edge-tts WordBoundary timestamps stay 100% exact).
+  3. Only trim excessive trailing silence past (last_word.end + 0.12s).
+  4. Concatenate all beats + exact PCM silent gaps in WAV (zero MP3 priming
+     drift between beats), then apply single-pass YouTube -14 LUFS loudnorm
+     and encode final MP3.
 """
 
 from __future__ import annotations
@@ -16,12 +22,14 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import wave
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CACHE_FILE = ROOT / ".cache" / "tts_hashes.json"
 PUBLIC_AUDIO_DIR = ROOT / "public" / "audio"
 OUTPUT_DIR = ROOT / "output"
+SAMPLE_RATE = 48000
 
 
 def sha256_files(paths: list[Path]) -> str:
@@ -46,7 +54,13 @@ def save_cache(data: dict[str, str]) -> None:
     CACHE_FILE.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
-def probe_duration(mp3_path: Path) -> float:
+def wav_duration(wav_path: Path) -> float:
+    """Return exact sample-accurate duration of a PCM WAV file in seconds."""
+    with wave.open(str(wav_path), "rb") as wf:
+        return wf.getnframes() / float(wf.getframerate())
+
+
+def probe_duration(audio_path: Path) -> float:
     """Return exact audio duration in seconds via ffprobe."""
     cmd = [
         "ffprobe",
@@ -56,7 +70,7 @@ def probe_duration(mp3_path: Path) -> float:
         "format=duration",
         "-of",
         "default=noprint_wrappers=1:nokey=1",
-        str(mp3_path),
+        str(audio_path),
     ]
     out = subprocess.check_output(cmd, text=True).strip()
     return float(out)
@@ -73,8 +87,7 @@ def fmt_srt_time(sec: float) -> str:
     return f"{hrs:02d}:{mins:02d}:{secs:02d},{ms:03d}"
 
 
-
-# 1-to-1 phonetic respellings so edge-tts pronounces Tinoc & tech terms cleanly
+# 1-to-1 phonetic respellings so edge-tts pronounces Tinoc cleanly
 # while captions and .srt subtitles keep the exact original spelling.
 SPOKEN_REPLACEMENTS = [
     ("Tinoc's", "Tinawk's"),
@@ -150,14 +163,24 @@ async def synth_beat(
     raise RuntimeError(f"edge-tts failed after retries: {last_err}")
 
 
-def group_captions(words: list[dict], max_words: int = 3) -> list[dict]:
-    """Group words into punchy 2-3 word Shorts caption chunks for high readability."""
+def group_captions(words: list[dict], max_words: int = 3, max_chars: int = 24) -> list[dict]:
+    """Group words into crisp 2-3 word Shorts caption phrases with zero overlap."""
     chunks: list[dict] = []
     buf: list[dict] = []
     for w in words:
+        cand_len = len(" ".join(x["word"] for x in buf + [w]))
+        if buf and (len(buf) >= max_words or cand_len > max_chars):
+            chunks.append(
+                {
+                    "text": " ".join(x["word"] for x in buf),
+                    "start": buf[0]["start"],
+                    "end": buf[-1]["end"],
+                    "words": buf,
+                }
+            )
+            buf = []
         buf.append(w)
-        ends_sentence = w["word"].endswith((".", "!", "?", ":", ";"))
-        if len(buf) >= max_words or ends_sentence:
+        if w["word"].endswith((".", "!", "?", ":", ";")):
             chunks.append(
                 {
                     "text": " ".join(x["word"] for x in buf),
@@ -189,10 +212,16 @@ def build_srt(chunks: list[dict]) -> str:
     return "\n".join(lines)
 
 
-def concat_audio_with_gaps(
-    beat_files: list[tuple[Path, float]], final_mp3: Path
-) -> list[tuple[float, float]]:
-    """Concatenate beat MP3s with crisp short pauses and normalize loudness for YouTube."""
+def concat_audio_sample_accurate(
+    beat_items: list[tuple[Path, float, float]], final_mp3: Path
+) -> tuple[list[tuple[float, float]], float]:
+    """
+    Concatenate beats in uncompressed 48 kHz mono PCM WAV so timestamps are
+    100% sample-accurate (no leading silence removal, no MP3 frame drift).
+
+    beat_items: list of (raw_mp3_path, last_word_end_sec, pause_after_sec)
+    Returns: ([(beat_start_sec, beat_speech_dur_sec), ...], total_pcm_duration)
+    """
     if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
         raise RuntimeError("ffmpeg and ffprobe are required. Run ./scripts/termux_setup.sh")
 
@@ -203,60 +232,48 @@ def concat_audio_with_gaps(
         offsets: list[tuple[float, float]] = []
         cursor = 0.0
 
-        for idx, (mp3, gap) in enumerate(beat_files):
-            # Trim leading/trailing silence slightly for crisp high-retention pacing
-            trimmed = tmp / f"beat_{idx:02d}.mp3"
-            subprocess.run(
-                [
-                    "ffmpeg",
-                    "-y",
-                    "-v",
-                    "error",
-                    "-i",
-                    str(mp3),
-                    "-af",
-                    "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse",
-                    "-ar",
-                    "44100",
-                    "-ac",
-                    "1",
-                    "-b:a",
-                    "128k",
-                    str(trimmed),
-                ],
-                check=True,
-            )
-            dur = probe_duration(trimmed)
+        for idx, (mp3, last_word_end, gap) in enumerate(beat_items):
+            wav_path = tmp / f"beat_{idx:02d}.wav"
+            # Decode raw edge-tts MP3 to 48kHz mono PCM WITHOUT cutting the start.
+            # Only trim trailing silence beyond last_word_end + 0.14s.
+            cmd = [
+                "ffmpeg",
+                "-y",
+                "-v",
+                "error",
+                "-i",
+                str(mp3),
+                "-ar",
+                str(SAMPLE_RATE),
+                "-ac",
+                "1",
+                "-c:a",
+                "pcm_s16le",
+            ]
+            if last_word_end > 0.0:
+                cmd += ["-t", f"{last_word_end + 0.14:.4f}"]
+            cmd.append(str(wav_path))
+            subprocess.run(cmd, check=True)
+
+            dur = wav_duration(wav_path)
             offsets.append((cursor, dur))
-            entries.append(f"file '{trimmed.as_posix()}'")
+            entries.append(f"file '{wav_path.as_posix()}'")
             cursor += dur
 
-            if gap > 0.01:
-                sil = tmp / f"gap_{idx:02d}.mp3"
-                subprocess.run(
-                    [
-                        "ffmpeg",
-                        "-y",
-                        "-v",
-                        "error",
-                        "-f",
-                        "lavfi",
-                        "-i",
-                        "anullsrc=r=44100:cl=mono",
-                        "-t",
-                        f"{gap:.3f}",
-                        "-b:a",
-                        "128k",
-                        str(sil),
-                    ],
-                    check=True,
-                )
-                entries.append(f"file '{sil.as_posix()}'")
-                cursor += gap
+            if gap > 0.005:
+                sil_wav = tmp / f"gap_{idx:02d}.wav"
+                num_samples = int(round(gap * SAMPLE_RATE))
+                with wave.open(str(sil_wav), "wb") as wf:
+                    wf.setnchannels(1)
+                    wf.setsampwidth(2)
+                    wf.setframerate(SAMPLE_RATE)
+                    wf.writeframes(b"\x00\x00" * num_samples)
+                actual_gap = num_samples / float(SAMPLE_RATE)
+                entries.append(f"file '{sil_wav.as_posix()}'")
+                cursor += actual_gap
 
         concat_list.write_text("\n".join(entries) + "\n", encoding="utf-8")
-        final_mp3.parent.mkdir(parents=True, exist_ok=True)
-        # Concatenate and normalize to YouTube -14 LUFS loudness standard
+        merged_wav = tmp / "merged.wav"
         subprocess.run(
             [
                 "ffmpeg",
@@ -269,19 +286,36 @@ def concat_audio_with_gaps(
                 "0",
                 "-i",
                 str(concat_list),
+                "-c",
+                "copy",
+                str(merged_wav),
+            ],
+            check=True,
+        )
+
+        final_mp3.parent.mkdir(parents=True, exist_ok=True)
+        # Single-pass YouTube -14 LUFS loudness normalization & final encode
+        subprocess.run(
+            [
+                "ffmpeg",
+                "-y",
+                "-v",
+                "error",
+                "-i",
+                str(merged_wav),
                 "-af",
                 "loudnorm=I=-14:TP=-1.5:LRA=11",
                 "-ar",
-                "44100",
+                str(SAMPLE_RATE),
                 "-ac",
                 "1",
                 "-b:a",
-                "160k",
+                "192k",
                 str(final_mp3),
             ],
             check=True,
         )
-        return offsets
+        return offsets, cursor
 
 
 async def process_episode(ep_dir: Path, force: bool = False) -> None:
@@ -296,7 +330,10 @@ async def process_episode(ep_dir: Path, force: bool = False) -> None:
     public_mp3 = PUBLIC_AUDIO_DIR / f"{slug}.mp3"
     srt_path = OUTPUT_DIR / f"{slug}.srt"
 
-    cur_hash = sha256_files([meta_path, script_path])
+    # Bump version salt when sync algorithm changes so stale caches refresh
+    cur_hash = hashlib.sha256(
+        b"sync-v2:" + sha256_files([meta_path, script_path]).encode("utf-8")
+    ).hexdigest()
     cache = load_cache()
     embedded_hash = None
     if render_data_path.exists():
@@ -321,7 +358,7 @@ async def process_episode(ep_dir: Path, force: bool = False) -> None:
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
     script = json.loads(script_path.read_text(encoding="utf-8"))
     voice = meta.get("voice", "en-US-AndrewNeural")
-    rate = meta.get("rate", "+8%")
+    rate = meta.get("rate", "+10%")
     pitch = meta.get("pitch", "+0Hz")
     beats = script.get("beats", [])
     if not beats:
@@ -330,25 +367,26 @@ async def process_episode(ep_dir: Path, force: bool = False) -> None:
     print(f"[tts] Synthesizing {len(beats)} beats for {slug} ({voice}, rate={rate})...")
     with tempfile.TemporaryDirectory() as tmpdir:
         tmp = Path(tmpdir)
-        beat_files: list[tuple[Path, float]] = []
+        beat_items: list[tuple[Path, float, float]] = []
         raw_words_per_beat: list[list[dict]] = []
 
         for idx, beat in enumerate(beats):
             out_mp3 = tmp / f"raw_{idx:02d}.mp3"
             words = await synth_beat(beat["narration"], voice, rate, pitch, out_mp3)
-            gap = float(beat.get("pause_after", 0.14 if idx < len(beats) - 1 else 0.35))
-            beat_files.append((out_mp3, gap))
+            last_end = words[-1]["end"] if words else 0.0
+            gap = float(beat.get("pause_after", 0.16 if idx < len(beats) - 1 else 0.40))
+            beat_items.append((out_mp3, last_end, gap))
             raw_words_per_beat.append(words)
 
-        offsets = concat_audio_with_gaps(beat_files, public_mp3)
+        offsets, total_pcm_dur = concat_audio_sample_accurate(beat_items, public_mp3)
 
-    total_duration = probe_duration(public_mp3)
+    total_duration = max(total_pcm_dur, probe_duration(public_mp3))
     all_words: list[dict] = []
     timed_beats: list[dict] = []
 
     for idx, beat in enumerate(beats):
         start_sec, dur_sec = offsets[idx]
-        gap = float(beat.get("pause_after", 0.14 if idx < len(beats) - 1 else 0.35))
+        gap = float(beat.get("pause_after", 0.16 if idx < len(beats) - 1 else 0.40))
         beat_words = []
         for w in raw_words_per_beat[idx]:
             ws = round(start_sec + min(w["start"], dur_sec), 4)
@@ -359,17 +397,18 @@ async def process_episode(ep_dir: Path, force: bool = False) -> None:
             beat_words.append(entry)
             all_words.append(entry)
 
+        next_start = offsets[idx + 1][0] if idx + 1 < len(offsets) else total_duration
         timed_beats.append(
             {
                 **beat,
                 "start": round(start_sec, 4),
-                "duration": round(dur_sec + gap, 4),
+                "duration": round(next_start - start_sec, 4),
                 "speech_duration": round(dur_sec, 4),
                 "words": beat_words,
             }
         )
 
-    caption_chunks = group_captions(all_words, max_words=3)
+    caption_chunks = group_captions(all_words, max_words=3, max_chars=24)
 
     gen_dir.mkdir(parents=True, exist_ok=True)
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -389,8 +428,8 @@ async def process_episode(ep_dir: Path, force: bool = False) -> None:
     cache[slug] = cur_hash
     save_cache(cache)
     print(
-        f"[tts] OK: {slug} -> {total_duration:.2f}s | {len(caption_chunks)} captions | "
-        f"{public_mp3.relative_to(ROOT)} & {srt_path.relative_to(ROOT)}"
+        f"[tts] OK: {slug} -> {total_duration:.2f}s | {len(all_words)} words | "
+        f"{len(caption_chunks)} captions | {public_mp3.relative_to(ROOT)}"
     )
 
 

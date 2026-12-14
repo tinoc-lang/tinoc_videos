@@ -1,42 +1,44 @@
 /**
- * Tinoc Brand Theme & YouTube Shorts 1080x1920 Safe-Zone Constants.
- * Matches the Zola book dark theme for cohesive brand recognition.
+ * Clean minimal dark theme inspired by top low-level programming Shorts (rats159 style)
+ * paired with Tinoc's signature warm amber accents.
  */
 
 export const THEME = {
-  bg: '#0B0F17',
-  bgCard: '#121826',
-  bgHeader: '#182032',
-  border: '#27344D',
-  borderAccent: '#F59E0B',
+  // Deep matte charcoal background (zero distracting glows)
+  bg: '#111216',
+  bgCard: '#1B1D24',
+  bgHeader: '#22252F',
+  bgTerminal: '#15171D',
+  bgCaption: 'rgba(20, 22, 29, 0.92)',
+  border: '#2E3240',
+  borderSubtle: '#262A36',
 
-  text: '#F1F5F9',
-  textMuted: '#94A3B8',
+  text: '#F8FAFC',
+  textSoft: '#CBD5E1',
+  textMuted: '#8B95A8',
 
   amber: '#F59E0B',
+  amberBright: '#FBBF24',
   amberSoft: '#FDE68A',
-  cyan: '#22D3EE',
+  cyan: '#38BDF8',
   emerald: '#10B981',
   rose: '#F43F5E',
-  violet: '#A78BFA',
+  violet: '#C084FC',
   orange: '#FB923C',
 
-  fontSans: 'Inter, system-ui, -apple-system, sans-serif',
-  fontMono: '"JetBrains Mono", "Cascadia Code", monospace',
+  fontSans: 'Inter, "Liberation Sans", system-ui, sans-serif',
+  fontMono: '"JetBrains Mono", "Liberation Mono", monospace',
 } as const;
 
 /**
- * YouTube Shorts safe zone inside 1080x1920 (center-origin coordinates):
- * - Top 320px kept clear of search/nav
- * - Bottom 380px kept clear of title, channel, Subscribe, and scrubber
- * - Right 120px kept clear of Like/Comment/Share buttons
+ * YouTube Shorts 1080x1920 safe zone (dead-center x=0, 80px margins left/right):
+ * - Top 230px clear of Shorts top chrome
+ * - Bottom 420px clear of title, channel, Subscribe, and scrubber
+ * - Content stack stays cleanly inside y = [-680, +320]
+ * - Active-word captions sit cleanly at y = +460 (above YouTube bottom overlay)
  */
 export const SAFE_SHORT = {
-  contentWidth: 900,
-  offsetX: -28,
-  badgeY: -620,
-  headlineY: -525,
-  codeCardY: -105,
-  terminalY: 255,
-  captionY: 455,
+  contentWidth: 920,
+  stackTopY: -660,
+  captionY: 465,
 } as const;

@@ -5,6 +5,7 @@ import {
   easeOutCubic,
   linear,
   useScene,
+  useThread,
   waitFor,
 } from '@revideo/core';
 import { SAFE_SHORT, THEME } from '../shared/theme';
@@ -21,7 +22,7 @@ function buildFallbackRenderData(): RenderData {
       ...b,
       start: cursor,
       duration: estDur,
-      speech_duration: estDur - 0.15,
+      speech_duration: estDur - 0.16,
       words: [],
     };
     cursor += estDur;
@@ -37,6 +38,38 @@ function buildFallbackRenderData(): RenderData {
   };
 }
 
+/** Pick crisp monospace font size so no line ever clips or wraps inside the card. */
+function computeCodeFontSize(code: string, isWide: boolean): number {
+  const maxLen = Math.max(
+    1,
+    ...code.split('\n').map((line) => line.length)
+  );
+  if (isWide) {
+    if (maxLen <= 46) return 32;
+    if (maxLen <= 56) return 28;
+    return 24;
+  }
+  if (maxLen <= 34) return 30;
+  if (maxLen <= 40) return 27;
+  if (maxLen <= 46) return 24;
+  return 21;
+}
+
+/** Pick terminal font size so ASCII carets (^^^^^) never wrap and stay pixel-aligned. */
+function computeTerminalFontSize(terminal: string, isWide: boolean): number {
+  const maxLen = Math.max(
+    1,
+    ...terminal.split('\n').map((line) => line.length)
+  );
+  if (isWide) {
+    return maxLen <= 58 ? 24 : 20;
+  }
+  if (maxLen <= 42) return 23;
+  if (maxLen <= 48) return 20;
+  if (maxLen <= 54) return 18;
+  return 16;
+}
+
 export default makeScene2D('shortRunner', function* (view) {
   const rawJson = useScene().variables.get('renderDataJson', '')();
   const data: RenderData = rawJson
@@ -44,310 +77,353 @@ export default makeScene2D('shortRunner', function* (view) {
     : buildFallbackRenderData();
 
   const isWide = data.meta.format === 'wide';
+  const screenW = isWide ? 1920 : 1080;
+  const screenH = isWide ? 1080 : 1920;
   const cardWidth = isWide ? 1480 : SAFE_SHORT.contentWidth;
-  const offsetX = isWide ? 0 : SAFE_SHORT.offsetX;
 
   view.fill(THEME.bg);
 
-  // Subtle ambient gradient accent circles behind the code card
-  view.add(
-    <>
-      <Rect
-        width={isWide ? 1920 : 1080}
-        height={isWide ? 1080 : 1920}
-        fill={THEME.bg}
-      />
-      <Rect
-        width={680}
-        height={680}
-        radius={340}
-        x={offsetX - 240}
-        y={-420}
-        fill={'rgba(245, 158, 11, 0.08)'}
-      />
-      <Rect
-        width={620}
-        height={620}
-        radius={310}
-        x={offsetX + 260}
-        y={320}
-        fill={'rgba(34, 211, 238, 0.07)'}
-      />
-    </>
-  );
-
-  // Audio track (voiceover synced to exact beat timestamps)
+  // Voiceover audio track starting at t = 0.000s
   if (data.audioSrc) {
     view.add(<Audio src={data.audioSrc} play={true} />);
   }
 
-  // Top progress bar (proven Shorts retention cue)
+  // Sleek top progress bar
   const progressRef = createRef<Rect>();
-  const screenW = isWide ? 1920 : 1080;
-  const screenH = isWide ? 1080 : 1920;
   view.add(
     <Rect
       ref={progressRef}
       width={0}
-      height={8}
+      height={6}
       x={-screenW / 2}
-      y={-screenH / 2 + 4}
+      y={-screenH / 2 + 3}
       offsetX={-1}
       fill={THEME.amber}
     />
   );
 
-  // Top Badge + Dynamic Headline
+  // Refs for dynamic UI nodes
   const badgeTextRef = createRef<Txt>();
   const headlineRef = createRef<Txt>();
   const filenameRef = createRef<Txt>();
   const codeRef = createRef<Code>();
-  const termBoxRef = createRef<Rect>();
+  const termCardRef = createRef<Rect>();
+  const termAccentRef = createRef<Rect>();
+  const termLabelRef = createRef<Txt>();
   const termTextRef = createRef<Txt>();
-  const captionBoxRef = createRef<Rect>();
-  const captionTxtRef = createRef<Txt>();
+  const captionPillRef = createRef<Rect>();
+  const captionRowRef = createRef<Layout>();
 
   const firstBeat = data.beats[0];
+  const initCodeSize = computeCodeFontSize(firstBeat.code, isWide);
 
+  // Main dead-center vertical flex stack (zero overlapping elements!)
   view.add(
-    <Layout x={offsetX}>
-      {/* Episode Badge */}
+    <Layout
+      x={0}
+      y={isWide ? -40 : -110}
+      width={cardWidth}
+      direction={'column'}
+      alignItems={'center'}
+      gap={isWide ? 24 : 30}
+      layout
+    >
+      {/* Clean Minimal Episode Pill Badge (layout enabled so padding wraps text properly) */}
       <Rect
-        y={isWide ? -445 : SAFE_SHORT.badgeY}
-        padding={[12, 26]}
+        padding={[10, 24]}
         radius={999}
-        fill={'rgba(245, 158, 11, 0.14)'}
-        stroke={THEME.amber}
-        lineWidth={2}
+        fill={'rgba(245, 158, 11, 0.12)'}
+        stroke={'rgba(245, 158, 11, 0.55)'}
+        lineWidth={1.5}
+        alignItems={'center'}
+        justifyContent={'center'}
+        layout
       >
         <Txt
           ref={badgeTextRef}
           text={firstBeat.badge}
           fontFamily={THEME.fontMono}
-          fontSize={24}
+          fontSize={22}
           fontWeight={700}
-          fill={THEME.amber}
-          letterSpacing={1.5}
+          fill={THEME.amberBright}
+          letterSpacing={1.4}
         />
       </Rect>
 
-      {/* Main Hook Headline */}
+      {/* Crisp rats159-style Centered Bold White Headline */}
       <Txt
         ref={headlineRef}
-        y={isWide ? -365 : SAFE_SHORT.headlineY}
         width={cardWidth}
         textWrap={true}
         textAlign={'center'}
         text={firstBeat.headline}
         fontFamily={THEME.fontSans}
-        fontSize={isWide ? 54 : 52}
+        fontSize={isWide ? 54 : 50}
         fontWeight={800}
-        lineHeight={62}
+        lineHeight={isWide ? 64 : 60}
         fill={THEME.text}
       />
 
-      {/* Animated Tinoc Code Window */}
+      {/* Clean Minimal Code Card (no distracting traffic-light clutter) */}
       <Rect
-        y={isWide ? -20 : SAFE_SHORT.codeCardY}
         width={cardWidth}
-        minHeight={isWide ? 470 : 540}
-        radius={24}
+        radius={20}
         fill={THEME.bgCard}
         stroke={THEME.border}
-        lineWidth={2}
+        lineWidth={1.5}
         direction={'column'}
         layout
         clip
-        shadowColor={'rgba(0,0,0,0.55)'}
-        shadowBlur={42}
-        shadowOffsetY={18}
+        shadowColor={'rgba(0, 0, 0, 0.45)'}
+        shadowBlur={32}
+        shadowOffsetY={12}
       >
-        {/* Window Titlebar */}
+        {/* Slim Editor Tab Header */}
         <Rect
           width={'100%'}
-          height={58}
+          height={48}
           fill={THEME.bgHeader}
           padding={[0, 24]}
           alignItems={'center'}
           justifyContent={'space-between'}
           layout
         >
-          <Layout gap={12} alignItems={'center'} layout>
-            <Rect width={14} height={14} radius={7} fill={'#EF4444'} />
-            <Rect width={14} height={14} radius={7} fill={'#F59E0B'} />
-            <Rect width={14} height={14} radius={7} fill={'#10B981'} />
-          </Layout>
           <Txt
             ref={filenameRef}
             text={firstBeat.filename}
             fontFamily={THEME.fontMono}
-            fontSize={22}
+            fontSize={20}
             fontWeight={600}
-            fill={THEME.textMuted}
+            fill={THEME.textSoft}
           />
           <Txt
-            text={'tinoc beta-v1.0-p1'}
+            text={'tinoc'}
             fontFamily={THEME.fontMono}
             fontSize={18}
+            fontWeight={700}
             fill={THEME.amber}
           />
         </Rect>
 
-        {/* Syntax-Highlighted Morphing Code */}
-        <Layout padding={[32, 32]} width={'100%'} grow={1} alignItems={'center'} layout>
+        {/* Left-Aligned Syntax-Highlighted Code */}
+        <Layout
+          width={'100%'}
+          padding={[30, 32]}
+          justifyContent={'start'}
+          alignItems={'start'}
+          layout
+        >
           <Code
             ref={codeRef}
             highlighter={tinocHighlighter}
             fontFamily={THEME.fontMono}
-            fontSize={isWide ? 32 : 28}
-            lineHeight={isWide ? 46 : 42}
+            fontSize={initCodeSize}
+            lineHeight={Math.round(initCodeSize * 1.5)}
             code={firstBeat.code}
           />
         </Layout>
       </Rect>
 
-      {/* Animated Terminal / Compiler Diagnostic Box */}
+      {/* Clean Terminal / Compiler Diagnostic Card (flex-stacked below code: never overlaps!) */}
       <Rect
-        ref={termBoxRef}
-        y={isWide ? 320 : SAFE_SHORT.terminalY}
+        ref={termCardRef}
         width={cardWidth}
-        padding={[22, 28]}
-        radius={20}
-        fill={'#090D14'}
-        stroke={THEME.emerald}
-        lineWidth={2.5}
-        opacity={0}
-        scale={0.94}
-        layout
-      >
-        <Txt
-          ref={termTextRef}
-          text={''}
-          fontFamily={THEME.fontMono}
-          fontSize={isWide ? 24 : 23}
-          lineHeight={34}
-          fill={THEME.text}
-          textWrap={true}
-          width={cardWidth - 56}
-        />
-      </Rect>
-
-      {/* Bold Word-Synced Captions (Inside YouTube Safe Zone) */}
-      <Rect
-        ref={captionBoxRef}
-        y={isWide ? 450 : SAFE_SHORT.captionY}
-        padding={[14, 28]}
         radius={16}
-        fill={'rgba(11, 15, 23, 0.88)'}
-        stroke={'rgba(245, 158, 11, 0.45)'}
-        lineWidth={2}
+        fill={THEME.bgTerminal}
+        stroke={THEME.borderSubtle}
+        lineWidth={1.5}
+        direction={'row'}
         opacity={0}
+        clip
         layout
       >
-        <Txt
-          ref={captionTxtRef}
-          text={''}
-          fontFamily={THEME.fontSans}
-          fontSize={isWide ? 44 : 48}
-          fontWeight={900}
-          fill={THEME.amberSoft}
-          stroke={'#000000'}
-          lineWidth={6}
-          strokeFirst={true}
-          textAlign={'center'}
+        <Rect
+          ref={termAccentRef}
+          width={6}
+          height={'100%'}
+          fill={THEME.emerald}
         />
+        <Layout
+          direction={'column'}
+          padding={[18, 24]}
+          gap={8}
+          grow={1}
+          layout
+        >
+          <Txt
+            ref={termLabelRef}
+            text={'OUTPUT'}
+            fontFamily={THEME.fontMono}
+            fontSize={16}
+            fontWeight={700}
+            letterSpacing={1.4}
+            fill={THEME.emerald}
+          />
+          <Txt
+            ref={termTextRef}
+            text={''}
+            fontFamily={THEME.fontMono}
+            fontSize={22}
+            lineHeight={32}
+            fill={THEME.textSoft}
+            textWrap={false}
+          />
+        </Layout>
       </Rect>
     </Layout>
   );
 
-  // Caption track generator running in parallel with the beat animations
+  // Word-by-word active-highlight caption pill in YouTube Shorts safe zone
+  view.add(
+    <Rect
+      ref={captionPillRef}
+      x={0}
+      y={isWide ? 445 : SAFE_SHORT.captionY}
+      padding={[16, 30]}
+      radius={18}
+      fill={THEME.bgCaption}
+      stroke={THEME.border}
+      lineWidth={1.5}
+      opacity={0}
+      alignItems={'center'}
+      justifyContent={'center'}
+      layout
+    >
+      <Layout
+        ref={captionRowRef}
+        direction={'row'}
+        gap={14}
+        alignItems={'center'}
+        justifyContent={'center'}
+        layout
+      />
+    </Rect>
+  );
+
+  /**
+   * Exact-clock wait helper: locks every cue to the absolute scene timeline
+   * (`useThread().time()`), eliminating cumulative frame/animation drift!
+   */
+  function* waitUntilTime(targetSec: number) {
+    const delta = targetSec - useThread().time();
+    if (delta > 0.004) {
+      yield* waitFor(delta);
+    }
+  }
+
+  /**
+   * Zero-drift word-synced caption track:
+   * Displays 2-3 word phrases and lights up each exact word in amber
+   * at its exact sample-accurate timestamp.
+   */
   function* runCaptions() {
     if (!data.captions || data.captions.length === 0) {
       return;
     }
-    let now = 0;
-    for (const chunk of data.captions) {
-      const waitBefore = Math.max(0, chunk.start - now);
-      if (waitBefore > 0.005) {
-        yield* waitFor(waitBefore);
-        now += waitBefore;
-      }
-      captionTxtRef().text(chunk.text);
-      captionBoxRef().opacity(1);
-      captionBoxRef().scale(0.92);
-      yield* captionBoxRef().scale(1.0, 0.08, easeOutCubic);
-      now += 0.08;
 
-      const hold = Math.max(0.05, chunk.end - now);
-      yield* waitFor(hold);
-      now += hold;
+    for (const chunk of data.captions) {
+      yield* waitUntilTime(chunk.start);
+
+      // Build word nodes for this phrase
+      captionRowRef().removeChildren();
+      const wordNodes: Txt[] = [];
+      for (const w of chunk.words) {
+        const ref = createRef<Txt>();
+        captionRowRef().add(
+          <Txt
+            ref={ref}
+            text={w.word}
+            fontFamily={THEME.fontSans}
+            fontSize={isWide ? 40 : 44}
+            fontWeight={800}
+            fill={THEME.textSoft}
+          />
+        );
+        wordNodes.push(ref());
+      }
+
+      captionPillRef().opacity(1);
+
+      // Highlight each word at its exact start timestamp
+      for (let wi = 0; wi < chunk.words.length; wi++) {
+        const w = chunk.words[wi];
+        yield* waitUntilTime(w.start);
+        for (let k = 0; k < wordNodes.length; k++) {
+          wordNodes[k].fill(k === wi ? THEME.amberBright : THEME.text);
+        }
+      }
+
+      yield* waitUntilTime(chunk.end);
     }
-    yield* captionBoxRef().opacity(0, 0.15);
+
+    yield* captionPillRef().opacity(0, 0.15);
   }
 
-  // Main beat-by-beat animation track locked to exact TTS beat durations
+  /**
+   * Zero-drift beat animation track:
+   * Every beat starts at its exact `beat.start` timestamp from the audio stream.
+   */
   function* runBeats() {
     for (let i = 0; i < data.beats.length; i++) {
       const beat = data.beats[i];
-      const dur = Math.max(0.6, beat.duration);
-      let spent = 0;
+      yield* waitUntilTime(beat.start);
 
-      // Update header, filename, and morph code smoothly
+      // Update header & filename
       badgeTextRef().text(beat.badge);
       headlineRef().text(beat.headline);
       filenameRef().text(beat.filename);
 
+      const nextFontSize = computeCodeFontSize(beat.code, isWide);
+      const nextLineHeight = Math.round(nextFontSize * 1.5);
+
       if (i > 0) {
-        const morphTime = Math.min(0.45, dur * 0.25);
+        const morphTime = Math.min(0.38, beat.duration * 0.2);
         yield* all(
-          codeRef().code(beat.code, morphTime, easeOutCubic),
-          headlineRef().scale(0.95, 0.08).to(1.0, 0.18, easeOutCubic)
+          codeRef().fontSize(nextFontSize, morphTime, easeOutCubic),
+          codeRef().lineHeight(nextLineHeight, morphTime, easeOutCubic),
+          codeRef().code(beat.code, morphTime, easeOutCubic)
         );
-        spent += morphTime;
       }
 
-      // Highlight requested lines (or full code if empty)
+      // Highlight exact requested lines (not a contiguous min..max range!)
       if (beat.highlightLines && beat.highlightLines.length > 0) {
-        const minL = Math.min(...beat.highlightLines);
-        const maxL = Math.max(...beat.highlightLines);
-        yield* codeRef().selection(lines(minL, maxL), 0.25);
-        spent += 0.25;
+        const sel = beat.highlightLines.map((lineNum) => lines(lineNum));
+        yield* codeRef().selection(sel, 0.22);
       } else {
-        yield* codeRef().selection(lines(0, 99), 0.2);
-        spent += 0.2;
+        yield* codeRef().selection(lines(0, 99), 0.18);
       }
 
-      // Show or hide terminal / compiler diagnostic box
+      // Show or hide terminal / compiler diagnostic card cleanly
       if (beat.terminal && beat.terminal.trim().length > 0) {
-        const toneColor =
-          beat.terminalTone === 'error'
-            ? THEME.rose
-            : beat.terminalTone === 'info'
-              ? THEME.cyan
-              : THEME.emerald;
-        termBoxRef().stroke(toneColor);
-        termTextRef().text(beat.terminal);
-        yield* all(
-          termBoxRef().opacity(1, 0.22, easeOutCubic),
-          termBoxRef().scale(1.0, 0.22, easeOutCubic)
-        );
-        spent += 0.22;
-      } else if (termBoxRef().opacity() > 0.05) {
-        yield* all(
-          termBoxRef().opacity(0, 0.18),
-          termBoxRef().scale(0.95, 0.18)
-        );
-        spent += 0.18;
-      }
+        const isErr = beat.terminalTone === 'error';
+        const isInfo = beat.terminalTone === 'info';
+        const toneColor = isErr
+          ? THEME.rose
+          : isInfo
+            ? THEME.cyan
+            : THEME.emerald;
+        const label = isErr ? 'COMPILER ERROR' : isInfo ? 'NOTE' : 'OUTPUT';
+        const termSize = computeTerminalFontSize(beat.terminal, isWide);
 
-      const remaining = Math.max(0, dur - spent);
-      if (remaining > 0) {
-        yield* waitFor(remaining);
+        termAccentRef().fill(toneColor);
+        termLabelRef().fill(toneColor);
+        termLabelRef().text(label);
+        termTextRef().fontSize(termSize);
+        termTextRef().lineHeight(Math.round(termSize * 1.48));
+        termTextRef().text(beat.terminal);
+
+        yield* termCardRef().opacity(1, 0.2, easeOutCubic);
+      } else if (termCardRef().opacity() > 0.05) {
+        yield* termCardRef().opacity(0, 0.16);
+        termTextRef().text('');
       }
     }
+
+    // Hold cleanly until the exact end of the audio track
+    yield* waitUntilTime(data.totalDuration);
   }
 
-  // Run progress bar, beat animations, and synced captions in parallel
+  // Run progress bar, beats, and word-synced captions in parallel
   yield* all(
     progressRef().width(screenW, data.totalDuration, linear),
     runBeats(),
