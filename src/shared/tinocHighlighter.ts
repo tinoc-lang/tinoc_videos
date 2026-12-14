@@ -39,7 +39,7 @@ function lexTinoc(code: string): TokenSpan[] {
     let color: string = THEME.text;
 
     if (m[1]) {
-      color = '#64748B'; // comment
+      color = '#8090AA'; // comment
     } else if (m[2] || m[3]) {
       color = THEME.emerald; // string / char
     } else if (m[4]) {

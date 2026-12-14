@@ -2,6 +2,7 @@ import { Audio, Code, Layout, Rect, Txt, lines, makeScene2D } from '@revideo/2d'
 import {
   all,
   createRef,
+  easeInOutCubic,
   easeOutCubic,
   linear,
   useScene,
@@ -10,6 +11,7 @@ import {
 } from '@revideo/core';
 import { SAFE_SHORT, THEME } from '../shared/theme';
 import { tinocHighlighter } from '../shared/tinocHighlighter';
+import { terminalHighlighter } from '../shared/terminalHighlighter';
 import type { EpisodeBeat, RenderData } from '../shared/types';
 import defaultData from '../../episodes/ep00-meet-tinoc/script.json';
 import defaultMeta from '../../episodes/ep00-meet-tinoc/meta.json';
@@ -17,12 +19,12 @@ import defaultMeta from '../../episodes/ep00-meet-tinoc/meta.json';
 function buildFallbackRenderData(): RenderData {
   let cursor = 0;
   const beats = defaultData.beats.map((b) => {
-    const estDur = Math.max(3.0, b.narration.split(/\s+/).length * 0.34);
+    const estDur = Math.max(3.0, b.narration.split(/\s+/).length * 0.36);
     const out = {
       ...b,
       start: cursor,
       duration: estDur,
-      speech_duration: estDur - 0.16,
+      speech_duration: estDur - 0.2,
       words: [],
     };
     cursor += estDur;
@@ -38,36 +40,45 @@ function buildFallbackRenderData(): RenderData {
   };
 }
 
-/** Pick crisp monospace font size so no line ever clips or wraps inside the card. */
+/** Pick crisp Cascadia Code font size so no line ever clips or wraps inside the card. */
 function computeCodeFontSize(code: string, isWide: boolean): number {
-  const maxLen = Math.max(
-    1,
-    ...code.split('\n').map((line) => line.length)
-  );
+  const maxLen = Math.max(1, ...code.split('\n').map((line) => line.length));
   if (isWide) {
     if (maxLen <= 46) return 32;
     if (maxLen <= 56) return 28;
     return 24;
   }
-  if (maxLen <= 34) return 30;
-  if (maxLen <= 40) return 27;
-  if (maxLen <= 46) return 24;
-  return 21;
+  if (maxLen <= 34) return 29;
+  if (maxLen <= 40) return 26;
+  if (maxLen <= 46) return 23;
+  return 20;
 }
 
-/** Pick terminal font size so ASCII carets (^^^^^) never wrap and stay pixel-aligned. */
+/** Compute exact pixel height of the code card so we can smoothly interpolate height on beat changes. */
+function computeCodeCardHeight(code: string, isWide: boolean): number {
+  const fs = computeCodeFontSize(code, isWide);
+  const lh = Math.round(fs * 1.52);
+  const lineCount = code.split('\n').length;
+  // 48px header + 56px vertical padding + lines
+  return 48 + 56 + lineCount * lh;
+}
+
+/** Pick terminal font size so authentic tinoc_book boxes and ^^^^^^^ carets fit on 1 line. */
 function computeTerminalFontSize(terminal: string, isWide: boolean): number {
-  const maxLen = Math.max(
-    1,
-    ...terminal.split('\n').map((line) => line.length)
-  );
+  const maxLen = Math.max(1, ...terminal.split('\n').map((line) => line.length));
   if (isWide) {
-    return maxLen <= 58 ? 24 : 20;
+    return maxLen <= 58 ? 23 : 19;
   }
-  if (maxLen <= 42) return 23;
-  if (maxLen <= 48) return 20;
-  if (maxLen <= 54) return 18;
-  return 16;
+  if (maxLen <= 44) return 21;
+  if (maxLen <= 50) return 19;
+  if (maxLen <= 56) return 17;
+  return 15;
+}
+
+/** Split explicit \n headline into balanced lines with zero awkward orphan wraps. */
+function splitHeadline(headline: string): [string, string] {
+  const parts = headline.split('\n');
+  return [parts[0] || '', parts[1] || ''];
 }
 
 export default makeScene2D('shortRunner', function* (view) {
@@ -83,7 +94,7 @@ export default makeScene2D('shortRunner', function* (view) {
 
   view.fill(THEME.bg);
 
-  // Voiceover audio track starting at t = 0.000s
+  // Voiceover audio track starting at exact t = 0.000s
   if (data.audioSrc) {
     view.add(<Audio src={data.audioSrc} play={true} />);
   }
@@ -102,71 +113,111 @@ export default makeScene2D('shortRunner', function* (view) {
     />
   );
 
-  // Refs for dynamic UI nodes
+  // Refs for smooth animated UI
+  const headerGroupRef = createRef<Layout>();
   const badgeTextRef = createRef<Txt>();
-  const headlineRef = createRef<Txt>();
+  const headLine1Ref = createRef<Txt>();
+  const headLine2Ref = createRef<Txt>();
+  const codeCardRef = createRef<Rect>();
   const filenameRef = createRef<Txt>();
   const codeRef = createRef<Code>();
   const termCardRef = createRef<Rect>();
   const termAccentRef = createRef<Rect>();
   const termLabelRef = createRef<Txt>();
-  const termTextRef = createRef<Txt>();
+  const termCodeRef = createRef<Code>();
   const captionPillRef = createRef<Rect>();
   const captionRowRef = createRef<Layout>();
 
   const firstBeat = data.beats[0];
+  const [initH1, initH2] = splitHeadline(firstBeat.headline);
   const initCodeSize = computeCodeFontSize(firstBeat.code, isWide);
+  const initCodeH = computeCodeCardHeight(firstBeat.code, isWide);
+  const initTermSize = computeTerminalFontSize(firstBeat.terminal || ' ', isWide);
 
-  // Main dead-center vertical flex stack (zero overlapping elements!)
+  /**
+   * Top-anchored vertical flex stack (offsetY = -1):
+   * Badge & Headline stay ROCK-SOLID in place while Code Card smoothly glides
+   * its height during beat transitions (zero vertical jump/jitter!).
+   */
   view.add(
     <Layout
       x={0}
-      y={isWide ? -40 : -110}
+      y={isWide ? -470 : -650}
+      offsetY={-1}
       width={cardWidth}
       direction={'column'}
       alignItems={'center'}
-      gap={isWide ? 24 : 30}
+      gap={isWide ? 22 : 26}
       layout
     >
-      {/* Clean Minimal Episode Pill Badge (layout enabled so padding wraps text properly) */}
-      <Rect
-        padding={[10, 24]}
-        radius={999}
-        fill={'rgba(245, 158, 11, 0.12)'}
-        stroke={'rgba(245, 158, 11, 0.55)'}
-        lineWidth={1.5}
+      {/* Header Group: Episode Badge + Balanced 2-Line Headline */}
+      <Layout
+        ref={headerGroupRef}
+        direction={'column'}
         alignItems={'center'}
-        justifyContent={'center'}
+        gap={18}
+        width={cardWidth}
         layout
       >
-        <Txt
-          ref={badgeTextRef}
-          text={firstBeat.badge}
-          fontFamily={THEME.fontMono}
-          fontSize={22}
-          fontWeight={700}
-          fill={THEME.amberBright}
-          letterSpacing={1.4}
-        />
-      </Rect>
+        <Rect
+          padding={[9, 24]}
+          radius={999}
+          fill={'rgba(245, 158, 11, 0.12)'}
+          stroke={'rgba(245, 158, 11, 0.55)'}
+          lineWidth={1.5}
+          alignItems={'center'}
+          justifyContent={'center'}
+          layout
+        >
+          <Txt
+            ref={badgeTextRef}
+            text={firstBeat.badge}
+            fontFamily={THEME.fontMono}
+            fontSize={21}
+            fontWeight={700}
+            fill={THEME.amberBright}
+            letterSpacing={1.4}
+          />
+        </Rect>
 
-      {/* Crisp rats159-style Centered Bold White Headline */}
-      <Txt
-        ref={headlineRef}
-        width={cardWidth}
-        textWrap={true}
-        textAlign={'center'}
-        text={firstBeat.headline}
-        fontFamily={THEME.fontSans}
-        fontSize={isWide ? 54 : 50}
-        fontWeight={800}
-        lineHeight={isWide ? 64 : 60}
-        fill={THEME.text}
-      />
+        {/* Explicit 2-line headline prevents ugly orphan single-word wraps */}
+        <Layout
+          direction={'column'}
+          alignItems={'center'}
+          justifyContent={'center'}
+          height={isWide ? 122 : 118}
+          gap={4}
+          width={cardWidth}
+          layout
+        >
+          <Txt
+            ref={headLine1Ref}
+            text={initH1}
+            fontFamily={THEME.fontSans}
+            fontSize={isWide ? 52 : 48}
+            fontWeight={800}
+            lineHeight={56}
+            fill={THEME.text}
+            textAlign={'center'}
+          />
+          <Txt
+            ref={headLine2Ref}
+            text={initH2}
+            fontFamily={THEME.fontSans}
+            fontSize={isWide ? 52 : 48}
+            fontWeight={800}
+            lineHeight={56}
+            fill={THEME.textSoft}
+            textAlign={'center'}
+          />
+        </Layout>
+      </Layout>
 
-      {/* Clean Minimal Code Card (no distracting traffic-light clutter) */}
+      {/* Smoothly-Resizing Code Card */}
       <Rect
+        ref={codeCardRef}
         width={cardWidth}
+        height={initCodeH}
         radius={20}
         fill={THEME.bgCard}
         stroke={THEME.border}
@@ -186,6 +237,7 @@ export default makeScene2D('shortRunner', function* (view) {
           padding={[0, 24]}
           alignItems={'center'}
           justifyContent={'space-between'}
+          shrink={0}
           layout
         >
           <Txt
@@ -208,9 +260,10 @@ export default makeScene2D('shortRunner', function* (view) {
         {/* Left-Aligned Syntax-Highlighted Code */}
         <Layout
           width={'100%'}
-          padding={[30, 32]}
+          padding={[28, 32]}
           justifyContent={'start'}
           alignItems={'start'}
+          grow={1}
           layout
         >
           <Code
@@ -218,13 +271,13 @@ export default makeScene2D('shortRunner', function* (view) {
             highlighter={tinocHighlighter}
             fontFamily={THEME.fontMono}
             fontSize={initCodeSize}
-            lineHeight={Math.round(initCodeSize * 1.5)}
+            lineHeight={Math.round(initCodeSize * 1.52)}
             code={firstBeat.code}
           />
         </Layout>
       </Rect>
 
-      {/* Clean Terminal / Compiler Diagnostic Card (flex-stacked below code: never overlaps!) */}
+      {/* Authentic Tinoc Terminal Card (<Code> preserves exact spaces & colors!) */}
       <Rect
         ref={termCardRef}
         width={cardWidth}
@@ -233,6 +286,7 @@ export default makeScene2D('shortRunner', function* (view) {
         stroke={THEME.borderSubtle}
         lineWidth={1.5}
         direction={'row'}
+        alignItems={'stretch'}
         opacity={0}
         clip
         layout
@@ -240,33 +294,34 @@ export default makeScene2D('shortRunner', function* (view) {
         <Rect
           ref={termAccentRef}
           width={6}
-          height={'100%'}
+          alignSelf={'stretch'}
           fill={THEME.emerald}
+          shrink={0}
         />
         <Layout
           direction={'column'}
-          padding={[18, 24]}
-          gap={8}
+          padding={[16, 24]}
+          gap={10}
           grow={1}
+          alignItems={'start'}
           layout
         >
           <Txt
             ref={termLabelRef}
-            text={'OUTPUT'}
+            text={'TERMINAL'}
             fontFamily={THEME.fontMono}
-            fontSize={16}
+            fontSize={15}
             fontWeight={700}
-            letterSpacing={1.4}
+            letterSpacing={1.5}
             fill={THEME.emerald}
           />
-          <Txt
-            ref={termTextRef}
-            text={''}
+          <Code
+            ref={termCodeRef}
+            highlighter={terminalHighlighter}
             fontFamily={THEME.fontMono}
-            fontSize={22}
-            lineHeight={32}
-            fill={THEME.textSoft}
-            textWrap={false}
+            fontSize={initTermSize}
+            lineHeight={Math.round(initTermSize * 1.46)}
+            code={''}
           />
         </Layout>
       </Rect>
@@ -278,8 +333,8 @@ export default makeScene2D('shortRunner', function* (view) {
     <Rect
       ref={captionPillRef}
       x={0}
-      y={isWide ? 445 : SAFE_SHORT.captionY}
-      padding={[16, 30]}
+      y={isWide ? 455 : 495}
+      padding={[15, 30]}
       radius={18}
       fill={THEME.bgCaption}
       stroke={THEME.border}
@@ -300,10 +355,7 @@ export default makeScene2D('shortRunner', function* (view) {
     </Rect>
   );
 
-  /**
-   * Exact-clock wait helper: locks every cue to the absolute scene timeline
-   * (`useThread().time()`), eliminating cumulative frame/animation drift!
-   */
+  /** Exact-clock wait helper: locks every cue to the absolute 60fps scene timeline. */
   function* waitUntilTime(targetSec: number) {
     const delta = targetSec - useThread().time();
     if (delta > 0.004) {
@@ -311,11 +363,7 @@ export default makeScene2D('shortRunner', function* (view) {
     }
   }
 
-  /**
-   * Zero-drift word-synced caption track:
-   * Displays 2-3 word phrases and lights up each exact word in amber
-   * at its exact sample-accurate timestamp.
-   */
+  /** Zero-drift word-synced caption track. */
   function* runCaptions() {
     if (!data.captions || data.captions.length === 0) {
       return;
@@ -324,7 +372,6 @@ export default makeScene2D('shortRunner', function* (view) {
     for (const chunk of data.captions) {
       yield* waitUntilTime(chunk.start);
 
-      // Build word nodes for this phrase
       captionRowRef().removeChildren();
       const wordNodes: Txt[] = [];
       for (const w of chunk.words) {
@@ -336,7 +383,7 @@ export default makeScene2D('shortRunner', function* (view) {
             fontFamily={THEME.fontSans}
             fontSize={isWide ? 40 : 44}
             fontWeight={800}
-            fill={THEME.textSoft}
+            fill={THEME.text}
           />
         );
         wordNodes.push(ref());
@@ -344,7 +391,6 @@ export default makeScene2D('shortRunner', function* (view) {
 
       captionPillRef().opacity(1);
 
-      // Highlight each word at its exact start timestamp
       for (let wi = 0; wi < chunk.words.length; wi++) {
         const w = chunk.words[wi];
         yield* waitUntilTime(w.start);
@@ -359,41 +405,50 @@ export default makeScene2D('shortRunner', function* (view) {
     yield* captionPillRef().opacity(0, 0.15);
   }
 
-  /**
-   * Zero-drift beat animation track:
-   * Every beat starts at its exact `beat.start` timestamp from the audio stream.
-   */
+  /** Smooth beat-by-beat animation track locked to exact audio timestamps. */
   function* runBeats() {
     for (let i = 0; i < data.beats.length; i++) {
       const beat = data.beats[i];
       yield* waitUntilTime(beat.start);
 
-      // Update header & filename
-      badgeTextRef().text(beat.badge);
-      headlineRef().text(beat.headline);
-      filenameRef().text(beat.filename);
-
+      const [h1, h2] = splitHeadline(beat.headline);
       const nextFontSize = computeCodeFontSize(beat.code, isWide);
-      const nextLineHeight = Math.round(nextFontSize * 1.5);
+      const nextLineHeight = Math.round(nextFontSize * 1.52);
+      const nextCardH = computeCodeCardHeight(beat.code, isWide);
 
       if (i > 0) {
-        const morphTime = Math.min(0.38, beat.duration * 0.2);
+        // 1. Fade out old terminal + header cleanly before morphing
         yield* all(
-          codeRef().fontSize(nextFontSize, morphTime, easeOutCubic),
-          codeRef().lineHeight(nextLineHeight, morphTime, easeOutCubic),
-          codeRef().code(beat.code, morphTime, easeOutCubic)
+          headerGroupRef().opacity(0, 0.14, easeOutCubic),
+          termCardRef().opacity(0, 0.14, easeOutCubic)
+        );
+
+        // Swap header text while invisible
+        badgeTextRef().text(beat.badge);
+        headLine1Ref().text(h1);
+        headLine2Ref().text(h2);
+        filenameRef().text(beat.filename);
+
+        // 2. Smoothly glide code card height + morph code + fade header back in together!
+        const morphTime = Math.min(0.5, beat.duration * 0.22);
+        yield* all(
+          headerGroupRef().opacity(1, 0.24, easeOutCubic),
+          codeCardRef().height(nextCardH, morphTime, easeInOutCubic),
+          codeRef().fontSize(nextFontSize, morphTime, easeInOutCubic),
+          codeRef().lineHeight(nextLineHeight, morphTime, easeInOutCubic),
+          codeRef().code(beat.code, morphTime, easeInOutCubic)
         );
       }
 
-      // Highlight exact requested lines (not a contiguous min..max range!)
+      // 3. Smoothly spotlight exact lines for this beat
       if (beat.highlightLines && beat.highlightLines.length > 0) {
         const sel = beat.highlightLines.map((lineNum) => lines(lineNum));
-        yield* codeRef().selection(sel, 0.22);
+        yield* codeRef().selection(sel, 0.28, easeOutCubic);
       } else {
-        yield* codeRef().selection(lines(0, 99), 0.18);
+        yield* codeRef().selection(lines(0, 99), 0.24, easeOutCubic);
       }
 
-      // Show or hide terminal / compiler diagnostic card cleanly
+      // 4. Smoothly reveal authentic Tinoc terminal output
       if (beat.terminal && beat.terminal.trim().length > 0) {
         const isErr = beat.terminalTone === 'error';
         const isInfo = beat.terminalTone === 'info';
@@ -402,28 +457,36 @@ export default makeScene2D('shortRunner', function* (view) {
           : isInfo
             ? THEME.cyan
             : THEME.emerald;
-        const label = isErr ? 'COMPILER ERROR' : isInfo ? 'NOTE' : 'OUTPUT';
+        const label = isErr
+          ? 'COMPILER ERROR'
+          : isInfo
+            ? 'TINOC RUN · C11 ABI'
+            : 'TINOC RUN';
         const termSize = computeTerminalFontSize(beat.terminal, isWide);
 
         termAccentRef().fill(toneColor);
         termLabelRef().fill(toneColor);
         termLabelRef().text(label);
-        termTextRef().fontSize(termSize);
-        termTextRef().lineHeight(Math.round(termSize * 1.48));
-        termTextRef().text(beat.terminal);
+        termCodeRef().fontSize(termSize);
+        termCodeRef().lineHeight(Math.round(termSize * 1.46));
+        termCodeRef().code(beat.terminal);
 
-        yield* termCardRef().opacity(1, 0.2, easeOutCubic);
-      } else if (termCardRef().opacity() > 0.05) {
-        yield* termCardRef().opacity(0, 0.16);
-        termTextRef().text('');
+        termCardRef().margin([12, 0, 0, 0]);
+        yield* all(
+          termCardRef().opacity(1, 0.26, easeOutCubic),
+          termCardRef().margin([0, 0, 0, 0], 0.26, easeOutCubic)
+        );
+      } else {
+        termCodeRef().code('');
       }
     }
 
-    // Hold cleanly until the exact end of the audio track
     yield* waitUntilTime(data.totalDuration);
   }
 
-  // Run progress bar, beats, and word-synced captions in parallel
+  // Yield one frame before starting parallel tracks so async nodes initialize cleanly
+  yield;
+
   yield* all(
     progressRef().width(screenW, data.totalDuration, linear),
     runBeats(),

@@ -103,6 +103,9 @@ CAPTION_RESTORE = {
     "tinawk,": "Tinoc,",
     "tinawk!": "Tinoc!",
     "tinawk?": "Tinoc?",
+    "l-s-p": "LSP",
+    "l-s-p.": "LSP.",
+    "l-s-p,": "LSP,",
 }
 
 
@@ -163,8 +166,32 @@ async def synth_beat(
     raise RuntimeError(f"edge-tts failed after retries: {last_err}")
 
 
+def normalize_caption_words(words: list[dict]) -> list[dict]:
+    """Merge spoken workarounds like 'C' + 'eleven' back into 'C11' for clean captions."""
+    out: list[dict] = []
+    i = 0
+    while i < len(words):
+        if (
+            i + 1 < len(words)
+            and words[i]["word"] == "C"
+            and words[i + 1]["word"].lower().rstrip(".,!?") == "eleven"
+        ):
+            punct = words[i + 1]["word"][len("eleven"):]
+            out.append({
+                "word": "C11" + punct,
+                "start": words[i]["start"],
+                "end": words[i + 1]["end"],
+            })
+            i += 2
+            continue
+        out.append(words[i])
+        i += 1
+    return out
+
+
 def group_captions(words: list[dict], max_words: int = 3, max_chars: int = 24) -> list[dict]:
     """Group words into crisp 2-3 word Shorts caption phrases with zero overlap."""
+    words = normalize_caption_words(words)
     chunks: list[dict] = []
     buf: list[dict] = []
     for w in words:

@@ -72,6 +72,7 @@ def main() -> None:
                 [tinoc, "run", "--cc", cc, str(src)],
                 capture_output=True,
                 text=True,
+                cwd=str(tmp),
             )
             expect_err = beat.get("terminalTone") == "error"
             ok = (res.returncode != 0) if expect_err else (res.returncode == 0)

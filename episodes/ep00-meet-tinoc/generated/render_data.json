@@ -1,6 +1,6 @@
 {
   "slug": "ep00-meet-tinoc",
-  "sourceHash": "39a6c645f833de87bddea391157ad1c2c180fa9951d4afef26589a6c4654c1d9",
+  "sourceHash": "885cb3643942488817ab8e06779e2cf3ca1e7da7a276c03b3a5c0f489f041086",
   "meta": {
     "slug": "ep00-meet-tinoc",
     "episodeBadge": "EP 00 \u00b7 MEET TINOC",
@@ -23,7 +23,7 @@
     ]
   },
   "audioSrc": "/audio/ep00-meet-tinoc.mp3",
-  "totalDuration": 49.0225,
+  "totalDuration": 49.36,
   "beats": [
     {
       "id": "hook",
@@ -34,13 +34,13 @@
       "highlightLines": [
         3
       ],
-      "terminal": "$ tinoc run main.tnc\n  front  18.08 ms  lex \u00b7 parse \u00b7 sema\nHello, Tinoc!",
+      "terminal": "tinoc[RUN]: main.tnc\n  \u256d\u2500[ debug \u00b7 builtin ]\n  \u251c\u2500 front    9.47 ms  lex \u00b7 parse \u00b7 sema\n  \u251c\u2500 cc       2.15 ms  <jit>\n  \u2570\u2500 ok      11.62 ms\nHello, Tinoc!",
       "terminalTone": "ok",
-      "narration": "What if a language compiled to pure C eleven in eighteen milliseconds, had zero hidden allocations, and caught null pointers before your code even ran?",
+      "narration": "What if a language compiled to pure C eleven in eleven milliseconds, had zero hidden allocations, and caught null pointers before your code even ran?",
       "pause_after": 0.22,
       "start": 0.0,
-      "duration": 8.5725,
-      "speech_duration": 8.3525,
+      "duration": 8.535,
+      "speech_duration": 8.315,
       "words": [
         {
           "word": "What",
@@ -65,107 +65,107 @@
         {
           "word": "compiled",
           "start": 0.9375,
-          "end": 1.4
+          "end": 1.4125
         },
         {
           "word": "to",
-          "start": 1.4125,
-          "end": 1.4625
+          "start": 1.425,
+          "end": 1.475
         },
         {
           "word": "pure",
-          "start": 1.475,
-          "end": 1.7
+          "start": 1.4875,
+          "end": 1.725
         },
         {
           "word": "C",
-          "start": 1.7125,
-          "end": 1.8875
+          "start": 1.7375,
+          "end": 1.9125
         },
         {
           "word": "eleven",
-          "start": 1.9,
-          "end": 2.2375
+          "start": 1.925,
+          "end": 2.275
         },
         {
           "word": "in",
-          "start": 2.25,
-          "end": 2.35
+          "start": 2.2875,
+          "end": 2.3875
         },
         {
-          "word": "eighteen",
-          "start": 2.3625,
-          "end": 2.7875
+          "word": "eleven",
+          "start": 2.4,
+          "end": 2.7125
         },
         {
           "word": "milliseconds",
-          "start": 2.8,
-          "end": 3.5375
+          "start": 2.725,
+          "end": 3.4625
         },
         {
           "word": "had",
-          "start": 3.8375,
-          "end": 3.9875
+          "start": 3.7625,
+          "end": 3.9125
         },
         {
           "word": "zero",
-          "start": 4.0,
-          "end": 4.3375
+          "start": 3.925,
+          "end": 4.2625
         },
         {
           "word": "hidden",
-          "start": 4.35,
-          "end": 4.6375
+          "start": 4.275,
+          "end": 4.5625
         },
         {
           "word": "allocations",
-          "start": 4.65,
-          "end": 5.4875
+          "start": 4.575,
+          "end": 5.4125
         },
         {
           "word": "and",
-          "start": 5.7,
-          "end": 5.825
+          "start": 5.625,
+          "end": 5.75
         },
         {
           "word": "caught",
-          "start": 5.8375,
-          "end": 6.125
+          "start": 5.7625,
+          "end": 6.0625
         },
         {
           "word": "null",
-          "start": 6.1375,
-          "end": 6.325
+          "start": 6.075,
+          "end": 6.2625
         },
         {
           "word": "pointers",
-          "start": 6.3375,
-          "end": 6.75
+          "start": 6.275,
+          "end": 6.7125
         },
         {
           "word": "before",
-          "start": 6.7625,
-          "end": 7.1375
+          "start": 6.725,
+          "end": 7.1
         },
         {
           "word": "your",
-          "start": 7.15,
-          "end": 7.275
+          "start": 7.1125,
+          "end": 7.2375
         },
         {
           "word": "code",
-          "start": 7.2875,
-          "end": 7.575
+          "start": 7.25,
+          "end": 7.5375
         },
         {
           "word": "even",
-          "start": 7.625,
-          "end": 7.8875
+          "start": 7.5875,
+          "end": 7.85
         },
         {
           "word": "ran",
-          "start": 7.9,
-          "end": 8.2125
+          "start": 7.8625,
+          "end": 8.175
         }
       ]
     },
@@ -179,362 +179,362 @@
         3,
         4
       ],
-      "terminal": "$ tinoc run pointers.tnc\nscore = 60",
+      "terminal": "tinoc[RUN]: pointers.tnc\n  \u256d\u2500[ debug \u00b7 builtin ]\n  \u2570\u2500 ok      10.84 ms\nscore = 60",
       "terminalTone": "ok",
       "narration": "Meet Tinoc. Non-null references use dot-ampersand, and nullable raw pointers use dot-star, so you always know what can be null.",
       "pause_after": 0.22,
-      "start": 8.5725,
+      "start": 8.535,
       "duration": 7.7475,
       "speech_duration": 7.5275,
       "words": [
         {
           "word": "Meet",
-          "start": 8.6725,
-          "end": 8.9475
+          "start": 8.635,
+          "end": 8.91
         },
         {
           "word": "Tinoc",
-          "start": 8.96,
-          "end": 9.3975
+          "start": 8.9225,
+          "end": 9.36
         },
         {
           "word": "Non-null",
-          "start": 9.76,
-          "end": 10.31
+          "start": 9.7225,
+          "end": 10.2725
         },
         {
           "word": "references",
-          "start": 10.3225,
-          "end": 10.8225
+          "start": 10.285,
+          "end": 10.785
         },
         {
           "word": "use",
-          "start": 10.835,
-          "end": 10.9725
+          "start": 10.7975,
+          "end": 10.935
         },
         {
           "word": "dot-ampersand",
-          "start": 10.985,
-          "end": 11.8225
+          "start": 10.9475,
+          "end": 11.785
         },
         {
           "word": "and",
-          "start": 12.0975,
-          "end": 12.235
+          "start": 12.06,
+          "end": 12.1975
         },
         {
           "word": "nullable",
-          "start": 12.2475,
-          "end": 12.6475
+          "start": 12.21,
+          "end": 12.61
         },
         {
           "word": "raw",
-          "start": 12.66,
-          "end": 12.8475
+          "start": 12.6225,
+          "end": 12.81
         },
         {
           "word": "pointers",
-          "start": 12.86,
-          "end": 13.2725
+          "start": 12.8225,
+          "end": 13.235
         },
         {
           "word": "use",
-          "start": 13.285,
-          "end": 13.46
+          "start": 13.2475,
+          "end": 13.4225
         },
         {
           "word": "dot-star",
-          "start": 13.4725,
-          "end": 14.0475
+          "start": 13.435,
+          "end": 14.01
         },
         {
           "word": "so",
-          "start": 14.3975,
-          "end": 14.4975
+          "start": 14.36,
+          "end": 14.46
         },
         {
           "word": "you",
-          "start": 14.51,
-          "end": 14.66
+          "start": 14.4725,
+          "end": 14.6225
         },
         {
           "word": "always",
-          "start": 14.6725,
-          "end": 15.0475
+          "start": 14.635,
+          "end": 15.01
         },
         {
           "word": "know",
-          "start": 15.06,
-          "end": 15.2225
+          "start": 15.0225,
+          "end": 15.185
         },
         {
           "word": "what",
-          "start": 15.235,
-          "end": 15.36
+          "start": 15.1975,
+          "end": 15.3225
         },
         {
           "word": "can",
-          "start": 15.3725,
-          "end": 15.4725
+          "start": 15.335,
+          "end": 15.435
         },
         {
           "word": "be",
-          "start": 15.485,
-          "end": 15.5975
+          "start": 15.4475,
+          "end": 15.56
         },
         {
           "word": "null",
-          "start": 15.61,
-          "end": 15.96
+          "start": 15.5725,
+          "end": 15.9225
         }
       ]
     },
     {
       "id": "null_error",
       "badge": "COMPILE-TIME SAFETY",
-      "headline": "Null Reference? Blocked Instantly.",
+      "headline": "Null Reference?\nBlocked Instantly.",
       "filename": "fail_null.tnc",
       "code": "proc main(): i32 {\n    let bad: &i32 = nullptr;\n    return 0;\n}",
       "highlightLines": [
         1
       ],
-      "terminal": "error[TYPE]: type mismatch in initializer\n 2 | let bad: &i32 = nullptr;\n   |                 ^^^^^^^\n   = note: references are always non-null",
+      "terminal": "error[TYPE]: type mismatch in initializer\n  \u256d\u2500[ fail_null.tnc:2:21 ]\n2 \u2502     let bad: &i32 = nullptr;\n  \u2502                     ^^^^^^^ cannot assign\n  \u2570\u2500 note: references are always non-null",
       "terminalTone": "error",
       "narration": "Try putting null pointer into a reference, and Tinoc catches the bug right at compile time with a clean diagnostic.",
       "pause_after": 0.24,
-      "start": 16.32,
+      "start": 16.2825,
       "duration": 6.4425,
       "speech_duration": 6.2025,
       "words": [
         {
           "word": "Try",
-          "start": 16.42,
-          "end": 16.7075
+          "start": 16.3825,
+          "end": 16.67
         },
         {
           "word": "putting",
-          "start": 16.72,
-          "end": 16.995
+          "start": 16.6825,
+          "end": 16.9575
         },
         {
           "word": "null",
-          "start": 17.0075,
-          "end": 17.2075
+          "start": 16.97,
+          "end": 17.17
         },
         {
           "word": "pointer",
-          "start": 17.22,
-          "end": 17.5825
+          "start": 17.1825,
+          "end": 17.545
         },
         {
           "word": "into",
-          "start": 17.595,
-          "end": 17.845
+          "start": 17.5575,
+          "end": 17.8075
         },
         {
           "word": "a",
-          "start": 17.8575,
-          "end": 17.92
+          "start": 17.82,
+          "end": 17.8825
         },
         {
           "word": "reference",
-          "start": 17.9325,
-          "end": 18.4825
+          "start": 17.895,
+          "end": 18.445
         },
         {
           "word": "and",
-          "start": 18.6825,
-          "end": 18.795
+          "start": 18.645,
+          "end": 18.7575
         },
         {
           "word": "Tinoc",
-          "start": 18.8075,
-          "end": 19.2075
+          "start": 18.77,
+          "end": 19.17
         },
         {
           "word": "catches",
-          "start": 19.22,
-          "end": 19.5825
+          "start": 19.1825,
+          "end": 19.545
         },
         {
           "word": "the",
-          "start": 19.595,
-          "end": 19.6825
+          "start": 19.5575,
+          "end": 19.645
         },
         {
           "word": "bug",
-          "start": 19.695,
-          "end": 19.995
+          "start": 19.6575,
+          "end": 19.9575
         },
         {
           "word": "right",
-          "start": 20.0075,
-          "end": 20.22
+          "start": 19.97,
+          "end": 20.1825
         },
         {
           "word": "at",
-          "start": 20.2325,
-          "end": 20.3075
+          "start": 20.195,
+          "end": 20.27
         },
         {
           "word": "compile",
-          "start": 20.32,
-          "end": 20.7575
+          "start": 20.2825,
+          "end": 20.72
         },
         {
           "word": "time",
-          "start": 20.77,
-          "end": 21.02
+          "start": 20.7325,
+          "end": 20.9825
         },
         {
           "word": "with",
-          "start": 21.0325,
-          "end": 21.145
+          "start": 20.995,
+          "end": 21.1075
         },
         {
           "word": "a",
-          "start": 21.1575,
-          "end": 21.2075
+          "start": 21.12,
+          "end": 21.17
         },
         {
           "word": "clean",
-          "start": 21.22,
-          "end": 21.5575
+          "start": 21.1825,
+          "end": 21.52
         },
         {
           "word": "diagnostic",
-          "start": 21.57,
-          "end": 22.3825
+          "start": 21.5325,
+          "end": 22.345
         }
       ]
     },
     {
       "id": "arena_defer",
       "badge": "FEATURE 2 \u00b7 EXPLICIT MEMORY",
-      "headline": "Arena + defer = Zero Leaks",
+      "headline": "Arena + defer\n= Zero Leaks",
       "filename": "arena.tnc",
       "code": "import std.mem;\n\nproc work(): void {\n    mut a = mem.Arena.create(mem.kb(64));\n    defer a.destroy();\n\n    let buf = a.alloc_slice(u8, 1024);\n}",
       "highlightLines": [
         3,
         4
       ],
-      "terminal": "$ tinoc run arena.tnc\nallocated 1024 bytes",
+      "terminal": "tinoc[RUN]: arena.tnc\n  \u256d\u2500[ debug \u00b7 builtin ]\n  \u2570\u2500 ok      11.12 ms\nallocated 1024 bytes",
       "terminalTone": "ok",
       "narration": "There is no garbage collector and no hidden destructors. Pair any allocator with defer, and cleanup runs automatically on every exit path.",
       "pause_after": 0.22,
-      "start": 22.7625,
+      "start": 22.725,
       "duration": 8.3725,
       "speech_duration": 8.1525,
       "words": [
         {
           "word": "There",
-          "start": 22.8625,
-          "end": 23.075
+          "start": 22.825,
+          "end": 23.0375
         },
         {
           "word": "is",
-          "start": 23.0875,
-          "end": 23.175
+          "start": 23.05,
+          "end": 23.1375
         },
         {
           "word": "no",
-          "start": 23.1875,
-          "end": 23.375
+          "start": 23.15,
+          "end": 23.3375
         },
         {
           "word": "garbage",
-          "start": 23.3875,
-          "end": 23.775
+          "start": 23.35,
+          "end": 23.7375
         },
         {
           "word": "collector",
-          "start": 23.7875,
-          "end": 24.35
+          "start": 23.75,
+          "end": 24.3125
         },
         {
           "word": "and",
-          "start": 24.4,
-          "end": 24.5125
+          "start": 24.3625,
+          "end": 24.475
         },
         {
           "word": "no",
-          "start": 24.525,
-          "end": 24.7125
+          "start": 24.4875,
+          "end": 24.675
         },
         {
           "word": "hidden",
-          "start": 24.725,
-          "end": 25.0125
+          "start": 24.6875,
+          "end": 24.975
         },
         {
           "word": "destructors",
-          "start": 25.025,
-          "end": 25.7
+          "start": 24.9875,
+          "end": 25.6625
         },
         {
           "word": "Pair",
-          "start": 26.0625,
-          "end": 26.325
+          "start": 26.025,
+          "end": 26.2875
         },
         {
           "word": "any",
-          "start": 26.3375,
-          "end": 26.5375
+          "start": 26.3,
+          "end": 26.5
         },
         {
           "word": "allocator",
-          "start": 26.55,
-          "end": 27.075
+          "start": 26.5125,
+          "end": 27.0375
         },
         {
           "word": "with",
-          "start": 27.0875,
-          "end": 27.225
+          "start": 27.05,
+          "end": 27.1875
         },
         {
           "word": "defer",
-          "start": 27.2375,
-          "end": 27.7
+          "start": 27.2,
+          "end": 27.6625
         },
         {
           "word": "and",
-          "start": 27.9625,
-          "end": 28.05
+          "start": 27.925,
+          "end": 28.0125
         },
         {
           "word": "cleanup",
-          "start": 28.0625,
-          "end": 28.5125
+          "start": 28.025,
+          "end": 28.475
         },
         {
           "word": "runs",
-          "start": 28.525,
-          "end": 28.8125
+          "start": 28.4875,
+          "end": 28.775
         },
         {
           "word": "automatically",
-          "start": 28.825,
-          "end": 29.5875
+          "start": 28.7875,
+          "end": 29.55
         },
         {
           "word": "on",
-          "start": 29.6,
-          "end": 29.7625
+          "start": 29.5625,
+          "end": 29.725
         },
         {
           "word": "every",
-          "start": 29.8125,
-          "end": 30.0625
+          "start": 29.775,
+          "end": 30.025
         },
         {
           "word": "exit",
-          "start": 30.075,
-          "end": 30.3625
+          "start": 30.0375,
+          "end": 30.325
         },
         {
           "word": "path",
-          "start": 30.375,
-          "end": 30.775
+          "start": 30.3375,
+          "end": 30.7375
         }
       ]
     },
@@ -548,113 +548,113 @@
         0,
         4
       ],
-      "terminal": "$ tinoc run interop.tnc\nmax = 42  (pure C11 ABI)",
+      "terminal": "tinoc[RUN]: interop.tnc\n  \u256d\u2500[ debug \u00b7 builtin ]\n  \u2570\u2500 ok      10.95 ms\nmax = 42",
       "terminalTone": "info",
       "narration": "Generics use dollar-T with zero angle brackets, and extern import lets you call C headers directly with zero wrapper code.",
       "pause_after": 0.22,
-      "start": 31.135,
+      "start": 31.0975,
       "duration": 7.2725,
       "speech_duration": 7.0525,
       "words": [
         {
           "word": "Generics",
-          "start": 31.235,
-          "end": 31.735
+          "start": 31.1975,
+          "end": 31.6975
         },
         {
           "word": "use",
-          "start": 31.7475,
-          "end": 31.8975
+          "start": 31.71,
+          "end": 31.86
         },
         {
           "word": "dollar-T",
-          "start": 31.91,
-          "end": 32.4475
+          "start": 31.8725,
+          "end": 32.41
         },
         {
           "word": "with",
-          "start": 32.46,
-          "end": 32.61
+          "start": 32.4225,
+          "end": 32.5725
         },
         {
           "word": "zero",
-          "start": 32.6225,
-          "end": 33.0225
+          "start": 32.585,
+          "end": 32.985
         },
         {
           "word": "angle",
-          "start": 33.035,
-          "end": 33.335
+          "start": 32.9975,
+          "end": 33.2975
         },
         {
           "word": "brackets",
-          "start": 33.3475,
-          "end": 33.8725
+          "start": 33.31,
+          "end": 33.835
         },
         {
           "word": "and",
-          "start": 34.11,
-          "end": 34.2475
+          "start": 34.0725,
+          "end": 34.21
         },
         {
           "word": "extern",
-          "start": 34.26,
-          "end": 34.6725
+          "start": 34.2225,
+          "end": 34.635
         },
         {
           "word": "import",
-          "start": 34.6975,
-          "end": 35.0975
+          "start": 34.66,
+          "end": 35.06
         },
         {
           "word": "lets",
-          "start": 35.11,
-          "end": 35.2975
+          "start": 35.0725,
+          "end": 35.26
         },
         {
           "word": "you",
-          "start": 35.31,
-          "end": 35.3975
+          "start": 35.2725,
+          "end": 35.36
         },
         {
           "word": "call",
-          "start": 35.41,
-          "end": 35.6475
+          "start": 35.3725,
+          "end": 35.61
         },
         {
           "word": "C",
-          "start": 35.66,
-          "end": 35.86
+          "start": 35.6225,
+          "end": 35.8225
         },
         {
           "word": "headers",
-          "start": 35.8725,
-          "end": 36.26
+          "start": 35.835,
+          "end": 36.2225
         },
         {
           "word": "directly",
-          "start": 36.285,
-          "end": 36.81
+          "start": 36.2475,
+          "end": 36.7725
         },
         {
           "word": "with",
-          "start": 36.8225,
-          "end": 37.0225
+          "start": 36.785,
+          "end": 36.985
         },
         {
           "word": "zero",
-          "start": 37.035,
-          "end": 37.36
+          "start": 36.9975,
+          "end": 37.3225
         },
         {
           "word": "wrapper",
-          "start": 37.3725,
-          "end": 37.6725
+          "start": 37.335,
+          "end": 37.635
         },
         {
           "word": "code",
-          "start": 37.685,
-          "end": 38.0475
+          "start": 37.6475,
+          "end": 38.01
         }
       ]
     },
@@ -663,160 +663,160 @@
       "badge": "70 SHORTS \u00b7 FULL TINOC BOOK",
       "headline": "One Binary. 35 Chapters.\nFollow Along.",
       "filename": "toolchain.sh",
-      "code": "tinoc new app     // scaffold project\ntinoc run         // fast C11 backend\ntinoc test --all  // built-in #test\ntinoc fmt && lsp  // formatter + LSP",
+      "code": "tinoc new app     // scaffold project\ntinoc run         // 11ms builtin JIT\ntinoc test --all  // built-in #test\ntinoc fmt && lsp  // formatter + LSP",
       "highlightLines": [
         0,
         1,
         2,
         3
       ],
-      "terminal": "EP 01 Tomorrow -> Ch. 1: First Program\ngithub.com/tinoc-lang/tinoc",
+      "terminal": "EP 01 Tomorrow \u2192 Chapter 1: First Program\ngithub.com/tinoc-lang/tinoc",
       "terminalTone": "ok",
-      "narration": "One tiny binary gives you a fast compiler, test runner, formatter, and L-S-P. I am teaching all of Tinoc in seventy Shorts, so follow for Chapter one tomorrow.",
+      "narration": "One tiny binary gives you a just-in-time compiler, test runner, formatter, and L-S-P. I am teaching all of Tinoc in seventy Shorts, so follow for Chapter one tomorrow.",
       "pause_after": 0.45,
-      "start": 38.4075,
-      "duration": 10.615,
-      "speech_duration": 10.165,
+      "start": 38.37,
+      "duration": 10.99,
+      "speech_duration": 10.54,
       "words": [
         {
           "word": "One",
-          "start": 38.5075,
-          "end": 38.77
+          "start": 38.47,
+          "end": 38.745
         },
         {
           "word": "tiny",
-          "start": 38.7825,
-          "end": 39.095
+          "start": 38.7575,
+          "end": 39.07
         },
         {
           "word": "binary",
-          "start": 39.1075,
-          "end": 39.6825
+          "start": 39.0825,
+          "end": 39.6575
         },
         {
           "word": "gives",
-          "start": 39.695,
-          "end": 39.92
+          "start": 39.67,
+          "end": 39.895
         },
         {
           "word": "you",
-          "start": 39.9325,
-          "end": 40.0075
+          "start": 39.9075,
+          "end": 39.995
         },
         {
           "word": "a",
-          "start": 40.02,
-          "end": 40.0825
+          "start": 40.0075,
+          "end": 40.07
         },
         {
-          "word": "fast",
-          "start": 40.095,
-          "end": 40.47
+          "word": "just-in-time",
+          "start": 40.0825,
+          "end": 40.7575
         },
         {
           "word": "compiler",
-          "start": 40.4825,
-          "end": 41.02
+          "start": 40.77,
+          "end": 41.345
         },
         {
           "word": "test",
-          "start": 41.3325,
-          "end": 41.595
+          "start": 41.67,
+          "end": 41.945
         },
         {
           "word": "runner",
-          "start": 41.6075,
-          "end": 41.895
+          "start": 41.9575,
+          "end": 42.245
         },
         {
           "word": "formatter",
-          "start": 42.145,
-          "end": 42.6825
+          "start": 42.495,
+          "end": 43.0575
         },
         {
           "word": "and",
-          "start": 42.995,
-          "end": 43.12
+          "start": 43.345,
+          "end": 43.4825
         },
         {
-          "word": "L-S-P",
-          "start": 43.1325,
-          "end": 43.745
+          "word": "LSP",
+          "start": 43.495,
+          "end": 44.0825
         },
         {
           "word": "I",
-          "start": 44.1075,
-          "end": 44.2825
+          "start": 44.445,
+          "end": 44.62
         },
         {
           "word": "am",
-          "start": 44.295,
-          "end": 44.3825
+          "start": 44.6325,
+          "end": 44.72
         },
         {
           "word": "teaching",
-          "start": 44.395,
-          "end": 44.7825
+          "start": 44.7325,
+          "end": 45.12
         },
         {
           "word": "all",
-          "start": 44.795,
-          "end": 44.945
+          "start": 45.1325,
+          "end": 45.2825
         },
         {
           "word": "of",
-          "start": 44.9575,
-          "end": 45.045
+          "start": 45.295,
+          "end": 45.3825
         },
         {
           "word": "Tinoc",
-          "start": 45.0575,
-          "end": 45.495
+          "start": 45.395,
+          "end": 45.8325
         },
         {
           "word": "in",
-          "start": 45.5075,
-          "end": 45.595
+          "start": 45.845,
+          "end": 45.9325
         },
         {
           "word": "seventy",
-          "start": 45.6075,
-          "end": 45.97
+          "start": 45.945,
+          "end": 46.3075
         },
         {
           "word": "Shorts",
-          "start": 45.9825,
-          "end": 46.5075
+          "start": 46.32,
+          "end": 46.845
         },
         {
           "word": "so",
-          "start": 46.7825,
-          "end": 46.9325
+          "start": 47.12,
+          "end": 47.27
         },
         {
           "word": "follow",
-          "start": 46.945,
-          "end": 47.3325
+          "start": 47.2825,
+          "end": 47.67
         },
         {
           "word": "for",
-          "start": 47.345,
-          "end": 47.4575
+          "start": 47.6825,
+          "end": 47.795
         },
         {
           "word": "Chapter",
-          "start": 47.47,
-          "end": 47.87
+          "start": 47.8075,
+          "end": 48.2075
         },
         {
           "word": "one",
-          "start": 47.8825,
-          "end": 48.0075
+          "start": 48.22,
+          "end": 48.345
         },
         {
           "word": "tomorrow",
-          "start": 48.02,
-          "end": 48.4325
+          "start": 48.3575,
+          "end": 48.77
         }
       ]
     }
@@ -847,7 +847,7 @@
     {
       "text": "language compiled to",
       "start": 0.4875,
-      "end": 1.4625,
+      "end": 1.475,
       "words": [
         {
           "word": "language",
@@ -857,965 +857,960 @@
         {
           "word": "compiled",
           "start": 0.9375,
-          "end": 1.4
+          "end": 1.4125
         },
         {
           "word": "to",
-          "start": 1.4125,
-          "end": 1.4625
+          "start": 1.425,
+          "end": 1.475
         }
       ]
     },
     {
-      "text": "pure C eleven",
-      "start": 1.475,
-      "end": 2.2375,
+      "text": "pure C11 in",
+      "start": 1.4875,
+      "end": 2.3875,
       "words": [
         {
           "word": "pure",
-          "start": 1.475,
-          "end": 1.7
+          "start": 1.4875,
+          "end": 1.725
         },
         {
-          "word": "C",
-          "start": 1.7125,
-          "end": 1.8875
+          "word": "C11",
+          "start": 1.7375,
+          "end": 2.275
         },
         {
-          "word": "eleven",
-          "start": 1.9,
-          "end": 2.2375
+          "word": "in",
+          "start": 2.2875,
+          "end": 2.3875
         }
       ]
     },
     {
-      "text": "in eighteen milliseconds",
-      "start": 2.25,
-      "end": 3.5375,
+      "text": "eleven milliseconds had",
+      "start": 2.4,
+      "end": 3.9125,
       "words": [
         {
-          "word": "in",
-          "start": 2.25,
-          "end": 2.35
-        },
-        {
-          "word": "eighteen",
-          "start": 2.3625,
-          "end": 2.7875
+          "word": "eleven",
+          "start": 2.4,
+          "end": 2.7125
         },
         {
           "word": "milliseconds",
-          "start": 2.8,
-          "end": 3.5375
+          "start": 2.725,
+          "end": 3.4625
+        },
+        {
+          "word": "had",
+          "start": 3.7625,
+          "end": 3.9125
         }
       ]
     },
     {
-      "text": "had zero hidden",
-      "start": 3.8375,
-      "end": 4.6375,
+      "text": "zero hidden allocations",
+      "start": 3.925,
+      "end": 5.4125,
       "words": [
         {
-          "word": "had",
-          "start": 3.8375,
-          "end": 3.9875
-        },
-        {
           "word": "zero",
-          "start": 4.0,
-          "end": 4.3375
+          "start": 3.925,
+          "end": 4.2625
         },
         {
           "word": "hidden",
-          "start": 4.35,
-          "end": 4.6375
+          "start": 4.275,
+          "end": 4.5625
+        },
+        {
+          "word": "allocations",
+          "start": 4.575,
+          "end": 5.4125
         }
       ]
     },
     {
-      "text": "allocations and caught",
-      "start": 4.65,
-      "end": 6.125,
+      "text": "and caught null",
+      "start": 5.625,
+      "end": 6.2625,
       "words": [
         {
-          "word": "allocations",
-          "start": 4.65,
-          "end": 5.4875
-        },
-        {
           "word": "and",
-          "start": 5.7,
-          "end": 5.825
+          "start": 5.625,
+          "end": 5.75
         },
         {
           "word": "caught",
-          "start": 5.8375,
-          "end": 6.125
+          "start": 5.7625,
+          "end": 6.0625
+        },
+        {
+          "word": "null",
+          "start": 6.075,
+          "end": 6.2625
         }
       ]
     },
     {
-      "text": "null pointers before",
-      "start": 6.1375,
-      "end": 7.1375,
+      "text": "pointers before your",
+      "start": 6.275,
+      "end": 7.2375,
       "words": [
         {
-          "word": "null",
-          "start": 6.1375,
-          "end": 6.325
-        },
-        {
           "word": "pointers",
-          "start": 6.3375,
-          "end": 6.75
+          "start": 6.275,
+          "end": 6.7125
         },
         {
           "word": "before",
-          "start": 6.7625,
-          "end": 7.1375
+          "start": 6.725,
+          "end": 7.1
+        },
+        {
+          "word": "your",
+          "start": 7.1125,
+          "end": 7.2375
         }
       ]
     },
     {
-      "text": "your code even",
-      "start": 7.15,
-      "end": 7.8875,
+      "text": "code even ran",
+      "start": 7.25,
+      "end": 8.175,
       "words": [
         {
-          "word": "your",
-          "start": 7.15,
-          "end": 7.275
-        },
-        {
           "word": "code",
-          "start": 7.2875,
-          "end": 7.575
+          "start": 7.25,
+          "end": 7.5375
         },
         {
           "word": "even",
-          "start": 7.625,
-          "end": 7.8875
+          "start": 7.5875,
+          "end": 7.85
+        },
+        {
+          "word": "ran",
+          "start": 7.8625,
+          "end": 8.175
         }
       ]
     },
     {
-      "text": "ran Meet Tinoc",
-      "start": 7.9,
-      "end": 9.3975,
+      "text": "Meet Tinoc Non-null",
+      "start": 8.635,
+      "end": 10.2725,
       "words": [
         {
-          "word": "ran",
-          "start": 7.9,
-          "end": 8.2125
-        },
-        {
           "word": "Meet",
-          "start": 8.6725,
-          "end": 8.9475
+          "start": 8.635,
+          "end": 8.91
         },
         {
           "word": "Tinoc",
-          "start": 8.96,
-          "end": 9.3975
+          "start": 8.9225,
+          "end": 9.36
+        },
+        {
+          "word": "Non-null",
+          "start": 9.7225,
+          "end": 10.2725
         }
       ]
     },
     {
-      "text": "Non-null references use",
-      "start": 9.76,
-      "end": 10.9725,
+      "text": "references use",
+      "start": 10.285,
+      "end": 10.935,
       "words": [
         {
-          "word": "Non-null",
-          "start": 9.76,
-          "end": 10.31
-        },
-        {
           "word": "references",
-          "start": 10.3225,
-          "end": 10.8225
+          "start": 10.285,
+          "end": 10.785
         },
         {
           "word": "use",
-          "start": 10.835,
-          "end": 10.9725
+          "start": 10.7975,
+          "end": 10.935
         }
       ]
     },
     {
       "text": "dot-ampersand and",
-      "start": 10.985,
-      "end": 12.235,
+      "start": 10.9475,
+      "end": 12.1975,
       "words": [
         {
           "word": "dot-ampersand",
-          "start": 10.985,
-          "end": 11.8225
+          "start": 10.9475,
+          "end": 11.785
         },
         {
           "word": "and",
-          "start": 12.0975,
-          "end": 12.235
+          "start": 12.06,
+          "end": 12.1975
         }
       ]
     },
     {
       "text": "nullable raw pointers",
-      "start": 12.2475,
-      "end": 13.2725,
+      "start": 12.21,
+      "end": 13.235,
       "words": [
         {
           "word": "nullable",
-          "start": 12.2475,
-          "end": 12.6475
+          "start": 12.21,
+          "end": 12.61
         },
         {
           "word": "raw",
-          "start": 12.66,
-          "end": 12.8475
+          "start": 12.6225,
+          "end": 12.81
         },
         {
           "word": "pointers",
-          "start": 12.86,
-          "end": 13.2725
+          "start": 12.8225,
+          "end": 13.235
         }
       ]
     },
     {
       "text": "use dot-star so",
-      "start": 13.285,
-      "end": 14.4975,
+      "start": 13.2475,
+      "end": 14.46,
       "words": [
         {
           "word": "use",
-          "start": 13.285,
-          "end": 13.46
+          "start": 13.2475,
+          "end": 13.4225
         },
         {
           "word": "dot-star",
-          "start": 13.4725,
-          "end": 14.0475
+          "start": 13.435,
+          "end": 14.01
         },
         {
           "word": "so",
-          "start": 14.3975,
-          "end": 14.4975
+          "start": 14.36,
+          "end": 14.46
         }
       ]
     },
     {
       "text": "you always know",
-      "start": 14.51,
-      "end": 15.2225,
+      "start": 14.4725,
+      "end": 15.185,
       "words": [
         {
           "word": "you",
-          "start": 14.51,
-          "end": 14.66
+          "start": 14.4725,
+          "end": 14.6225
         },
         {
           "word": "always",
-          "start": 14.6725,
-          "end": 15.0475
+          "start": 14.635,
+          "end": 15.01
         },
         {
           "word": "know",
-          "start": 15.06,
-          "end": 15.2225
+          "start": 15.0225,
+          "end": 15.185
         }
       ]
     },
     {
       "text": "what can be",
-      "start": 15.235,
-      "end": 15.5975,
+      "start": 15.1975,
+      "end": 15.56,
       "words": [
         {
           "word": "what",
-          "start": 15.235,
-          "end": 15.36
+          "start": 15.1975,
+          "end": 15.3225
         },
         {
           "word": "can",
-          "start": 15.3725,
-          "end": 15.4725
+          "start": 15.335,
+          "end": 15.435
         },
         {
           "word": "be",
-          "start": 15.485,
-          "end": 15.5975
+          "start": 15.4475,
+          "end": 15.56
         }
       ]
     },
     {
       "text": "null Try putting",
-      "start": 15.61,
-      "end": 16.995,
+      "start": 15.5725,
+      "end": 16.9575,
       "words": [
         {
           "word": "null",
-          "start": 15.61,
-          "end": 15.96
+          "start": 15.5725,
+          "end": 15.9225
         },
         {
           "word": "Try",
-          "start": 16.42,
-          "end": 16.7075
+          "start": 16.3825,
+          "end": 16.67
         },
         {
           "word": "putting",
-          "start": 16.72,
-          "end": 16.995
+          "start": 16.6825,
+          "end": 16.9575
         }
       ]
     },
     {
       "text": "null pointer into",
-      "start": 17.0075,
-      "end": 17.845,
+      "start": 16.97,
+      "end": 17.8075,
       "words": [
         {
           "word": "null",
-          "start": 17.0075,
-          "end": 17.2075
+          "start": 16.97,
+          "end": 17.17
         },
         {
           "word": "pointer",
-          "start": 17.22,
-          "end": 17.5825
+          "start": 17.1825,
+          "end": 17.545
         },
         {
           "word": "into",
-          "start": 17.595,
-          "end": 17.845
+          "start": 17.5575,
+          "end": 17.8075
         }
       ]
     },
     {
       "text": "a reference and",
-      "start": 17.8575,
-      "end": 18.795,
+      "start": 17.82,
+      "end": 18.7575,
       "words": [
         {
           "word": "a",
-          "start": 17.8575,
-          "end": 17.92
+          "start": 17.82,
+          "end": 17.8825
         },
         {
           "word": "reference",
-          "start": 17.9325,
-          "end": 18.4825
+          "start": 17.895,
+          "end": 18.445
         },
         {
           "word": "and",
-          "start": 18.6825,
-          "end": 18.795
+          "start": 18.645,
+          "end": 18.7575
         }
       ]
     },
     {
       "text": "Tinoc catches the",
-      "start": 18.8075,
-      "end": 19.6825,
+      "start": 18.77,
+      "end": 19.645,
       "words": [
         {
           "word": "Tinoc",
-          "start": 18.8075,
-          "end": 19.2075
+          "start": 18.77,
+          "end": 19.17
         },
         {
           "word": "catches",
-          "start": 19.22,
-          "end": 19.5825
+          "start": 19.1825,
+          "end": 19.545
         },
         {
           "word": "the",
-          "start": 19.595,
-          "end": 19.6825
+          "start": 19.5575,
+          "end": 19.645
         }
       ]
     },
     {
       "text": "bug right at",
-      "start": 19.695,
-      "end": 20.3075,
+      "start": 19.6575,
+      "end": 20.27,
       "words": [
         {
           "word": "bug",
-          "start": 19.695,
-          "end": 19.995
+          "start": 19.6575,
+          "end": 19.9575
         },
         {
           "word": "right",
-          "start": 20.0075,
-          "end": 20.22
+          "start": 19.97,
+          "end": 20.1825
         },
         {
           "word": "at",
-          "start": 20.2325,
-          "end": 20.3075
+          "start": 20.195,
+          "end": 20.27
         }
       ]
     },
     {
       "text": "compile time with",
-      "start": 20.32,
-      "end": 21.145,
+      "start": 20.2825,
+      "end": 21.1075,
       "words": [
         {
           "word": "compile",
-          "start": 20.32,
-          "end": 20.7575
+          "start": 20.2825,
+          "end": 20.72
         },
         {
           "word": "time",
-          "start": 20.77,
-          "end": 21.02
+          "start": 20.7325,
+          "end": 20.9825
         },
         {
           "word": "with",
-          "start": 21.0325,
-          "end": 21.145
+          "start": 20.995,
+          "end": 21.1075
         }
       ]
     },
     {
       "text": "a clean diagnostic",
-      "start": 21.1575,
-      "end": 22.3825,
+      "start": 21.12,
+      "end": 22.345,
       "words": [
         {
           "word": "a",
-          "start": 21.1575,
-          "end": 21.2075
+          "start": 21.12,
+          "end": 21.17
         },
         {
           "word": "clean",
-          "start": 21.22,
-          "end": 21.5575
+          "start": 21.1825,
+          "end": 21.52
         },
         {
           "word": "diagnostic",
-          "start": 21.57,
-          "end": 22.3825
+          "start": 21.5325,
+          "end": 22.345
         }
       ]
     },
     {
       "text": "There is no",
-      "start": 22.8625,
-      "end": 23.375,
+      "start": 22.825,
+      "end": 23.3375,
       "words": [
         {
           "word": "There",
-          "start": 22.8625,
-          "end": 23.075
+          "start": 22.825,
+          "end": 23.0375
         },
         {
           "word": "is",
-          "start": 23.0875,
-          "end": 23.175
+          "start": 23.05,
+          "end": 23.1375
         },
         {
           "word": "no",
-          "start": 23.1875,
-          "end": 23.375
+          "start": 23.15,
+          "end": 23.3375
         }
       ]
     },
     {
       "text": "garbage collector and",
-      "start": 23.3875,
-      "end": 24.5125,
+      "start": 23.35,
+      "end": 24.475,
       "words": [
         {
           "word": "garbage",
-          "start": 23.3875,
-          "end": 23.775
+          "start": 23.35,
+          "end": 23.7375
         },
         {
           "word": "collector",
-          "start": 23.7875,
-          "end": 24.35
+          "start": 23.75,
+          "end": 24.3125
         },
         {
           "word": "and",
-          "start": 24.4,
-          "end": 24.5125
+          "start": 24.3625,
+          "end": 24.475
         }
       ]
     },
     {
       "text": "no hidden destructors",
-      "start": 24.525,
-      "end": 25.7,
+      "start": 24.4875,
+      "end": 25.6625,
       "words": [
         {
           "word": "no",
-          "start": 24.525,
-          "end": 24.7125
+          "start": 24.4875,
+          "end": 24.675
         },
         {
           "word": "hidden",
-          "start": 24.725,
-          "end": 25.0125
+          "start": 24.6875,
+          "end": 24.975
         },
         {
           "word": "destructors",
-          "start": 25.025,
-          "end": 25.7
+          "start": 24.9875,
+          "end": 25.6625
         }
       ]
     },
     {
       "text": "Pair any allocator",
-      "start": 26.0625,
-      "end": 27.075,
+      "start": 26.025,
+      "end": 27.0375,
       "words": [
         {
           "word": "Pair",
-          "start": 26.0625,
-          "end": 26.325
+          "start": 26.025,
+          "end": 26.2875
         },
         {
           "word": "any",
-          "start": 26.3375,
-          "end": 26.5375
+          "start": 26.3,
+          "end": 26.5
         },
         {
           "word": "allocator",
-          "start": 26.55,
-          "end": 27.075
+          "start": 26.5125,
+          "end": 27.0375
         }
       ]
     },
     {
       "text": "with defer and",
-      "start": 27.0875,
-      "end": 28.05,
+      "start": 27.05,
+      "end": 28.0125,
       "words": [
         {
           "word": "with",
-          "start": 27.0875,
-          "end": 27.225
+          "start": 27.05,
+          "end": 27.1875
         },
         {
           "word": "defer",
-          "start": 27.2375,
-          "end": 27.7
+          "start": 27.2,
+          "end": 27.6625
         },
         {
           "word": "and",
-          "start": 27.9625,
-          "end": 28.05
+          "start": 27.925,
+          "end": 28.0125
         }
       ]
     },
     {
       "text": "cleanup runs",
-      "start": 28.0625,
-      "end": 28.8125,
+      "start": 28.025,
+      "end": 28.775,
       "words": [
         {
           "word": "cleanup",
-          "start": 28.0625,
-          "end": 28.5125
+          "start": 28.025,
+          "end": 28.475
         },
         {
           "word": "runs",
-          "start": 28.525,
-          "end": 28.8125
+          "start": 28.4875,
+          "end": 28.775
         }
       ]
     },
     {
       "text": "automatically on every",
-      "start": 28.825,
-      "end": 30.0625,
+      "start": 28.7875,
+      "end": 30.025,
       "words": [
         {
           "word": "automatically",
-          "start": 28.825,
-          "end": 29.5875
+          "start": 28.7875,
+          "end": 29.55
         },
         {
           "word": "on",
-          "start": 29.6,
-          "end": 29.7625
+          "start": 29.5625,
+          "end": 29.725
         },
         {
           "word": "every",
-          "start": 29.8125,
-          "end": 30.0625
+          "start": 29.775,
+          "end": 30.025
         }
       ]
     },
     {
       "text": "exit path Generics",
-      "start": 30.075,
-      "end": 31.735,
+      "start": 30.0375,
+      "end": 31.6975,
       "words": [
         {
           "word": "exit",
-          "start": 30.075,
-          "end": 30.3625
+          "start": 30.0375,
+          "end": 30.325
         },
         {
           "word": "path",
-          "start": 30.375,
-          "end": 30.775
+          "start": 30.3375,
+          "end": 30.7375
         },
         {
           "word": "Generics",
-          "start": 31.235,
-          "end": 31.735
+          "start": 31.1975,
+          "end": 31.6975
         }
       ]
     },
     {
       "text": "use dollar-T with",
-      "start": 31.7475,
-      "end": 32.61,
+      "start": 31.71,
+      "end": 32.5725,
       "words": [
         {
           "word": "use",
-          "start": 31.7475,
-          "end": 31.8975
+          "start": 31.71,
+          "end": 31.86
         },
         {
           "word": "dollar-T",
-          "start": 31.91,
-          "end": 32.4475
+          "start": 31.8725,
+          "end": 32.41
         },
         {
           "word": "with",
-          "start": 32.46,
-          "end": 32.61
+          "start": 32.4225,
+          "end": 32.5725
         }
       ]
     },
     {
       "text": "zero angle brackets",
-      "start": 32.6225,
-      "end": 33.8725,
+      "start": 32.585,
+      "end": 33.835,
       "words": [
         {
           "word": "zero",
-          "start": 32.6225,
-          "end": 33.0225
+          "start": 32.585,
+          "end": 32.985
         },
         {
           "word": "angle",
-          "start": 33.035,
-          "end": 33.335
+          "start": 32.9975,
+          "end": 33.2975
         },
         {
           "word": "brackets",
-          "start": 33.3475,
-          "end": 33.8725
+          "start": 33.31,
+          "end": 33.835
         }
       ]
     },
     {
       "text": "and extern import",
-      "start": 34.11,
-      "end": 35.0975,
+      "start": 34.0725,
+      "end": 35.06,
       "words": [
         {
           "word": "and",
-          "start": 34.11,
-          "end": 34.2475
+          "start": 34.0725,
+          "end": 34.21
         },
         {
           "word": "extern",
-          "start": 34.26,
-          "end": 34.6725
+          "start": 34.2225,
+          "end": 34.635
         },
         {
           "word": "import",
-          "start": 34.6975,
-          "end": 35.0975
+          "start": 34.66,
+          "end": 35.06
         }
       ]
     },
     {
       "text": "lets you call",
-      "start": 35.11,
-      "end": 35.6475,
+      "start": 35.0725,
+      "end": 35.61,
       "words": [
         {
           "word": "lets",
-          "start": 35.11,
-          "end": 35.2975
+          "start": 35.0725,
+          "end": 35.26
         },
         {
           "word": "you",
-          "start": 35.31,
-          "end": 35.3975
+          "start": 35.2725,
+          "end": 35.36
         },
         {
           "word": "call",
-          "start": 35.41,
-          "end": 35.6475
+          "start": 35.3725,
+          "end": 35.61
         }
       ]
     },
     {
       "text": "C headers directly",
-      "start": 35.66,
-      "end": 36.81,
+      "start": 35.6225,
+      "end": 36.7725,
       "words": [
         {
           "word": "C",
-          "start": 35.66,
-          "end": 35.86
+          "start": 35.6225,
+          "end": 35.8225
         },
         {
           "word": "headers",
-          "start": 35.8725,
-          "end": 36.26
+          "start": 35.835,
+          "end": 36.2225
         },
         {
           "word": "directly",
-          "start": 36.285,
-          "end": 36.81
+          "start": 36.2475,
+          "end": 36.7725
         }
       ]
     },
     {
       "text": "with zero wrapper",
-      "start": 36.8225,
-      "end": 37.6725,
+      "start": 36.785,
+      "end": 37.635,
       "words": [
         {
           "word": "with",
-          "start": 36.8225,
-          "end": 37.0225
+          "start": 36.785,
+          "end": 36.985
         },
         {
           "word": "zero",
-          "start": 37.035,
-          "end": 37.36
+          "start": 36.9975,
+          "end": 37.3225
         },
         {
           "word": "wrapper",
-          "start": 37.3725,
-          "end": 37.6725
+          "start": 37.335,
+          "end": 37.635
         }
       ]
     },
     {
       "text": "code One tiny",
-      "start": 37.685,
-      "end": 39.095,
+      "start": 37.6475,
+      "end": 39.07,
       "words": [
         {
           "word": "code",
-          "start": 37.685,
-          "end": 38.0475
+          "start": 37.6475,
+          "end": 38.01
         },
         {
           "word": "One",
-          "start": 38.5075,
-          "end": 38.77
+          "start": 38.47,
+          "end": 38.745
         },
         {
           "word": "tiny",
-          "start": 38.7825,
-          "end": 39.095
+          "start": 38.7575,
+          "end": 39.07
         }
       ]
     },
     {
       "text": "binary gives you",
-      "start": 39.1075,
-      "end": 40.0075,
+      "start": 39.0825,
+      "end": 39.995,
       "words": [
         {
           "word": "binary",
-          "start": 39.1075,
-          "end": 39.6825
+          "start": 39.0825,
+          "end": 39.6575
         },
         {
           "word": "gives",
-          "start": 39.695,
-          "end": 39.92
+          "start": 39.67,
+          "end": 39.895
         },
         {
           "word": "you",
-          "start": 39.9325,
-          "end": 40.0075
+          "start": 39.9075,
+          "end": 39.995
         }
       ]
     },
     {
-      "text": "a fast compiler",
-      "start": 40.02,
-      "end": 41.02,
+      "text": "a just-in-time compiler",
+      "start": 40.0075,
+      "end": 41.345,
       "words": [
         {
           "word": "a",
-          "start": 40.02,
-          "end": 40.0825
+          "start": 40.0075,
+          "end": 40.07
         },
         {
-          "word": "fast",
-          "start": 40.095,
-          "end": 40.47
+          "word": "just-in-time",
+          "start": 40.0825,
+          "end": 40.7575
         },
         {
           "word": "compiler",
-          "start": 40.4825,
-          "end": 41.02
+          "start": 40.77,
+          "end": 41.345
         }
       ]
     },
     {
       "text": "test runner formatter",
-      "start": 41.3325,
-      "end": 42.6825,
+      "start": 41.67,
+      "end": 43.0575,
       "words": [
         {
           "word": "test",
-          "start": 41.3325,
-          "end": 41.595
+          "start": 41.67,
+          "end": 41.945
         },
         {
           "word": "runner",
-          "start": 41.6075,
-          "end": 41.895
+          "start": 41.9575,
+          "end": 42.245
         },
         {
           "word": "formatter",
-          "start": 42.145,
-          "end": 42.6825
+          "start": 42.495,
+          "end": 43.0575
         }
       ]
     },
     {
-      "text": "and L-S-P I",
-      "start": 42.995,
-      "end": 44.2825,
+      "text": "and LSP I",
+      "start": 43.345,
+      "end": 44.62,
       "words": [
         {
           "word": "and",
-          "start": 42.995,
-          "end": 43.12
+          "start": 43.345,
+          "end": 43.4825
         },
         {
-          "word": "L-S-P",
-          "start": 43.1325,
-          "end": 43.745
+          "word": "LSP",
+          "start": 43.495,
+          "end": 44.0825
         },
         {
           "word": "I",
-          "start": 44.1075,
-          "end": 44.2825
+          "start": 44.445,
+          "end": 44.62
         }
       ]
     },
     {
       "text": "am teaching all",
-      "start": 44.295,
-      "end": 44.945,
+      "start": 44.6325,
+      "end": 45.2825,
       "words": [
         {
           "word": "am",
-          "start": 44.295,
-          "end": 44.3825
+          "start": 44.6325,
+          "end": 44.72
         },
         {
           "word": "teaching",
-          "start": 44.395,
-          "end": 44.7825
+          "start": 44.7325,
+          "end": 45.12
         },
         {
           "word": "all",
-          "start": 44.795,
-          "end": 44.945
+          "start": 45.1325,
+          "end": 45.2825
         }
       ]
     },
     {
       "text": "of Tinoc in",
-      "start": 44.9575,
-      "end": 45.595,
+      "start": 45.295,
+      "end": 45.9325,
       "words": [
         {
           "word": "of",
-          "start": 44.9575,
-          "end": 45.045
+          "start": 45.295,
+          "end": 45.3825
         },
         {
           "word": "Tinoc",
-          "start": 45.0575,
-          "end": 45.495
+          "start": 45.395,
+          "end": 45.8325
         },
         {
           "word": "in",
-          "start": 45.5075,
-          "end": 45.595
+          "start": 45.845,
+          "end": 45.9325
         }
       ]
     },
     {
       "text": "seventy Shorts so",
-      "start": 45.6075,
-      "end": 46.9325,
+      "start": 45.945,
+      "end": 47.27,
       "words": [
         {
           "word": "seventy",
-          "start": 45.6075,
-          "end": 45.97
+          "start": 45.945,
+          "end": 46.3075
         },
         {
           "word": "Shorts",
-          "start": 45.9825,
-          "end": 46.5075
+          "start": 46.32,
+          "end": 46.845
         },
         {
           "word": "so",
-          "start": 46.7825,
-          "end": 46.9325
+          "start": 47.12,
+          "end": 47.27
         }
       ]
     },
     {
       "text": "follow for Chapter",
-      "start": 46.945,
-      "end": 47.87,
+      "start": 47.2825,
+      "end": 48.2075,
       "words": [
         {
           "word": "follow",
-          "start": 46.945,
-          "end": 47.3325
+          "start": 47.2825,
+          "end": 47.67
         },
         {
           "word": "for",
-          "start": 47.345,
-          "end": 47.4575
+          "start": 47.6825,
+          "end": 47.795
         },
         {
           "word": "Chapter",
-          "start": 47.47,
-          "end": 47.87
+          "start": 47.8075,
+          "end": 48.2075
         }
       ]
     },
     {
       "text": "one tomorrow",
-      "start": 47.8825,
-      "end": 48.4325,
+      "start": 48.22,
+      "end": 48.77,
       "words": [
         {
           "word": "one",
-          "start": 47.8825,
-          "end": 48.0075
+          "start": 48.22,
+          "end": 48.345
         },
         {
           "word": "tomorrow",
-          "start": 48.02,
-          "end": 48.4325
+          "start": 48.3575,
+          "end": 48.77
         }
       ]
     }
