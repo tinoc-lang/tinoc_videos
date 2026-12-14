@@ -5,12 +5,13 @@ echo "==> Setting up tinoc_videos for Android Termux..."
 
 if command -v pkg >/dev/null 2>&1; then
   pkg update -y
-  pkg install -y python ffmpeg git gh
+  pkg install -y python python-pip ffmpeg git gh
 else
-  echo "Not running inside Termux (no 'pkg'). Ensure python3, ffmpeg, git, and gh are installed."
+  echo "Not running inside Termux (no 'pkg'). Ensure python3, pip, ffmpeg, git, and gh are installed."
 fi
 
-python3 -m pip install --upgrade edge-tts
+# Never run `pip install --upgrade pip` on Termux (pkg manages python-pip)
+pip install --upgrade edge-tts
 
 echo ""
 echo "==> Verifying installed tools:"

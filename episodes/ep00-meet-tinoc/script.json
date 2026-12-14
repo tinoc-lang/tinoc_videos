@@ -69,7 +69,7 @@
       "highlightLines": [0, 3],
       "terminal": "EP 01 Tomorrow → Chapter 1: First Tinoc Program\ngithub.com/tinoc-lang/tinoc",
       "terminalTone": "ok",
-      "narration": "One tiny binary gives you a JIT compiler, test runner, formatter, and LSP. I am teaching all of Tinoc in seventy sixty-second Shorts, so follow for Chapter one tomorrow.",
+      "narration": "One tiny binary gives you a just-in-time compiler, test runner, formatter, and L-S-P. I am teaching all of Tinoc in seventy sixty-second Shorts, so follow for Chapter one tomorrow.",
       "pause_after": 0.35
     }
   ]

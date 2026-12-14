@@ -1,10 +1,7 @@
 #!/usr/bin/env sh
 set -eu
 
-DEST="${1:-/sdcard/Download/TinocVideos}"
-if [ ! -d "/sdcard/Download" ]; then
-  DEST="./output"
-fi
+DEST="${1:-./output}"
 
 mkdir -p "$DEST"
 echo "==> Downloading latest rendered Tinoc videos to $DEST ..."

@@ -9,7 +9,7 @@ import {
 } from '@revideo/core';
 import { SAFE_SHORT, THEME } from '../shared/theme';
 import { tinocHighlighter } from '../shared/tinocHighlighter';
-import type { RenderData } from '../shared/types';
+import type { EpisodeBeat, RenderData } from '../shared/types';
 import defaultData from '../../episodes/ep00-meet-tinoc/script.json';
 import defaultMeta from '../../episodes/ep00-meet-tinoc/meta.json';
 
@@ -32,7 +32,7 @@ function buildFallbackRenderData(): RenderData {
     meta: defaultMeta as RenderData['meta'],
     audioSrc: '',
     totalDuration: cursor,
-    beats,
+    beats: beats as EpisodeBeat[],
     captions: [],
   };
 }

@@ -73,6 +73,36 @@ def fmt_srt_time(sec: float) -> str:
     return f"{hrs:02d}:{mins:02d}:{secs:02d},{ms:03d}"
 
 
+
+# 1-to-1 phonetic respellings so edge-tts pronounces Tinoc & tech terms cleanly
+# while captions and .srt subtitles keep the exact original spelling.
+SPOKEN_REPLACEMENTS = [
+    ("Tinoc's", "Tinawk's"),
+    ("tinoc's", "tinawk's"),
+    ("Tinoc", "Tinawk"),
+    ("tinoc", "tinawk"),
+]
+
+CAPTION_RESTORE = {
+    "tinawk": "Tinoc",
+    "tinawk's": "Tinoc's",
+    "tinawk.": "Tinoc.",
+    "tinawk,": "Tinoc,",
+    "tinawk!": "Tinoc!",
+    "tinawk?": "Tinoc?",
+}
+
+
+def apply_spoken_fixes(text: str) -> str:
+    for src, dst in SPOKEN_REPLACEMENTS:
+        text = text.replace(src, dst)
+    return text
+
+
+def restore_caption_word(word: str) -> str:
+    return CAPTION_RESTORE.get(word.lower(), word)
+
+
 async def synth_beat(
     text: str, voice: str, rate: str, pitch: str, out_mp3: Path
 ) -> list[dict]:
@@ -80,7 +110,7 @@ async def synth_beat(
     import edge_tts
 
     comm = edge_tts.Communicate(
-        text=text,
+        text=apply_spoken_fixes(text),
         voice=voice,
         rate=rate,
         pitch=pitch,
@@ -97,7 +127,7 @@ async def synth_beat(
                 dur = chunk["duration"] / 10_000_000.0
                 words.append(
                     {
-                        "word": chunk["text"],
+                        "word": restore_caption_word(chunk["text"]),
                         "start": round(start, 4),
                         "end": round(start + dur, 4),
                     }

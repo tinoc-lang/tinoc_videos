@@ -27,7 +27,7 @@ Running `scripts/tts.py` generates:
 
 1. Push this repo to GitHub (`main` branch).
 2. The workflow `.github/workflows/render.yml` triggers automatically on push and renders **only episodes modified in that commit** (using `git diff` + cached `node_modules` & Chromium).
-3. Download your finished MP4 straight to your Android Downloads folder from Termux:
+3. Download your finished MP4 straight to the repo's `output/` folder from Termux:
 
 ```sh
 ./scripts/download_latest.sh
