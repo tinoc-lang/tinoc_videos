@@ -1,6 +1,6 @@
 /**
  * Clean minimal dark theme inspired by top low-level programming Shorts (rats159 style)
- * paired with Tinoc's signature warm amber accents.
+ * paired with Cascadia Code typography and Tinoc's warm amber accents.
  */
 
 export const THEME = {
@@ -9,7 +9,7 @@ export const THEME = {
   bgCard: '#1B1D24',
   bgHeader: '#22252F',
   bgTerminal: '#15171D',
-  bgCaption: 'rgba(20, 22, 29, 0.92)',
+  bgCaption: 'rgba(20, 22, 29, 0.94)',
   border: '#2E3240',
   borderSubtle: '#262A36',
 
@@ -27,7 +27,7 @@ export const THEME = {
   orange: '#FB923C',
 
   fontSans: 'Inter, "Liberation Sans", system-ui, sans-serif',
-  fontMono: '"JetBrains Mono", "Liberation Mono", monospace',
+  fontMono: '"Cascadia Code", "JetBrains Mono", "Liberation Mono", monospace',
 } as const;
 
 /**
@@ -35,7 +35,7 @@ export const THEME = {
  * - Top 230px clear of Shorts top chrome
  * - Bottom 420px clear of title, channel, Subscribe, and scrubber
  * - Content stack stays cleanly inside y = [-680, +320]
- * - Active-word captions sit cleanly at y = +460 (above YouTube bottom overlay)
+ * - Active-word captions sit cleanly at y = +465 (above YouTube bottom overlay)
  */
 export const SAFE_SHORT = {
   contentWidth: 920,

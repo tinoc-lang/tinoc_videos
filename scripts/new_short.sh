@@ -25,7 +25,7 @@ cat > "$DIR/meta.json" << EOF
   "title": "$TITLE",
   "format": "short",
   "voice": "en-US-AndrewNeural",
-  "rate": "+8%",
+  "rate": "+0%",
   "pitch": "+0Hz",
   "youtubeTitle": "$TITLE #tinoc #programming #shorts",
   "youtubeDescription": "Learn Tinoc in 70 sixty-second Shorts! Official repo: https://github.com/tinoc-lang/tinoc.git",
