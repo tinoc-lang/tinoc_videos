@@ -7,7 +7,7 @@
       "filename": "c_vs_tinoc.sh",
       "code": "// C needs 6 separate tools:\ngcc + cmake + make\nclang-format + pkg-config + clangd\n\n// Tinoc ships all of them in 1:\ntinoc  (compiler, fmt, test, pkg, lsp)",
       "highlightLines": [],
-      "terminal": "$ tinoc --help\nrun \u00b7 build \u00b7 check \u00b7 emit \u00b7 fmt \u00b7 test \u00b7 pkg \u00b7 lsp",
+      "terminal": "tinoc beta-v1.0-p1 \u2014 Tinoc compiler & toolchain\n  usage: tinoc <command> [path] [flags]\n  \u256d\u2500[ commands ]\n  \u251c\u2500 new <name>       create a new Tinoc project\n  \u251c\u2500 build [file]     compile project or file to native binary\n  \u251c\u2500 run   [file]     build (or JIT) and execute [-- args]",
       "terminalTone": "ok",
       "narration": "Why install six separate tools just to build one C app? Tinoc packs the entire toolchain into one binary.",
       "pause_after": 0.18
@@ -21,7 +21,7 @@
       "highlightLines": [
         5
       ],
-      "terminal": "tinoc[RUN]: 02_exit_code.tnc  (11.15 ms <jit>)\nStep 1: program started.\nStep 2: everything worked.\n$ echo $?\n0",
+      "terminal": "tinoc[RUN]: 02_exit_code.tnc\n  \u256d\u2500[ debug \u00b7 builtin ]\n  \u251c\u2500 front    9.10 ms  lex \u00b7 parse \u00b7 sema \u00b7 codegen\n  \u251c\u2500 cc       2.05 ms  <jit>\n  \u2570\u2500 ok      11.15 ms\nStep 1: program started.\nStep 2: everything worked.",
       "terminalTone": "ok",
       "narration": "In Chapter one, Part two, your main function returns an integer. Return zero tells the system everything worked cleanly.",
       "pause_after": 0.18
@@ -48,7 +48,7 @@
       "filename": "02_exit_code.c",
       "code": "// $ tinoc emit 02_exit_code.tnc\nint main(void) {\n  tnc_m2__println__P1_str((str_t){\n    .ptr = (const uint8_t *)\"Something failed!\",\n    .len = 17\n  });\n  return 42;\n}",
       "highlightLines": [],
-      "terminal": "tinoc[BUILD]: --release --cc gcc\n  \u251c\u2500 front   13.66 ms   \u251c\u2500 cc   86.57 ms\n  \u2570\u2500 ok     100.23 ms   native -O2 binary",
+      "terminal": "tinoc[BUILD]: 02_exit_code.tnc\n  \u256d\u2500[ release \u00b7 gcc ]\n  \u251c\u2500 front   20.31 ms  lex \u00b7 parse \u00b7 sema \u00b7 codegen\n  \u251c\u2500 cc     107.86 ms  ./02_exit_code\n  \u2570\u2500 ok     128.17 ms",
       "terminalTone": "info",
       "narration": "Want to see what Tinoc compiles to? Run tinoc emit to inspect pure C eleven with zero hidden runtime.",
       "pause_after": 0.18
@@ -60,7 +60,7 @@
       "filename": "commands.sh",
       "code": "tinoc new app            // new project\ntinoc build --release    // -O2 binary\ntinoc fmt   \u00b7 tinoc test // format & test\ntinoc pkg   \u00b7 tinoc lsp  // deps & IDE\ntinoc clean              // clear cache",
       "highlightLines": [],
-      "terminal": "tinoc[CHECK]: 02_exit_code.tnc\n  \u2570\u2500 ok  15.60 ms  lex \u00b7 parse \u00b7 sema",
+      "terminal": "tinoc[CHECK]: 02_exit_code.tnc\n  \u256d\u2500[ lex 8.08 ms \u00b7 parse 11.51 ms \u00b7 sema 21.71 ms ]\n  \u2570\u2500 ok   41.31 ms",
       "terminalTone": "ok",
       "narration": "One command creates projects, builds release binaries, formats code, runs tests, manages packages, and powers your editor.",
       "pause_after": 0.18
