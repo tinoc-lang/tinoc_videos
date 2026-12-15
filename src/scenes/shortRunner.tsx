@@ -81,6 +81,28 @@ function splitHeadline(headline: string): [string, string] {
   return [parts[0] || '', parts[1] || ''];
 }
 
+/** Derive crisp editor tab language badge from filename. */
+function getLangTag(filename: string): string {
+  if (filename.endsWith('.c') || filename.endsWith('.h')) return 'c11';
+  if (filename.endsWith('.sh')) return 'shell';
+  return 'tinoc';
+}
+
+/** Derive accurate terminal header label from tone and terminal content. */
+function getTerminalLabel(terminal: string, tone?: string): string {
+  if (tone === 'error') {
+    return terminal.includes('error[') ? 'COMPILER ERROR' : 'EXIT STATUS';
+  }
+  if (terminal.includes('tinoc[BUILD]')) return 'TINOC BUILD · C11';
+  if (terminal.includes('tinoc[CHECK]')) return 'TINOC CHECK';
+  if (terminal.includes('tinoc --help')) return 'TINOC CLI';
+  if (terminal.includes('Subscribe') || terminal.includes('EP 02') || terminal.includes('EP 03')) {
+    return 'FREE BOOK & NEXT EPISODE';
+  }
+  if (tone === 'info') return 'TINOC RUN · C11 ABI';
+  return 'TINOC RUN';
+}
+
 export default makeScene2D('shortRunner', function* (view) {
   const rawJson = useScene().variables.get('renderDataJson', '')();
   const data: RenderData = rawJson
@@ -120,6 +142,7 @@ export default makeScene2D('shortRunner', function* (view) {
   const headLine2Ref = createRef<Txt>();
   const codeCardRef = createRef<Rect>();
   const filenameRef = createRef<Txt>();
+  const langTagRef = createRef<Txt>();
   const codeRef = createRef<Code>();
   const termCardRef = createRef<Rect>();
   const termAccentRef = createRef<Rect>();
@@ -249,7 +272,8 @@ export default makeScene2D('shortRunner', function* (view) {
             fill={THEME.textSoft}
           />
           <Txt
-            text={'tinoc'}
+            ref={langTagRef}
+            text={getLangTag(firstBeat.filename)}
             fontFamily={THEME.fontMono}
             fontSize={18}
             fontWeight={700}
@@ -428,6 +452,7 @@ export default makeScene2D('shortRunner', function* (view) {
         headLine1Ref().text(h1);
         headLine2Ref().text(h2);
         filenameRef().text(beat.filename);
+        langTagRef().text(getLangTag(beat.filename));
 
         // 2. Smoothly glide code card height + morph code + fade header back in together!
         const morphTime = Math.min(0.5, beat.duration * 0.22);
@@ -457,11 +482,7 @@ export default makeScene2D('shortRunner', function* (view) {
           : isInfo
             ? THEME.cyan
             : THEME.emerald;
-        const label = isErr
-          ? 'COMPILER ERROR'
-          : isInfo
-            ? 'TINOC RUN · C11 ABI'
-            : 'TINOC RUN';
+        const label = getTerminalLabel(beat.terminal, beat.terminalTone);
         const termSize = computeTerminalFontSize(beat.terminal, isWide);
 
         termAccentRef().fill(toneColor);

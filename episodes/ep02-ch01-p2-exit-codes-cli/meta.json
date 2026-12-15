@@ -1,0 +1,26 @@
+{
+  "slug": "ep02-ch01-p2-exit-codes-cli",
+  "episodeBadge": "EP 02 \u00b7 CHAPTER 1 (PART 2)",
+  "title": "Why C Needs 6 Tools (And Tinoc Needs 1) \u2014 Chapter 1 Part 2",
+  "format": "short",
+  "voice": "en-US-AndrewNeural",
+  "rate": "+4%",
+  "pitch": "+0Hz",
+  "youtubeTitle": "Why C Needs 6 Tools (And Tinoc Needs 1) #tinoc #programming #shorts",
+  "youtubeDescription": "Chapter 1 (Part 2) of The Tinoc Programming Book: how exit codes (return 0 vs return 42), quiet mode (-q), tinoc emit (pure readable C11 output), and the built-in CLI toolchain (new, build, fmt, test, pkg, lsp) replace 6 separate C tools in one binary.\n\nThis Short series summarizes The Tinoc Programming Book \u2014 every chapter is covered in 2 fast episodes (70 Shorts total).\n\nFree Book & Compiler Links:\n- Read Chapter 1 Online: https://tinoc-book.vercel.app/chapters/01-welcome/\n- Free Full Book PDF: https://github.com/tinoc-lang/tinoc_book/releases/download/latest-pdf/tinoc-book.pdf\n- Book Repo & Code: https://github.com/tinoc-lang/tinoc_book\n- Official Tinoc Compiler: https://github.com/tinoc-lang/tinoc\n\nAll code & outputs verified against tinoc beta-v1.0-p1.\nSubscribe for EP 03: Chapter 2 \u2014 Bytes, Memory & Fixed-Width Types!\n\n#tinoc #programming #cprogramming #zig #shorts",
+  "tags": [
+    "tinoc",
+    "tinoc language",
+    "tinoc tutorial",
+    "tinoc chapter 1",
+    "c programming",
+    "zig lang",
+    "rust vs c",
+    "systems programming",
+    "c11",
+    "compiler",
+    "exit codes",
+    "programming shorts",
+    "coding shorts"
+  ]
+}

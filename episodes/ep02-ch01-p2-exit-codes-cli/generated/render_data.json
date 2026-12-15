@@ -1,0 +1,1623 @@
+{
+  "slug": "ep02-ch01-p2-exit-codes-cli",
+  "sourceHash": "7dbb60f7eb92b9faa849285b30ece392ab65983131cbf1c3f3fb9f80d176980d",
+  "meta": {
+    "slug": "ep02-ch01-p2-exit-codes-cli",
+    "episodeBadge": "EP 02 \u00b7 CHAPTER 1 (PART 2)",
+    "title": "Why C Needs 6 Tools (And Tinoc Needs 1) \u2014 Chapter 1 Part 2",
+    "format": "short",
+    "voice": "en-US-AndrewNeural",
+    "rate": "+4%",
+    "pitch": "+0Hz",
+    "youtubeTitle": "Why C Needs 6 Tools (And Tinoc Needs 1) #tinoc #programming #shorts",
+    "youtubeDescription": "Chapter 1 (Part 2) of The Tinoc Programming Book: how exit codes (return 0 vs return 42), quiet mode (-q), tinoc emit (pure readable C11 output), and the built-in CLI toolchain (new, build, fmt, test, pkg, lsp) replace 6 separate C tools in one binary.\n\nThis Short series summarizes The Tinoc Programming Book \u2014 every chapter is covered in 2 fast episodes (70 Shorts total).\n\nFree Book & Compiler Links:\n- Read Chapter 1 Online: https://tinoc-book.vercel.app/chapters/01-welcome/\n- Free Full Book PDF: https://github.com/tinoc-lang/tinoc_book/releases/download/latest-pdf/tinoc-book.pdf\n- Book Repo & Code: https://github.com/tinoc-lang/tinoc_book\n- Official Tinoc Compiler: https://github.com/tinoc-lang/tinoc\n\nAll code & outputs verified against tinoc beta-v1.0-p1.\nSubscribe for EP 03: Chapter 2 \u2014 Bytes, Memory & Fixed-Width Types!\n\n#tinoc #programming #cprogramming #zig #shorts",
+    "tags": [
+      "tinoc",
+      "tinoc language",
+      "tinoc tutorial",
+      "tinoc chapter 1",
+      "c programming",
+      "zig lang",
+      "rust vs c",
+      "systems programming",
+      "c11",
+      "compiler",
+      "exit codes",
+      "programming shorts",
+      "coding shorts"
+    ]
+  },
+  "audioSrc": "/audio/ep02-ch01-p2-exit-codes-cli.mp3",
+  "totalDuration": 44.0485,
+  "beats": [
+    {
+      "id": "hook",
+      "badge": "EP 02 \u00b7 CHAPTER 1 (PART 2)",
+      "headline": "Stop Installing 6 Tools\nJust to Build One C App.",
+      "filename": "c_vs_tinoc.sh",
+      "code": "// C needs 6 separate tools:\ngcc + cmake + make\nclang-format + pkg-config + clangd\n\n// Tinoc ships all of them in 1:\ntinoc  (compiler, fmt, test, pkg, lsp)",
+      "highlightLines": [],
+      "terminal": "$ tinoc --help\nrun \u00b7 build \u00b7 check \u00b7 emit \u00b7 fmt \u00b7 test \u00b7 pkg \u00b7 lsp",
+      "terminalTone": "ok",
+      "narration": "Why install six separate tools just to build one C app? Tinoc packs the entire toolchain into one binary.",
+      "pause_after": 0.18,
+      "start": 0.0,
+      "duration": 6.1392,
+      "speech_duration": 5.9592,
+      "words": [
+        {
+          "word": "Why",
+          "start": 0.1,
+          "end": 0.3404
+        },
+        {
+          "word": "install",
+          "start": 0.3524,
+          "end": 0.713
+        },
+        {
+          "word": "six",
+          "start": 0.725,
+          "end": 0.9894
+        },
+        {
+          "word": "separate",
+          "start": 1.0015,
+          "end": 1.302
+        },
+        {
+          "word": "tools",
+          "start": 1.314,
+          "end": 1.6024
+        },
+        {
+          "word": "just",
+          "start": 1.6144,
+          "end": 1.7947
+        },
+        {
+          "word": "to",
+          "start": 1.8068,
+          "end": 1.8548
+        },
+        {
+          "word": "build",
+          "start": 1.8668,
+          "end": 2.1192
+        },
+        {
+          "word": "one",
+          "start": 2.1313,
+          "end": 2.2995
+        },
+        {
+          "word": "C",
+          "start": 2.3115,
+          "end": 2.5159
+        },
+        {
+          "word": "app",
+          "start": 2.5279,
+          "end": 2.7803
+        },
+        {
+          "word": "Tinoc",
+          "start": 3.1269,
+          "end": 3.5356
+        },
+        {
+          "word": "packs",
+          "start": 3.5476,
+          "end": 3.8721
+        },
+        {
+          "word": "the",
+          "start": 3.8841,
+          "end": 3.9683
+        },
+        {
+          "word": "entire",
+          "start": 3.9803,
+          "end": 4.437
+        },
+        {
+          "word": "toolchain",
+          "start": 4.449,
+          "end": 4.9298
+        },
+        {
+          "word": "into",
+          "start": 4.9418,
+          "end": 5.1101
+        },
+        {
+          "word": "one",
+          "start": 5.1221,
+          "end": 5.3024
+        },
+        {
+          "word": "binary",
+          "start": 5.3144,
+          "end": 5.8192
+        }
+      ]
+    },
+    {
+      "id": "exit_zero",
+      "badge": "LISTING 1.2 \u00b7 02_exit_code.tnc",
+      "headline": "Return 0 Tells Your OS\nEverything Worked.",
+      "filename": "02_exit_code.tnc",
+      "code": "import std.io;\n\nproc main(): i32 {\n    io.println(\"Step 1: program started.\");\n    io.println(\"Step 2: everything worked.\");\n    return 0;\n}",
+      "highlightLines": [
+        5
+      ],
+      "terminal": "tinoc[RUN]: 02_exit_code.tnc  (11.15 ms <jit>)\nStep 1: program started.\nStep 2: everything worked.\n$ echo $?\n0",
+      "terminalTone": "ok",
+      "narration": "In Chapter one, Part two, your main function returns an integer. Return zero tells the system everything worked cleanly.",
+      "pause_after": 0.18,
+      "start": 6.1392,
+      "duration": 7.1609,
+      "speech_duration": 6.9809,
+      "words": [
+        {
+          "word": "In",
+          "start": 6.2392,
+          "end": 6.4195
+        },
+        {
+          "word": "Chapter",
+          "start": 6.4315,
+          "end": 6.8041
+        },
+        {
+          "word": "one",
+          "start": 6.8161,
+          "end": 7.0324
+        },
+        {
+          "word": "Part",
+          "start": 7.2248,
+          "end": 7.4892
+        },
+        {
+          "word": "two",
+          "start": 7.5012,
+          "end": 7.7897
+        },
+        {
+          "word": "your",
+          "start": 7.982,
+          "end": 8.0661
+        },
+        {
+          "word": "main",
+          "start": 8.0782,
+          "end": 8.3185
+        },
+        {
+          "word": "function",
+          "start": 8.3305,
+          "end": 8.7873
+        },
+        {
+          "word": "returns",
+          "start": 8.7993,
+          "end": 9.1959
+        },
+        {
+          "word": "an",
+          "start": 9.208,
+          "end": 9.2921
+        },
+        {
+          "word": "integer",
+          "start": 9.3041,
+          "end": 9.7729
+        },
+        {
+          "word": "Return",
+          "start": 10.1195,
+          "end": 10.6002
+        },
+        {
+          "word": "zero",
+          "start": 10.6123,
+          "end": 10.9368
+        },
+        {
+          "word": "tells",
+          "start": 10.9488,
+          "end": 11.2493
+        },
+        {
+          "word": "the",
+          "start": 11.2613,
+          "end": 11.3575
+        },
+        {
+          "word": "system",
+          "start": 11.3695,
+          "end": 11.7421
+        },
+        {
+          "word": "everything",
+          "start": 11.8502,
+          "end": 12.2589
+        },
+        {
+          "word": "worked",
+          "start": 12.271,
+          "end": 12.5354
+        },
+        {
+          "word": "cleanly",
+          "start": 12.5474,
+          "end": 12.9801
+        }
+      ]
+    },
+    {
+      "id": "exit_42",
+      "badge": "EXIT CODES \u00b7 QUIET MODE (-q)",
+      "headline": "Return 42, and Scripts\nKnow Something Failed.",
+      "filename": "02_exit_code.tnc",
+      "code": "import std.io;\n\nproc main(): i32 {\n    io.println(\"Something failed!\");\n    return 42;\n}",
+      "highlightLines": [
+        3,
+        4
+      ],
+      "terminal": "$ tinoc run -q 02_exit_code.tnc\nSomething failed!\n$ echo $?\n42",
+      "terminalTone": "error",
+      "narration": "Return any non-zero number like forty-two, and shell scripts instantly know something failed. Add dash q to hide compiler logs.",
+      "pause_after": 0.18,
+      "start": 13.3001,
+      "duration": 7.4613,
+      "speech_duration": 7.2813,
+      "words": [
+        {
+          "word": "Return",
+          "start": 13.4001,
+          "end": 13.8568
+        },
+        {
+          "word": "any",
+          "start": 13.977,
+          "end": 14.1453
+        },
+        {
+          "word": "non-zero",
+          "start": 14.1573,
+          "end": 14.6501
+        },
+        {
+          "word": "number",
+          "start": 14.6621,
+          "end": 14.9386
+        },
+        {
+          "word": "like",
+          "start": 14.9506,
+          "end": 15.1309
+        },
+        {
+          "word": "forty-two",
+          "start": 15.1429,
+          "end": 15.7318
+        },
+        {
+          "word": "and",
+          "start": 16.0444,
+          "end": 16.1285
+        },
+        {
+          "word": "shell",
+          "start": 16.1405,
+          "end": 16.3688
+        },
+        {
+          "word": "scripts",
+          "start": 16.3809,
+          "end": 16.7054
+        },
+        {
+          "word": "instantly",
+          "start": 16.7174,
+          "end": 17.114
+        },
+        {
+          "word": "know",
+          "start": 17.1261,
+          "end": 17.3063
+        },
+        {
+          "word": "something",
+          "start": 17.3184,
+          "end": 17.6549
+        },
+        {
+          "word": "failed",
+          "start": 17.6669,
+          "end": 18.0756
+        },
+        {
+          "word": "Add",
+          "start": 18.4222,
+          "end": 18.6626
+        },
+        {
+          "word": "dash",
+          "start": 18.6746,
+          "end": 18.9511
+        },
+        {
+          "word": "q",
+          "start": 18.9631,
+          "end": 19.1434
+        },
+        {
+          "word": "to",
+          "start": 19.1554,
+          "end": 19.2155
+        },
+        {
+          "word": "hide",
+          "start": 19.2275,
+          "end": 19.4679
+        },
+        {
+          "word": "compiler",
+          "start": 19.4799,
+          "end": 19.9246
+        },
+        {
+          "word": "logs",
+          "start": 19.9366,
+          "end": 20.4414
+        }
+      ]
+    },
+    {
+      "id": "emit_c11",
+      "badge": "TINOC EMIT \u00b7 REAL C11 OUTPUT",
+      "headline": "Zero Hidden Runtime.\nPure Readable C11.",
+      "filename": "02_exit_code.c",
+      "code": "// $ tinoc emit 02_exit_code.tnc\nint main(void) {\n  tnc_m2__println__P1_str((str_t){\n    .ptr = (const uint8_t *)\"Something failed!\",\n    .len = 17\n  });\n  return 42;\n}",
+      "highlightLines": [],
+      "terminal": "tinoc[BUILD]: --release --cc gcc\n  \u251c\u2500 front   13.66 ms   \u251c\u2500 cc   86.57 ms\n  \u2570\u2500 ok     100.23 ms   native -O2 binary",
+      "terminalTone": "info",
+      "narration": "Want to see what Tinoc compiles to? Run tinoc emit to inspect pure C eleven with zero hidden runtime.",
+      "pause_after": 0.18,
+      "start": 20.7614,
+      "duration": 5.8748,
+      "speech_duration": 5.6948,
+      "words": [
+        {
+          "word": "Want",
+          "start": 20.8614,
+          "end": 21.0657
+        },
+        {
+          "word": "to",
+          "start": 21.0777,
+          "end": 21.1138
+        },
+        {
+          "word": "see",
+          "start": 21.1258,
+          "end": 21.2941
+        },
+        {
+          "word": "what",
+          "start": 21.3061,
+          "end": 21.4383
+        },
+        {
+          "word": "Tinoc",
+          "start": 21.4504,
+          "end": 21.7388
+        },
+        {
+          "word": "compiles",
+          "start": 21.7508,
+          "end": 22.1595
+        },
+        {
+          "word": "to",
+          "start": 22.1715,
+          "end": 22.3758
+        },
+        {
+          "word": "Run",
+          "start": 22.7224,
+          "end": 23.0109
+        },
+        {
+          "word": "Tinoc",
+          "start": 23.0229,
+          "end": 23.3955
+        },
+        {
+          "word": "emit",
+          "start": 23.4076,
+          "end": 23.66
+        },
+        {
+          "word": "to",
+          "start": 23.672,
+          "end": 23.7801
+        },
+        {
+          "word": "inspect",
+          "start": 23.7921,
+          "end": 24.2249
+        },
+        {
+          "word": "pure",
+          "start": 24.2369,
+          "end": 24.4292
+        },
+        {
+          "word": "C",
+          "start": 24.4412,
+          "end": 24.6455
+        },
+        {
+          "word": "eleven",
+          "start": 24.6576,
+          "end": 25.0422
+        },
+        {
+          "word": "with",
+          "start": 25.0662,
+          "end": 25.2104
+        },
+        {
+          "word": "zero",
+          "start": 25.2224,
+          "end": 25.5349
+        },
+        {
+          "word": "hidden",
+          "start": 25.547,
+          "end": 25.8234
+        },
+        {
+          "word": "runtime",
+          "start": 25.8354,
+          "end": 26.3162
+        }
+      ]
+    },
+    {
+      "id": "full_cli",
+      "badge": "ONE BINARY \u00b7 FULL TOOLCHAIN",
+      "headline": "Format, Test, Package,\nand LSP Built Right In.",
+      "filename": "commands.sh",
+      "code": "tinoc new app            // new project\ntinoc build --release    // -O2 binary\ntinoc fmt   \u00b7 tinoc test // format & test\ntinoc pkg   \u00b7 tinoc lsp  // deps & IDE\ntinoc clean              // clear cache",
+      "highlightLines": [],
+      "terminal": "tinoc[CHECK]: 02_exit_code.tnc\n  \u2570\u2500 ok  15.60 ms  lex \u00b7 parse \u00b7 sema",
+      "terminalTone": "ok",
+      "narration": "One command creates projects, builds release binaries, formats code, runs tests, manages packages, and powers your editor.",
+      "pause_after": 0.18,
+      "start": 26.6362,
+      "duration": 8.0282,
+      "speech_duration": 7.8482,
+      "words": [
+        {
+          "word": "One",
+          "start": 26.7362,
+          "end": 26.9886
+        },
+        {
+          "word": "command",
+          "start": 27.0006,
+          "end": 27.3131
+        },
+        {
+          "word": "creates",
+          "start": 27.3252,
+          "end": 27.6497
+        },
+        {
+          "word": "projects",
+          "start": 27.6617,
+          "end": 28.3588
+        },
+        {
+          "word": "builds",
+          "start": 28.6953,
+          "end": 28.9597
+        },
+        {
+          "word": "release",
+          "start": 28.9718,
+          "end": 29.2723
+        },
+        {
+          "word": "binaries",
+          "start": 29.2843,
+          "end": 29.8973
+        },
+        {
+          "word": "formats",
+          "start": 30.1737,
+          "end": 30.5583
+        },
+        {
+          "word": "code",
+          "start": 30.5703,
+          "end": 30.8828
+        },
+        {
+          "word": "runs",
+          "start": 31.2074,
+          "end": 31.4598
+        },
+        {
+          "word": "tests",
+          "start": 31.4718,
+          "end": 31.8924
+        },
+        {
+          "word": "manages",
+          "start": 32.0968,
+          "end": 32.5174
+        },
+        {
+          "word": "packages",
+          "start": 32.5295,
+          "end": 33.2025
+        },
+        {
+          "word": "and",
+          "start": 33.3227,
+          "end": 33.4429
+        },
+        {
+          "word": "powers",
+          "start": 33.4549,
+          "end": 33.8516
+        },
+        {
+          "word": "your",
+          "start": 33.8636,
+          "end": 33.9838
+        },
+        {
+          "word": "editor",
+          "start": 33.9958,
+          "end": 34.3444
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "badge": "TINOC BOOK \u00b7 2 EPISODES / CHAPTER",
+      "headline": "Next: Chapter 2 \u2014 Bytes,\nMemory & Fixed Types.",
+      "filename": "next_chapter.tnc",
+      "code": "// Coming up in EP 03 (Chapter 2):\nlet count: i32 = 42;\nlet flag:  bool = true;\n// Exact byte sizes. Zero surprises.",
+      "highlightLines": [],
+      "terminal": "Subscribe for EP 03 \u2192 Ch. 2: Bytes & Memory\nFree Book (PDF & Web) \u2192 tinoc-book.vercel.app\ngithub.com/tinoc-lang/tinoc_book",
+      "terminalTone": "ok",
+      "narration": "This series summarizes the Tinoc book in two episodes per chapter. Read the free PDF and website below, and subscribe for Chapter two on bytes and memory.",
+      "pause_after": 0.36,
+      "start": 34.6644,
+      "duration": 9.3841,
+      "speech_duration": 9.0241,
+      "words": [
+        {
+          "word": "This",
+          "start": 34.7644,
+          "end": 35.0168
+        },
+        {
+          "word": "series",
+          "start": 35.0288,
+          "end": 35.3533
+        },
+        {
+          "word": "summarizes",
+          "start": 35.3654,
+          "end": 35.9663
+        },
+        {
+          "word": "the",
+          "start": 35.9784,
+          "end": 36.0745
+        },
+        {
+          "word": "Tinoc",
+          "start": 36.0865,
+          "end": 36.4952
+        },
+        {
+          "word": "book",
+          "start": 36.5072,
+          "end": 36.7476
+        },
+        {
+          "word": "in",
+          "start": 36.7596,
+          "end": 36.8798
+        },
+        {
+          "word": "two",
+          "start": 36.8918,
+          "end": 37.1683
+        },
+        {
+          "word": "episodes",
+          "start": 37.1803,
+          "end": 37.6851
+        },
+        {
+          "word": "per",
+          "start": 37.6971,
+          "end": 37.8293
+        },
+        {
+          "word": "chapter",
+          "start": 37.8413,
+          "end": 38.3221
+        },
+        {
+          "word": "Read",
+          "start": 38.6687,
+          "end": 38.9091
+        },
+        {
+          "word": "the",
+          "start": 38.9212,
+          "end": 38.9933
+        },
+        {
+          "word": "free",
+          "start": 39.0053,
+          "end": 39.2577
+        },
+        {
+          "word": "PDF",
+          "start": 39.2697,
+          "end": 39.9788
+        },
+        {
+          "word": "and",
+          "start": 40.0629,
+          "end": 40.2072
+        },
+        {
+          "word": "website",
+          "start": 40.2192,
+          "end": 40.6399
+        },
+        {
+          "word": "below",
+          "start": 40.6519,
+          "end": 40.9884
+        },
+        {
+          "word": "and",
+          "start": 41.2529,
+          "end": 41.3731
+        },
+        {
+          "word": "subscribe",
+          "start": 41.3851,
+          "end": 41.8298
+        },
+        {
+          "word": "for",
+          "start": 41.8418,
+          "end": 41.95
+        },
+        {
+          "word": "Chapter",
+          "start": 41.962,
+          "end": 42.3586
+        },
+        {
+          "word": "two",
+          "start": 42.3706,
+          "end": 42.611
+        },
+        {
+          "word": "on",
+          "start": 42.6231,
+          "end": 42.7553
+        },
+        {
+          "word": "bytes",
+          "start": 42.7673,
+          "end": 43.0678
+        },
+        {
+          "word": "and",
+          "start": 43.0798,
+          "end": 43.1399
+        },
+        {
+          "word": "memory",
+          "start": 43.1519,
+          "end": 43.5485
+        }
+      ]
+    }
+  ],
+  "captions": [
+    {
+      "text": "Why install six",
+      "start": 0.1,
+      "end": 0.9894,
+      "words": [
+        {
+          "word": "Why",
+          "start": 0.1,
+          "end": 0.3404
+        },
+        {
+          "word": "install",
+          "start": 0.3524,
+          "end": 0.713
+        },
+        {
+          "word": "six",
+          "start": 0.725,
+          "end": 0.9894
+        }
+      ]
+    },
+    {
+      "text": "separate tools just",
+      "start": 1.0015,
+      "end": 1.7947,
+      "words": [
+        {
+          "word": "separate",
+          "start": 1.0015,
+          "end": 1.302
+        },
+        {
+          "word": "tools",
+          "start": 1.314,
+          "end": 1.6024
+        },
+        {
+          "word": "just",
+          "start": 1.6144,
+          "end": 1.7947
+        }
+      ]
+    },
+    {
+      "text": "to build one",
+      "start": 1.8068,
+      "end": 2.2995,
+      "words": [
+        {
+          "word": "to",
+          "start": 1.8068,
+          "end": 1.8548
+        },
+        {
+          "word": "build",
+          "start": 1.8668,
+          "end": 2.1192
+        },
+        {
+          "word": "one",
+          "start": 2.1313,
+          "end": 2.2995
+        }
+      ]
+    },
+    {
+      "text": "C app Tinoc",
+      "start": 2.3115,
+      "end": 3.5356,
+      "words": [
+        {
+          "word": "C",
+          "start": 2.3115,
+          "end": 2.5159
+        },
+        {
+          "word": "app",
+          "start": 2.5279,
+          "end": 2.7803
+        },
+        {
+          "word": "Tinoc",
+          "start": 3.1269,
+          "end": 3.5356
+        }
+      ]
+    },
+    {
+      "text": "packs the entire",
+      "start": 3.5476,
+      "end": 4.437,
+      "words": [
+        {
+          "word": "packs",
+          "start": 3.5476,
+          "end": 3.8721
+        },
+        {
+          "word": "the",
+          "start": 3.8841,
+          "end": 3.9683
+        },
+        {
+          "word": "entire",
+          "start": 3.9803,
+          "end": 4.437
+        }
+      ]
+    },
+    {
+      "text": "toolchain into one",
+      "start": 4.449,
+      "end": 5.3024,
+      "words": [
+        {
+          "word": "toolchain",
+          "start": 4.449,
+          "end": 4.9298
+        },
+        {
+          "word": "into",
+          "start": 4.9418,
+          "end": 5.1101
+        },
+        {
+          "word": "one",
+          "start": 5.1221,
+          "end": 5.3024
+        }
+      ]
+    },
+    {
+      "text": "binary In Chapter",
+      "start": 5.3144,
+      "end": 6.8041,
+      "words": [
+        {
+          "word": "binary",
+          "start": 5.3144,
+          "end": 5.8192
+        },
+        {
+          "word": "In",
+          "start": 6.2392,
+          "end": 6.4195
+        },
+        {
+          "word": "Chapter",
+          "start": 6.4315,
+          "end": 6.8041
+        }
+      ]
+    },
+    {
+      "text": "one Part two",
+      "start": 6.8161,
+      "end": 7.7897,
+      "words": [
+        {
+          "word": "one",
+          "start": 6.8161,
+          "end": 7.0324
+        },
+        {
+          "word": "Part",
+          "start": 7.2248,
+          "end": 7.4892
+        },
+        {
+          "word": "two",
+          "start": 7.5012,
+          "end": 7.7897
+        }
+      ]
+    },
+    {
+      "text": "your main function",
+      "start": 7.982,
+      "end": 8.7873,
+      "words": [
+        {
+          "word": "your",
+          "start": 7.982,
+          "end": 8.0661
+        },
+        {
+          "word": "main",
+          "start": 8.0782,
+          "end": 8.3185
+        },
+        {
+          "word": "function",
+          "start": 8.3305,
+          "end": 8.7873
+        }
+      ]
+    },
+    {
+      "text": "returns an integer",
+      "start": 8.7993,
+      "end": 9.7729,
+      "words": [
+        {
+          "word": "returns",
+          "start": 8.7993,
+          "end": 9.1959
+        },
+        {
+          "word": "an",
+          "start": 9.208,
+          "end": 9.2921
+        },
+        {
+          "word": "integer",
+          "start": 9.3041,
+          "end": 9.7729
+        }
+      ]
+    },
+    {
+      "text": "Return zero tells",
+      "start": 10.1195,
+      "end": 11.2493,
+      "words": [
+        {
+          "word": "Return",
+          "start": 10.1195,
+          "end": 10.6002
+        },
+        {
+          "word": "zero",
+          "start": 10.6123,
+          "end": 10.9368
+        },
+        {
+          "word": "tells",
+          "start": 10.9488,
+          "end": 11.2493
+        }
+      ]
+    },
+    {
+      "text": "the system everything",
+      "start": 11.2613,
+      "end": 12.2589,
+      "words": [
+        {
+          "word": "the",
+          "start": 11.2613,
+          "end": 11.3575
+        },
+        {
+          "word": "system",
+          "start": 11.3695,
+          "end": 11.7421
+        },
+        {
+          "word": "everything",
+          "start": 11.8502,
+          "end": 12.2589
+        }
+      ]
+    },
+    {
+      "text": "worked cleanly Return",
+      "start": 12.271,
+      "end": 13.8568,
+      "words": [
+        {
+          "word": "worked",
+          "start": 12.271,
+          "end": 12.5354
+        },
+        {
+          "word": "cleanly",
+          "start": 12.5474,
+          "end": 12.9801
+        },
+        {
+          "word": "Return",
+          "start": 13.4001,
+          "end": 13.8568
+        }
+      ]
+    },
+    {
+      "text": "any non-zero number",
+      "start": 13.977,
+      "end": 14.9386,
+      "words": [
+        {
+          "word": "any",
+          "start": 13.977,
+          "end": 14.1453
+        },
+        {
+          "word": "non-zero",
+          "start": 14.1573,
+          "end": 14.6501
+        },
+        {
+          "word": "number",
+          "start": 14.6621,
+          "end": 14.9386
+        }
+      ]
+    },
+    {
+      "text": "like forty-two and",
+      "start": 14.9506,
+      "end": 16.1285,
+      "words": [
+        {
+          "word": "like",
+          "start": 14.9506,
+          "end": 15.1309
+        },
+        {
+          "word": "forty-two",
+          "start": 15.1429,
+          "end": 15.7318
+        },
+        {
+          "word": "and",
+          "start": 16.0444,
+          "end": 16.1285
+        }
+      ]
+    },
+    {
+      "text": "shell scripts instantly",
+      "start": 16.1405,
+      "end": 17.114,
+      "words": [
+        {
+          "word": "shell",
+          "start": 16.1405,
+          "end": 16.3688
+        },
+        {
+          "word": "scripts",
+          "start": 16.3809,
+          "end": 16.7054
+        },
+        {
+          "word": "instantly",
+          "start": 16.7174,
+          "end": 17.114
+        }
+      ]
+    },
+    {
+      "text": "know something failed",
+      "start": 17.1261,
+      "end": 18.0756,
+      "words": [
+        {
+          "word": "know",
+          "start": 17.1261,
+          "end": 17.3063
+        },
+        {
+          "word": "something",
+          "start": 17.3184,
+          "end": 17.6549
+        },
+        {
+          "word": "failed",
+          "start": 17.6669,
+          "end": 18.0756
+        }
+      ]
+    },
+    {
+      "text": "Add -q to",
+      "start": 18.4222,
+      "end": 19.2155,
+      "words": [
+        {
+          "word": "Add",
+          "start": 18.4222,
+          "end": 18.6626
+        },
+        {
+          "word": "-q",
+          "start": 18.6746,
+          "end": 19.1434
+        },
+        {
+          "word": "to",
+          "start": 19.1554,
+          "end": 19.2155
+        }
+      ]
+    },
+    {
+      "text": "hide compiler logs",
+      "start": 19.2275,
+      "end": 20.4414,
+      "words": [
+        {
+          "word": "hide",
+          "start": 19.2275,
+          "end": 19.4679
+        },
+        {
+          "word": "compiler",
+          "start": 19.4799,
+          "end": 19.9246
+        },
+        {
+          "word": "logs",
+          "start": 19.9366,
+          "end": 20.4414
+        }
+      ]
+    },
+    {
+      "text": "Want to see",
+      "start": 20.8614,
+      "end": 21.2941,
+      "words": [
+        {
+          "word": "Want",
+          "start": 20.8614,
+          "end": 21.0657
+        },
+        {
+          "word": "to",
+          "start": 21.0777,
+          "end": 21.1138
+        },
+        {
+          "word": "see",
+          "start": 21.1258,
+          "end": 21.2941
+        }
+      ]
+    },
+    {
+      "text": "what Tinoc compiles",
+      "start": 21.3061,
+      "end": 22.1595,
+      "words": [
+        {
+          "word": "what",
+          "start": 21.3061,
+          "end": 21.4383
+        },
+        {
+          "word": "Tinoc",
+          "start": 21.4504,
+          "end": 21.7388
+        },
+        {
+          "word": "compiles",
+          "start": 21.7508,
+          "end": 22.1595
+        }
+      ]
+    },
+    {
+      "text": "to Run Tinoc",
+      "start": 22.1715,
+      "end": 23.3955,
+      "words": [
+        {
+          "word": "to",
+          "start": 22.1715,
+          "end": 22.3758
+        },
+        {
+          "word": "Run",
+          "start": 22.7224,
+          "end": 23.0109
+        },
+        {
+          "word": "Tinoc",
+          "start": 23.0229,
+          "end": 23.3955
+        }
+      ]
+    },
+    {
+      "text": "emit to inspect",
+      "start": 23.4076,
+      "end": 24.2249,
+      "words": [
+        {
+          "word": "emit",
+          "start": 23.4076,
+          "end": 23.66
+        },
+        {
+          "word": "to",
+          "start": 23.672,
+          "end": 23.7801
+        },
+        {
+          "word": "inspect",
+          "start": 23.7921,
+          "end": 24.2249
+        }
+      ]
+    },
+    {
+      "text": "pure C11 with",
+      "start": 24.2369,
+      "end": 25.2104,
+      "words": [
+        {
+          "word": "pure",
+          "start": 24.2369,
+          "end": 24.4292
+        },
+        {
+          "word": "C11",
+          "start": 24.4412,
+          "end": 25.0422
+        },
+        {
+          "word": "with",
+          "start": 25.0662,
+          "end": 25.2104
+        }
+      ]
+    },
+    {
+      "text": "zero hidden runtime",
+      "start": 25.2224,
+      "end": 26.3162,
+      "words": [
+        {
+          "word": "zero",
+          "start": 25.2224,
+          "end": 25.5349
+        },
+        {
+          "word": "hidden",
+          "start": 25.547,
+          "end": 25.8234
+        },
+        {
+          "word": "runtime",
+          "start": 25.8354,
+          "end": 26.3162
+        }
+      ]
+    },
+    {
+      "text": "One command creates",
+      "start": 26.7362,
+      "end": 27.6497,
+      "words": [
+        {
+          "word": "One",
+          "start": 26.7362,
+          "end": 26.9886
+        },
+        {
+          "word": "command",
+          "start": 27.0006,
+          "end": 27.3131
+        },
+        {
+          "word": "creates",
+          "start": 27.3252,
+          "end": 27.6497
+        }
+      ]
+    },
+    {
+      "text": "projects builds release",
+      "start": 27.6617,
+      "end": 29.2723,
+      "words": [
+        {
+          "word": "projects",
+          "start": 27.6617,
+          "end": 28.3588
+        },
+        {
+          "word": "builds",
+          "start": 28.6953,
+          "end": 28.9597
+        },
+        {
+          "word": "release",
+          "start": 28.9718,
+          "end": 29.2723
+        }
+      ]
+    },
+    {
+      "text": "binaries formats code",
+      "start": 29.2843,
+      "end": 30.8828,
+      "words": [
+        {
+          "word": "binaries",
+          "start": 29.2843,
+          "end": 29.8973
+        },
+        {
+          "word": "formats",
+          "start": 30.1737,
+          "end": 30.5583
+        },
+        {
+          "word": "code",
+          "start": 30.5703,
+          "end": 30.8828
+        }
+      ]
+    },
+    {
+      "text": "runs tests manages",
+      "start": 31.2074,
+      "end": 32.5174,
+      "words": [
+        {
+          "word": "runs",
+          "start": 31.2074,
+          "end": 31.4598
+        },
+        {
+          "word": "tests",
+          "start": 31.4718,
+          "end": 31.8924
+        },
+        {
+          "word": "manages",
+          "start": 32.0968,
+          "end": 32.5174
+        }
+      ]
+    },
+    {
+      "text": "packages and powers",
+      "start": 32.5295,
+      "end": 33.8516,
+      "words": [
+        {
+          "word": "packages",
+          "start": 32.5295,
+          "end": 33.2025
+        },
+        {
+          "word": "and",
+          "start": 33.3227,
+          "end": 33.4429
+        },
+        {
+          "word": "powers",
+          "start": 33.4549,
+          "end": 33.8516
+        }
+      ]
+    },
+    {
+      "text": "your editor This",
+      "start": 33.8636,
+      "end": 35.0168,
+      "words": [
+        {
+          "word": "your",
+          "start": 33.8636,
+          "end": 33.9838
+        },
+        {
+          "word": "editor",
+          "start": 33.9958,
+          "end": 34.3444
+        },
+        {
+          "word": "This",
+          "start": 34.7644,
+          "end": 35.0168
+        }
+      ]
+    },
+    {
+      "text": "series summarizes the",
+      "start": 35.0288,
+      "end": 36.0745,
+      "words": [
+        {
+          "word": "series",
+          "start": 35.0288,
+          "end": 35.3533
+        },
+        {
+          "word": "summarizes",
+          "start": 35.3654,
+          "end": 35.9663
+        },
+        {
+          "word": "the",
+          "start": 35.9784,
+          "end": 36.0745
+        }
+      ]
+    },
+    {
+      "text": "Tinoc book in",
+      "start": 36.0865,
+      "end": 36.8798,
+      "words": [
+        {
+          "word": "Tinoc",
+          "start": 36.0865,
+          "end": 36.4952
+        },
+        {
+          "word": "book",
+          "start": 36.5072,
+          "end": 36.7476
+        },
+        {
+          "word": "in",
+          "start": 36.7596,
+          "end": 36.8798
+        }
+      ]
+    },
+    {
+      "text": "two episodes per",
+      "start": 36.8918,
+      "end": 37.8293,
+      "words": [
+        {
+          "word": "two",
+          "start": 36.8918,
+          "end": 37.1683
+        },
+        {
+          "word": "episodes",
+          "start": 37.1803,
+          "end": 37.6851
+        },
+        {
+          "word": "per",
+          "start": 37.6971,
+          "end": 37.8293
+        }
+      ]
+    },
+    {
+      "text": "chapter Read the",
+      "start": 37.8413,
+      "end": 38.9933,
+      "words": [
+        {
+          "word": "chapter",
+          "start": 37.8413,
+          "end": 38.3221
+        },
+        {
+          "word": "Read",
+          "start": 38.6687,
+          "end": 38.9091
+        },
+        {
+          "word": "the",
+          "start": 38.9212,
+          "end": 38.9933
+        }
+      ]
+    },
+    {
+      "text": "free PDF and",
+      "start": 39.0053,
+      "end": 40.2072,
+      "words": [
+        {
+          "word": "free",
+          "start": 39.0053,
+          "end": 39.2577
+        },
+        {
+          "word": "PDF",
+          "start": 39.2697,
+          "end": 39.9788
+        },
+        {
+          "word": "and",
+          "start": 40.0629,
+          "end": 40.2072
+        }
+      ]
+    },
+    {
+      "text": "website below and",
+      "start": 40.2192,
+      "end": 41.3731,
+      "words": [
+        {
+          "word": "website",
+          "start": 40.2192,
+          "end": 40.6399
+        },
+        {
+          "word": "below",
+          "start": 40.6519,
+          "end": 40.9884
+        },
+        {
+          "word": "and",
+          "start": 41.2529,
+          "end": 41.3731
+        }
+      ]
+    },
+    {
+      "text": "subscribe for Chapter",
+      "start": 41.3851,
+      "end": 42.3586,
+      "words": [
+        {
+          "word": "subscribe",
+          "start": 41.3851,
+          "end": 41.8298
+        },
+        {
+          "word": "for",
+          "start": 41.8418,
+          "end": 41.95
+        },
+        {
+          "word": "Chapter",
+          "start": 41.962,
+          "end": 42.3586
+        }
+      ]
+    },
+    {
+      "text": "two on bytes",
+      "start": 42.3706,
+      "end": 43.0678,
+      "words": [
+        {
+          "word": "two",
+          "start": 42.3706,
+          "end": 42.611
+        },
+        {
+          "word": "on",
+          "start": 42.6231,
+          "end": 42.7553
+        },
+        {
+          "word": "bytes",
+          "start": 42.7673,
+          "end": 43.0678
+        }
+      ]
+    },
+    {
+      "text": "and memory",
+      "start": 43.0798,
+      "end": 43.5485,
+      "words": [
+        {
+          "word": "and",
+          "start": 43.0798,
+          "end": 43.1399
+        },
+        {
+          "word": "memory",
+          "start": 43.1519,
+          "end": 43.5485
+        }
+      ]
+    }
+  ]
+}

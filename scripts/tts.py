@@ -193,6 +193,19 @@ def normalize_caption_words(words: list[dict]) -> list[dict]:
             })
             i += 2
             continue
+        if (
+            i + 1 < len(words)
+            and words[i]["word"].lower() == "dash"
+            and words[i + 1]["word"].lower().rstrip(".,!?") == "q"
+        ):
+            punct = words[i + 1]["word"][1:]
+            out.append({
+                "word": "-q" + punct,
+                "start": words[i]["start"],
+                "end": words[i + 1]["end"],
+            })
+            i += 2
+            continue
         out.append(words[i])
         i += 1
     return out
