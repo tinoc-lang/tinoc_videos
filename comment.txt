@@ -1,0 +1,7 @@
+Read the full Chapter 1 (all code examples + PDF) free here:
+https://tinoc-book.vercel.app/chapters/01-welcome/
+
+Free PDF download:
+https://github.com/tinoc-lang/tinoc_book/releases/download/latest-pdf/tinoc-book.pdf
+
+Which language are you coming from - C, C++, Rust, Zig, or Python? Drop it below so I know what to compare in EP 02!
