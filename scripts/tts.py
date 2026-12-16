@@ -421,7 +421,7 @@ async def process_episode(ep_dir: Path, force: bool = False) -> None:
 
         for idx, beat in enumerate(beats):
             out_mp3 = tmp / f"raw_{idx:02d}.mp3"
-            words = await synth_beat(beat["narration"], voice, rate, pitch, out_mp3)
+            words = await synth_beat((beat.get("narration") or beat.get("voiceover", "")), voice, rate, pitch, out_mp3)
             last_end = words[-1]["end"] if words else 0.0
             gap = float(beat.get("pause_after", 0.16 if idx < len(beats) - 1 else 0.40))
             beat_items.append((out_mp3, last_end, gap))
