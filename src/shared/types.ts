@@ -20,6 +20,7 @@ export interface EpisodeBeat {
   highlightLines?: number[];
   terminal?: string;
   terminalTone?: 'ok' | 'error' | 'info';
+  diagram?: string;
   narration: string;
   pause_after?: number;
   start: number;

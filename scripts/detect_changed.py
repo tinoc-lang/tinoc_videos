@@ -4,7 +4,7 @@ Detect which episodes under episodes/ are new or modified.
 
 Modes:
   default     : Compare SHA-256 hash of each episode (+ shared src/) against .cache/render_hashes.json
-  --git-diff  : Inspect `git diff --name-only HEAD~1 HEAD` (fast CI mode; renders all if src/ changed)
+  --git-diff  : Inspect `git diff --name-only HEAD~1 HEAD` (format-aware fast CI mode)
   --all       : Return every episode slug
 """
 
@@ -30,6 +30,15 @@ def all_episodes() -> list[str]:
         for p in EPISODES_DIR.iterdir()
         if p.is_dir() and (p / "meta.json").exists() and (p / "script.json").exists()
     )
+
+
+def episode_format(slug: str) -> str:
+    meta_path = EPISODES_DIR / slug / "meta.json"
+    try:
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        return str(meta.get("format", "short"))
+    except Exception:
+        return "short"
 
 
 def hash_tree(paths: list[Path]) -> str:
@@ -79,16 +88,38 @@ def detect_via_git_diff() -> list[str]:
     if not changed_files:
         return []
 
-    # If shared engine/theme/scripts changed, rebuild all episodes
-    for f in changed_files:
-        if f.startswith("src/") or f in ("scripts/tts.py", "scripts/render.mjs", "package.json"):
-            return eps
-
     touched: set[str] = set()
+    rebuild_short = False
+    rebuild_wide = False
+    rebuild_all = False
+
     for f in changed_files:
         parts = Path(f).parts
         if len(parts) >= 2 and parts[0] == "episodes" and parts[1] in eps:
             touched.add(parts[1])
+            continue
+
+        # Format-specific scene/project files only invalidate that format
+        if f in ("src/projectWide.ts", "src/scenes/longRunner.tsx"):
+            rebuild_wide = True
+        elif f in ("src/project.ts", "src/scenes/shortRunner.tsx"):
+            rebuild_short = True
+        # Type-only or routing-only files do not force rebuilding untouched episodes
+        elif f in ("src/shared/types.ts", "scripts/render.mjs", "scripts/detect_changed.py"):
+            continue
+        elif f.startswith("src/") or f in ("scripts/tts.py", "package.json"):
+            rebuild_all = True
+
+    if rebuild_all:
+        return eps
+
+    for slug in eps:
+        fmt = episode_format(slug)
+        if fmt == "wide" and rebuild_wide:
+            touched.add(slug)
+        elif fmt != "wide" and rebuild_short:
+            touched.add(slug)
+
     return sorted(touched)
 
 

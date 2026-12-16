@@ -2,6 +2,8 @@
 /**
  * Smart incremental Revideo renderer.
  * - Renders only new/changed episodes by default (SHA-256 cached).
+ * - Automatically selects ./src/projectWide.ts (1920x1080) when meta.format === 'wide',
+ *   and ./src/project.ts (1080x1920) for vertical Shorts.
  * - Supports: --only <slug>, --force, --workers <N>
  */
 
@@ -112,16 +114,19 @@ async function main() {
 
     const renderData = JSON.parse(fs.readFileSync(renderDataPath, 'utf-8'));
     const format = renderData.meta?.format || 'short';
-    const size = format === 'wide' ? { x: 1920, y: 1080 } : { x: 1080, y: 1920 };
+    const isWide = format === 'wide';
+    const size = isWide ? { x: 1920, y: 1080 } : { x: 1080, y: 1920 };
+    const projectFile = isWide ? './src/projectWide.ts' : './src/project.ts';
+    process.env.REVIDEO_PROJECT = projectFile;
 
     console.log(
-      `[render] Rendering ${slug} (${size.x}x${size.y} @ 60fps, ${renderData.totalDuration.toFixed(2)}s, workers=${opts.workers})...`
+      `[render] Rendering ${slug} (${format} ${size.x}x${size.y} @ 60fps, ${renderData.totalDuration.toFixed(2)}s, workers=${opts.workers})...`
     );
 
     await renderVideo({
-      projectFile: './src/project.ts',
+      projectFile,
       variables: {
-        renderDataJson: JSON.stringify(renderData),
+        renderDataJson: JSON.stringify({ ...renderData, meta: { slug: renderData.meta?.slug, episode: renderData.meta?.episode, format: renderData.meta?.format, fps: renderData.meta?.fps } }),
       },
       settings: {
         outDir: './output',

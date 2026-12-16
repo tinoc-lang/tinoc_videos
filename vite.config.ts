@@ -9,7 +9,7 @@ const revideo =
 export default defineConfig({
   plugins: [
     revideo({
-      project: './src/project.ts',
+      project: process.env.REVIDEO_PROJECT || './src/project.ts',
     }),
   ],
   server: {
