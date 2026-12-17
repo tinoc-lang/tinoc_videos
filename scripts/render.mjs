@@ -116,11 +116,12 @@ async function main() {
     const format = renderData.meta?.format || 'short';
     const isWide = format === 'wide';
     const size = isWide ? { x: 1920, y: 1080 } : { x: 1080, y: 1920 };
+    const fps = Number(renderData.meta?.fps) || 60;
     const projectFile = isWide ? './src/projectWide.ts' : './src/project.ts';
     process.env.REVIDEO_PROJECT = projectFile;
 
     console.log(
-      `[render] Rendering ${slug} (${format} ${size.x}x${size.y} @ 60fps, ${renderData.totalDuration.toFixed(2)}s, workers=${opts.workers})...`
+      `[render] Rendering ${slug} (${format} ${size.x}x${size.y} @ ${fps}fps, ${renderData.totalDuration.toFixed(2)}s, workers=${opts.workers})...`
     );
 
     await renderVideo({
@@ -135,7 +136,7 @@ async function main() {
         logProgress: true,
         projectSettings: {
           size,
-          fps: 60,
+          fps,
         },
         puppeteer: {
           ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}),

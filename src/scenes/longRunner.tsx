@@ -642,9 +642,6 @@ export default makeScene2D('longRunner', function* (view) {
           stroke={THEME.border}
           lineWidth={1.5}
           clip
-          shadowColor={'rgba(0, 0, 0, 0.45)'}
-          shadowBlur={28}
-          shadowOffsetY={10}
           layout
         >
           {buildDiagram(firstBeat.diagram || 'c_int_lie')}
@@ -661,10 +658,7 @@ export default makeScene2D('longRunner', function* (view) {
             lineWidth={1.5}
             direction={'column'}
             clip
-            shadowColor={'rgba(0, 0, 0, 0.45)'}
-            shadowBlur={28}
-            shadowOffsetY={10}
-            layout
+                  layout
           >
             <Rect
               width={'100%'}

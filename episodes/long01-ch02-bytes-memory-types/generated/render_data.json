@@ -1,6 +1,6 @@
 {
   "slug": "long01-ch02-bytes-memory-types",
-  "sourceHash": "acdc3448bd50ed3c226a69ce920716711879fcab8351302b0dd180ad833870ef",
+  "sourceHash": "1baa8700dac8749a7c951540a5e9e75c41ffa8cb927c68c18481352a758d4ffc",
   "meta": {
     "slug": "long01-ch02-bytes-memory-types",
     "episode": "LONG 01 \u00b7 CH 02",
@@ -10,7 +10,7 @@
     "rate": "+0%",
     "pitch": "+0Hz",
     "title": "Why C's Type System Lies to You (And How Memory Actually Works)",
-    "description": "In C, int can be 2 bytes or 4 bytes, long changes size between Windows and Linux, and silent overflows corrupt your data without a single error.\n\nIn this 8-minute deep dive (Chapter 2 of The Tinoc Book), we strip away all the guesswork and show how RAM actually stores bytes, signed vs unsigned integers, hex/binary/octal literals, let/mut/const, 16-byte str fat pointers, @cast vs @bit_cast on raw IEEE-754 bits, and why 0.1 + 0.2 == 0.3 is false \u2014 all verified live on the real tinoc compiler.\n\nChapters:\n0:00 The Bug Hidden Inside Every C Type\n0:45 RAM Is Just Numbered Byte Boxes\n2:05 Fixed-Width Types vs. C's Guessing Game\n3:15 Hex, Binary & Readable Literals\n4:10 let, mut, const \u2014 Stopping Bugs Before They Run\n5:15 @size_of, @align_of & The 16-Byte String Secret\n6:20 @cast vs. @bit_cast (Seeing Raw IEEE-754 Bits)\n7:15 The 0.1 + 0.2 Money Trap & Next Up: Tinoc vs C vs Zig\n\nRead Chapter 2 free online:\nhttps://tinoc-book.vercel.app/chapters/02-bytes-memory-and-types/\n\nDownload the free Tinoc Book PDF:\nhttps://github.com/tinoc-lang/tinoc_book/releases/download/latest-pdf/tinoc-book.pdf\n\nTinoc Compiler (Open Source):\nhttps://github.com/tinoc-lang/tinoc",
+    "description": "In C, int can be 2 bytes or 4 bytes, long changes size between Windows and Linux, and silent overflows corrupt your data without a single error.\n\nIn this 7-minute deep dive (Chapter 2 of The Tinoc Book), we strip away all the guesswork and show how RAM actually stores bytes, signed vs unsigned integers, hex/binary/octal literals, let/mut/const, 16-byte str fat pointers, @cast vs @bit_cast on raw IEEE-754 bits, and why 0.1 + 0.2 == 0.3 is false \u2014 all verified live on the real tinoc compiler.\n\nChapters:\n0:00 The Bug Hidden Inside Every C Type\n0:40 RAM Is Just Numbered Byte Boxes\n1:44 Fixed-Width Types vs. C's Guessing Game\n2:45 Hex, Binary & Readable Literals\n3:33 let, mut, const \u2014 Stopping Bugs Before They Run\n3:58 Stopping Accidental Mutation at Compile Time\n4:24 @size_of, @align_of & The 16-Byte String Secret\n5:21 @cast vs. @bit_cast (Seeing Raw IEEE-754 Bits)\n6:16 The 0.1 + 0.2 Money Trap & Next Up: Tinoc vs C vs Zig\n\nRead Chapter 2 free online:\nhttps://tinoc-book.vercel.app/chapters/02-bytes-memory-and-types/\n\nDownload the free Tinoc Book PDF:\nhttps://github.com/tinoc-lang/tinoc_book/releases/download/latest-pdf/tinoc-book.pdf\n\nTinoc Compiler (Open Source):\nhttps://github.com/tinoc-lang/tinoc",
     "tags": [
       "tinoc",
       "systems programming",
@@ -32,8 +32,19 @@
     "pdfUrl": "https://github.com/tinoc-lang/tinoc_book/releases/download/latest-pdf/tinoc-book.pdf",
     "repoUrl": "https://github.com/tinoc-lang/tinoc",
     "youtubeTitle": "Why C's Type System Lies to You (And How Memory Actually Works)",
-    "youtubeDescription": "In C, int can be 2 bytes or 4 bytes, long changes size between Windows and Linux, and silent overflows corrupt your data without a single error.\n\nIn this 8-minute deep dive (Chapter 2 of The Tinoc Book), we strip away all the guesswork and show how RAM actually stores bytes, signed vs unsigned integers, hex/binary/octal literals, let/mut/const, 16-byte str fat pointers, @cast vs @bit_cast on raw IEEE-754 bits, and why 0.1 + 0.2 == 0.3 is false \u2014 all verified live on the real tinoc compiler.\n\nChapters:\n0:00 The Bug Hidden Inside Every C Type\n0:45 RAM Is Just Numbered Byte Boxes\n2:05 Fixed-Width Types vs. C's Guessing Game\n3:15 Hex, Binary & Readable Literals\n4:10 let, mut, const \u2014 Stopping Bugs Before They Run\n5:15 @size_of, @align_of & The 16-Byte String Secret\n6:20 @cast vs. @bit_cast (Seeing Raw IEEE-754 Bits)\n7:15 The 0.1 + 0.2 Money Trap & Next Up: Tinoc vs C vs Zig\n\nRead Chapter 2 free online:\nhttps://tinoc-book.vercel.app/chapters/02-bytes-memory-and-types/\n\nDownload the free Tinoc Book PDF:\nhttps://github.com/tinoc-lang/tinoc_book/releases/download/latest-pdf/tinoc-book.pdf\n\nTinoc Compiler (Open Source):\nhttps://github.com/tinoc-lang/tinoc",
-    "episodeBadge": "LONG 01 \u00b7 CH 02"
+    "youtubeDescription": "In C, int can be 2 bytes or 4 bytes, long changes size between Windows and Linux, and silent overflows corrupt your data without a single error.\n\nIn this 7-minute deep dive (Chapter 2 of The Tinoc Book), we strip away all the guesswork and show how RAM actually stores bytes, signed vs unsigned integers, hex/binary/octal literals, let/mut/const, 16-byte str fat pointers, @cast vs @bit_cast on raw IEEE-754 bits, and why 0.1 + 0.2 == 0.3 is false \u2014 all verified live on the real tinoc compiler.\n\nChapters:\n0:00 The Bug Hidden Inside Every C Type\n0:40 RAM Is Just Numbered Byte Boxes\n1:44 Fixed-Width Types vs. C's Guessing Game\n2:45 Hex, Binary & Readable Literals\n3:33 let, mut, const \u2014 Stopping Bugs Before They Run\n3:58 Stopping Accidental Mutation at Compile Time\n4:24 @size_of, @align_of & The 16-Byte String Secret\n5:21 @cast vs. @bit_cast (Seeing Raw IEEE-754 Bits)\n6:16 The 0.1 + 0.2 Money Trap & Next Up: Tinoc vs C vs Zig\n\nRead Chapter 2 free online:\nhttps://tinoc-book.vercel.app/chapters/02-bytes-memory-and-types/\n\nDownload the free Tinoc Book PDF:\nhttps://github.com/tinoc-lang/tinoc_book/releases/download/latest-pdf/tinoc-book.pdf\n\nTinoc Compiler (Open Source):\nhttps://github.com/tinoc-lang/tinoc",
+    "episodeBadge": "LONG 01 \u00b7 CH 02",
+    "chapterTitles": [
+      "The Bug Hidden Inside Every C Type",
+      "RAM Is Just Numbered Byte Boxes",
+      "Fixed-Width Types vs. C's Guessing Game",
+      "Hex, Binary & Readable Literals",
+      "let, mut, const \u2014 Stopping Bugs Before They Run",
+      "Stopping Accidental Mutation at Compile Time",
+      "@size_of, @align_of & The 16-Byte String Secret",
+      "@cast vs. @bit_cast (Seeing Raw IEEE-754 Bits)",
+      "The 0.1 + 0.2 Money Trap & Next Up: Tinoc vs C vs Zig"
+    ]
   },
   "audioSrc": "/audio/long01-ch02-bytes-memory-types.mp3",
   "totalDuration": 419.71,

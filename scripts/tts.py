@@ -480,6 +480,9 @@ async def process_episode(ep_dir: Path, force: bool = False) -> None:
         f"[tts] OK: {slug} -> {total_duration:.2f}s | {len(all_words)} words | "
         f"{len(caption_chunks)} captions | {public_mp3.relative_to(ROOT)}"
     )
+    export_script = ROOT / "scripts" / "export_youtube_pack.py"
+    if export_script.exists():
+        subprocess.run([sys.executable, str(export_script), str(ep_dir)], check=False)
 
 
 def main() -> None:
