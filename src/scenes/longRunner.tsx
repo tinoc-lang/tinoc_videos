@@ -805,7 +805,7 @@ export default makeScene2D('longRunner', function* (view) {
       yield* platPillRef().opacity(1, 0.3, easeOutCubic);
 
       // Cue 21: "unsigned" -> unsigned bars stagger in on right
-      yield* waitUntil(wordTime(b, /unsigned|\bu8\b|you-8/i, 0.36, 16));
+      yield* waitUntil(wordTime(b, /unsigned|\bu8\b/i, 0.36, 16));
       yield* platPillRef().opacity(0, 0.2);
       for (let i = 0; i < uRefs.length; i++) {
         yield* uRefs[i]().opacity(1, 0.16, easeOutCubic);
@@ -1232,9 +1232,9 @@ export default makeScene2D('longRunner', function* (view) {
 
       yield* sizeTermRef().opacity(1, 0.35, easeOutCubic);
       yield* barRefs[0]().width(bars[0].w, 0.32, easeOutCubic);
-      yield* waitUntil(wordTime(b, /i32|eye-32/i, 0.36, 15));
+      yield* waitUntil(wordTime(b, /i32/i, 0.36, 15));
       yield* barRefs[1]().width(bars[1].w, 0.32, easeOutCubic);
-      yield* waitUntil(wordTime(b, /i64|eye-64/i, 0.41, 18));
+      yield* waitUntil(wordTime(b, /i64/i, 0.41, 18));
       yield* barRefs[2]().width(bars[2].w, 0.32, easeOutCubic);
       yield* waitUntil(wordTime(b, /sixteen/i, 0.47, 22));
       yield* barRefs[3]().width(bars[3].w, 0.38, easeOutCubic);
