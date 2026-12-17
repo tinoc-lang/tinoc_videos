@@ -2,7 +2,7 @@
   "beats": [
     {
       "id": "01_hook_c_int_lie",
-      "badge": "01 · THE C TYPE LIE",
+      "badge": "01 \u00b7 THE C TYPE LIE",
       "headline": "Why C's Type System Lies to You",
       "diagram": "c_int_lie",
       "filename": "c_vs_tinoc.c",
@@ -17,12 +17,12 @@
       ],
       "terminal": "$ tinoc --version\ntinoc beta-v1.0-p1",
       "terminalTone": "info",
-      "narration": "If you write int in C, how big is it? Most people say four bytes. Except on some chips it's two. And long is eight bytes on Linux, but four bytes on Windows. Even worse, C will happily let you cram a huge number into a tiny byte and silently corrupt your data without a single error. Today, we're stripping away all the guesswork. In the next eight minutes, you'll see how your computer's memory actually stores numbers, characters, and strings down to the individual bit, using Tinoc, a modern systems language that compiles straight to C eleven. Once this picture clicks in your head, pointers, structs, and memory management become ten times easier.",
+      "narration": "If you write int in C, how big is it? Most people say four bytes. Except on some chips it's two. And long is eight bytes on 64-bit Linux, but four bytes on Windows. Even worse, C will happily let you cram a huge number into a single byte and silently corrupt your data without a single error. Today, we're stripping away all the guesswork. In the next seven minutes, you'll see how your computer's memory actually stores numbers, characters, and strings down to the individual bit, using Tinoc, a modern systems language that compiles straight to C eleven. Once this picture clicks in your head, pointers, structs, and memory management become ten times easier.",
       "pause_after": 0.45
     },
     {
       "id": "02_ram_byte_boxes",
-      "badge": "02 · MEMORY MODEL",
+      "badge": "02 \u00b7 MEMORY MODEL",
       "headline": "RAM Is Just Numbered Byte Boxes",
       "diagram": "ram_boxes",
       "filename": "ram_bytes.tnc",
@@ -32,14 +32,14 @@
         4,
         5
       ],
-      "terminal": "tinoc[RUN]: ram_bytes.tnc\n  ╭─[ debug · gcc ]\n  ├─ front   18.37 ms  lex · parse · sema · codegen\n  ├─ cc      79.79 ms  .tinoc/bin/ram_bytes\n  ╰─ ok      98.15 ms\n0x2A as u8   = 42\n'A' as char  = A\n'A' as u8    = 65",
+      "terminal": "tinoc[RUN]: ram_bytes.tnc\n  \u256d\u2500[ debug \u00b7 gcc ]\n  \u251c\u2500 front   18.37 ms  lex \u00b7 parse \u00b7 sema \u00b7 codegen\n  \u251c\u2500 cc      79.79 ms  .tinoc/bin/ram_bytes\n  \u2570\u2500 ok      98.15 ms\n0x2A as u8   = 42\n'A' as char  = A\n'A' as u8    = 65",
       "terminalTone": "ok",
-      "narration": "Forget fancy textbook definitions for a second. Think of your computer's RAM as one giant hallway lined with millions of tiny numbered mailboxes. Every mailbox has a number called its address: zero, one, two, three, all the way up into the billions. Inside each mailbox sits exactly one byte, which is just eight bits, eight tiny switches that can each be zero or one. With eight switches, there are two hundred fifty-six possible patterns, enough to store any number from zero to two hundred fifty-five. Need a bigger number? Your computer doesn't build a bigger mailbox. It just groups two, four, or eight neighboring mailboxes together and reads them as one value. And here is the single most important rule in systems programming: RAM itself has no idea what a number means. The exact same bits could be the number sixty-five, the capital letter A, or part of a floating-point decimal. That's what a type actually is. A type tells the Tinoc compiler two exact things: how many neighboring byte boxes to grab, and how to interpret the bits sitting inside them.",
+      "narration": "Forget fancy textbook definitions for a second. Think of your computer's RAM as one giant hallway lined with millions of tiny numbered mailboxes. Every mailbox has a number called its address: zero, one, two, three, all the way up into the billions. Inside each mailbox sits exactly one byte, which is just eight bits, eight tiny switches that can each be zero or one. With eight switches, there are two hundred fifty-six possible patterns, enough to store any number from zero to two hundred fifty-five. Need a bigger number? Your computer doesn't build a bigger mailbox. It just groups two, four, or eight neighboring mailboxes together and reads them as one value. And here is the single most important rule in systems programming: RAM itself has no idea what those bits mean. The exact same bits could be the number sixty-five, the capital letter A, or part of a floating-point decimal. That's what a type actually is. A type tells the Tinoc compiler two exact things: how many neighboring byte boxes to grab, and how to interpret the bits sitting inside them.",
       "pause_after": 0.45
     },
     {
       "id": "03_fixed_width_overflow",
-      "badge": "03 · FIXED-WIDTH TYPES",
+      "badge": "03 \u00b7 FIXED-WIDTH TYPES",
       "headline": "Exact Widths & Zero Silent Overflows",
       "diagram": "signed_unsigned",
       "filename": "fail_u8.tnc",
@@ -47,14 +47,14 @@
       "highlightLines": [
         1
       ],
-      "terminal": "error[TYPE]: type mismatch in initializer\n  ╭─[ fail_u8.tnc:2:17 ]\n2 │     let x: u8 = 300;\n  │     ────┬────   ^^^ has type 'i32', expected 'u8'\n  │         ╰── variable declared here\n  ├─ found:    i32\n  ├─ expected: u8\n  ╰─ help:     convert explicitly with '@cast(u8, ...)'",
+      "terminal": "error[TYPE]: type mismatch in initializer\n  \u256d\u2500[ fail_u8.tnc:2:17 ]\n2 \u2502     let x: u8 = 300;\n  \u2502     \u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500   ^^^ has type 'i32', expected 'u8'\n  \u2502         \u2570\u2500\u2500 variable declared here\n  \u251c\u2500 found:    i32\n  \u251c\u2500 expected: u8\n  \u2570\u2500 help:     convert explicitly with '@cast(u8, ...)'",
       "terminalTone": "error",
       "narration": "In Tinoc, you never guess how many bytes a number takes. Every integer type puts its exact bit width right in the name. i8, i16, i32, and i64 are signed integers. They use one, two, four, or eight bytes, and they can hold negative numbers, zero, and positive numbers. i32 is always four bytes on Linux, macOS, Windows, and even Termux on Android. Swap the i for a u, and you get unsigned integers: u8, u16, u32, and u64. Because they don't spend a bit on a minus sign, they can only hold zero and up, giving you double the positive range in the exact same memory. Need a number that matches your CPU's pointer size for lengths or array indexes? That's u-size and i-size, eight bytes on a 64-bit machine. And look what happens if you try to stuff three hundred into a u8, which maxes out at two hundred fifty-five. C silently wraps it to forty-four. Tinoc stops the build immediately and tells you the exact type mismatch before your code ever runs.",
       "pause_after": 0.45
     },
     {
       "id": "04_hex_bin_oct_literals",
-      "badge": "04 · NUMBER LITERALS",
+      "badge": "04 \u00b7 NUMBER LITERALS",
       "headline": "Hex, Binary, Octal & Underscores",
       "diagram": "hex_rgb",
       "filename": "01_types_and_literals.tnc",
@@ -65,14 +65,14 @@
         8,
         9
       ],
-      "terminal": "tinoc[RUN]: 01_types_and_literals.tnc\n  ╭─[ debug · gcc ]\n  ├─ front   17.54 ms  lex · parse · sema · codegen\n  ├─ cc      83.72 ms  .tinoc/bin/01_types_and_literals\n  ╰─ ok     101.26 ms\nplayers=42, balance=-1500000, byte_val=255\nhex=16746496, bin=165, oct=493\npi=3.14159, speed=12.5, ready=true, grade=A, title=Tinoc",
+      "terminal": "tinoc[RUN]: 01_types_and_literals.tnc\n  \u256d\u2500[ debug \u00b7 gcc ]\n  \u251c\u2500 front   17.54 ms  lex \u00b7 parse \u00b7 sema \u00b7 codegen\n  \u251c\u2500 cc      83.72 ms  .tinoc/bin/01_types_and_literals\n  \u2570\u2500 ok     101.26 ms\nplayers=42, balance=-1500000, byte_val=255\nhex=16746496, bin=165, oct=493\npi=3.14159, speed=12.5, ready=true, grade=A, title=Tinoc",
       "terminalTone": "ok",
-      "narration": "Humans count in base ten, but computers live in binary. Reading thirty-two ones and zeros in a row is painful, so systems programmers write numbers in hexadecimal with zero x, binary with zero b, or octal with zero o. Hex is magic because every single hex digit maps cleanly to four bits, so two hex digits equal exactly one byte. Look at zero x F F 8 8 0 0: that's an orange RGB color, red F F, green 8 8, blue 0 0. And notice those underscores. Tinoc lets you drop underscore separators anywhere inside numbers, like one million five hundred thousand or zero b 1010 underscore 0101, so bitmasks and big numbers stay readable at a glance. Run zero one types and literals, and all four bases compile straight down to the exact same machine integers.",
+      "narration": "Humans count in base ten, but computers live in binary. Reading thirty-two ones and zeros in a row is painful, so systems programmers write numbers in hexadecimal with zero x, binary with zero b, or octal with zero oh. Hex is magic because every single hex digit maps cleanly to four bits, so two hex digits equal exactly one byte. Look at zero x F F eight eight zero zero: that's an orange RGB color, red F F, green eight eight, blue zero zero. And notice those underscores. Tinoc lets you drop underscore separators anywhere inside numbers, like one million five hundred thousand or zero b one zero one zero, underscore, zero one zero one, so bitmasks and big numbers stay readable at a glance. Run example zero one, types and literals, and all four bases compile straight down to the exact same machine integers.",
       "pause_after": 0.45
     },
     {
       "id": "05_let_mut_const_ok",
-      "badge": "05 · BINDINGS",
+      "badge": "05 \u00b7 BINDINGS",
       "headline": "let, mut, and const by Default",
       "diagram": "let_mut_const",
       "filename": "01_let_mut_const.tnc",
@@ -83,14 +83,14 @@
         6,
         8
       ],
-      "terminal": "tinoc[RUN]: 01_let_mut_const.tnc\n  ╭─[ debug · gcc ]\n  ├─ front   16.77 ms  lex · parse · sema · codegen\n  ├─ cc      67.99 ms  .tinoc/bin/01_let_mut_const\n  ╰─ ok      84.76 ms\nplayer=Ari, score=35, max=4",
+      "terminal": "tinoc[RUN]: 01_let_mut_const.tnc\n  \u256d\u2500[ debug \u00b7 gcc ]\n  \u251c\u2500 front   16.77 ms  lex \u00b7 parse \u00b7 sema \u00b7 codegen\n  \u251c\u2500 cc      67.99 ms  .tinoc/bin/01_let_mut_const\n  \u2570\u2500 ok      84.76 ms\nplayer=Ari, score=35, max=4",
       "terminalTone": "ok",
       "narration": "Now, once you put a value in memory, you need to name it. Tinoc gives you three clear keywords: let, mut, and const. let creates an immutable variable. Once you set it, it cannot be reassigned. mut creates a mutable variable that you're allowed to change, like a player's score. And const creates a compile-time constant like MAX PLAYERS that gets baked straight into the binary with zero runtime cost.",
       "pause_after": 0.4
     },
     {
       "id": "06_fail_mutate_let",
-      "badge": "05 · IMMUTABILITY GUARD",
+      "badge": "05 \u00b7 IMMUTABILITY GUARD",
       "headline": "Stopping Accidental Mutation Early",
       "diagram": "let_mut_const",
       "filename": "fail_01_mutate_let.tnc",
@@ -99,14 +99,14 @@
         3,
         4
       ],
-      "terminal": "error[SEMA]: cannot assign to immutable variable 'lives'\n  ╭─[ fail_01_mutate_let.tnc:5:5 ]\n4 │     let lives: i32 = 3;\n  │     ──────┬───────\n  │           ╰── declared with 'let' here\n5 │     lives = 2; // Compile error...\n  │     ^^^^^ cannot reassign immutable binding\n  ╰─ help:     declare with 'mut' instead of 'let' to allow reassignment",
+      "terminal": "error[SEMA]: cannot assign to immutable variable 'lives'\n  \u256d\u2500[ fail_01_mutate_let.tnc:5:5 ]\n4 \u2502     let lives: i32 = 3;\n  \u2502     \u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u2502           \u2570\u2500\u2500 declared with 'let' here\n5 \u2502     lives = 2; // Compile error...\n  \u2502     ^^^^^ cannot reassign immutable binding\n  \u2570\u2500 help:     declare with 'mut' instead of 'let' to allow reassignment",
       "terminalTone": "error",
       "narration": "Now watch what happens if you accidentally try to change a let variable, like lives equals two. Run tinoc check, and the compiler stops you cold, points directly to the exact line where lives was declared, and tells you the fix: switch let to mut. Defaulting to let for almost everything isn't just about style. It means whenever you see mut in a file, your eyes instantly know where state is actually changing.",
       "pause_after": 0.45
     },
     {
       "id": "07_size_of_str_secret",
-      "badge": "06 · MEMORY LAYOUT",
+      "badge": "06 \u00b7 MEMORY LAYOUT",
       "headline": "@size_of & The 16-Byte String Secret",
       "diagram": "str_fat_ptr",
       "filename": "02_sizes_in_memory.tnc",
@@ -115,14 +115,14 @@
         8,
         12
       ],
-      "terminal": "tinoc[RUN]: 02_sizes_in_memory.tnc\n  ╭─[ debug · gcc ]\n  ├─ front   14.86 ms  lex · parse · sema · codegen\n  ├─ cc      71.51 ms  .tinoc/bin/02_sizes_in_memory\n  ╰─ ok      86.37 ms\nbool  : 1 byte\nchar  : 1 byte\ni8/u8 : 1 / 1 byte\ni16   : 2 bytes\ni32   : 4 bytes\ni64   : 8 bytes (align 8)\nusize : 8 bytes\nf32   : 4 bytes\nf64   : 8 bytes\nstr   : 16 bytes",
+      "terminal": "tinoc[RUN]: 02_sizes_in_memory.tnc\n  \u256d\u2500[ debug \u00b7 gcc ]\n  \u251c\u2500 front   14.86 ms  lex \u00b7 parse \u00b7 sema \u00b7 codegen\n  \u251c\u2500 cc      71.51 ms  .tinoc/bin/02_sizes_in_memory\n  \u2570\u2500 ok      86.37 ms\nbool  : 1 byte\nchar  : 1 byte\ni8/u8 : 1 / 1 byte\ni16   : 2 bytes\ni32   : 4 bytes\ni64   : 8 bytes (align 8)\nusize : 8 bytes\nf32   : 4 bytes\nf64   : 8 bytes\nstr   : 16 bytes",
       "terminalTone": "info",
-      "narration": "Here's a question that trips up a lot of developers: if you store the two-letter word Hi in a Tinoc string, and then store an entire thousand-word essay in another string, which one takes more space on the stack? Let's ask the compiler. Tinoc has two built-in compile-time checks: at size of and at align of. When we run zero two sizes in memory on a 64-bit CPU, bool and char are one byte, i32 is four, i64 is eight with eight-byte alignment, and s-t-r is sixteen bytes. Why sixteen? Because unlike C's null-terminated strings, where your program has to scan every character until it hits a zero byte, a Tinoc string is a fat pointer: eight bytes for the memory address of the first byte, plus eight bytes for the exact length. Whether the text is Hi or a whole novel, the string view itself is always sixteen bytes. You know the length instantly, and you can slice substrings with zero memory allocation.",
+      "narration": "Here's a question that trips up a lot of developers: if you store the two-letter word Hi in a Tinoc string, and then store an entire thousand-word essay in another string, which one takes more space on the stack? Let's ask the compiler. Tinoc has two built-in compile-time checks: at size of and at align of. When we run example zero two, sizes in memory on a 64-bit CPU, bool and char are one byte, i32 is four, i64 is eight with eight-byte alignment, and s-t-r is sixteen bytes. Why sixteen? Because unlike C's null-terminated strings, where your program has to scan every character until it hits a zero byte, a Tinoc string is a fat pointer: eight bytes for the memory address of the first byte, plus eight bytes for the exact length. Whether the text is Hi or a whole novel, the string view itself is always sixteen bytes. You know the length instantly, and you can slice substrings with zero memory allocation.",
       "pause_after": 0.45
     },
     {
       "id": "08_cast_vs_bit_cast",
-      "badge": "07 · TYPE CONVERSIONS",
+      "badge": "07 \u00b7 TYPE CONVERSIONS",
       "headline": "@cast vs. @bit_cast on Raw Bits",
       "diagram": "ieee754_bitcast",
       "filename": "03_sizes_and_casts.tnc",
@@ -132,14 +132,14 @@
         8,
         9
       ],
-      "terminal": "tinoc[RUN]: 03_sizes_and_casts.tnc\n  ╭─[ debug · gcc ]\n  ├─ front   15.09 ms  lex · parse · sema · codegen\n  ├─ cc      71.45 ms  .tinoc/bin/03_sizes_and_casts\n  ╰─ ok      86.54 ms\ni8=1 B, i32=4 B, i64=8 B, f64=8 B\nalign of i64 = 8 B\nratio=3.5, 1.0f32 bits=1065353216",
+      "terminal": "tinoc[RUN]: 03_sizes_and_casts.tnc\n  \u256d\u2500[ debug \u00b7 gcc ]\n  \u251c\u2500 front   15.09 ms  lex \u00b7 parse \u00b7 sema \u00b7 codegen\n  \u251c\u2500 cc      71.45 ms  .tinoc/bin/03_sizes_and_casts\n  \u2570\u2500 ok      86.54 ms\ni8=1 B, i32=4 B, i64=8 B, f64=8 B\nalign of i64 = 8 B\nratio=3.5, 1.0f32 bits=1065353216",
       "terminalTone": "ok",
       "narration": "Because Tinoc refuses to silently convert between types when data could be lost, you make every conversion explicit, and you have two very different tools for it. at cast converts the value. Here, at cast f64 of count turns the integer seven into the decimal seven point zero, so dividing by two point zero gives three point five. Watch out when narrowing, though: at cast i32 of three point nine simply chops off the decimal and gives you three. at bit cast is completely different. It doesn't change a single bit in memory. It just asks the compiler to read the exact same raw bits as a different same-sized type. Look at one point zero as a 32-bit float: sign bit zero, exponent one twenty-seven, mantissa all zeros. Reinterpret those exact thirty-two bits as a u32, and you get one billion, sixty-five million, three hundred fifty-three thousand, two hundred sixteen. Same bytes in RAM, totally different meaning.",
       "pause_after": 0.45
     },
     {
       "id": "09_float_trap_sequel",
-      "badge": "08 · THE FLOAT TRAP",
+      "badge": "08 \u00b7 THE FLOAT TRAP",
       "headline": "0.1 + 0.2 != 0.3 & What's Next",
       "diagram": "float_trap_sequel",
       "filename": "float_trap.tnc",
@@ -150,9 +150,9 @@
         6,
         7
       ],
-      "terminal": "tinoc[RUN]: float_trap.tnc\n  ╭─[ debug · gcc ]\n  ├─ front   16.82 ms  lex · parse · sema · codegen\n  ├─ cc      68.94 ms  .tinoc/bin/float_trap\n  ╰─ ok      85.76 ms\n0.1 + 0.2 == 0.3 ? false\nprice_cents = 1999",
+      "terminal": "tinoc[RUN]: float_trap.tnc\n  \u256d\u2500[ debug \u00b7 gcc ]\n  \u251c\u2500 front   16.82 ms  lex \u00b7 parse \u00b7 sema \u00b7 codegen\n  \u251c\u2500 cc      68.94 ms  .tinoc/bin/float_trap\n  \u2570\u2500 ok      85.76 ms\n0.1 + 0.2 == 0.3 ? false\nprice_cents = 1999",
       "terminalTone": "ok",
-      "narration": "One last trap before you go. Because f32 and f64 store decimals in binary, simple fractions like zero point one plus zero point two are tiny approximations. Run zero point one plus zero point two equals zero point three in Tinoc, and it prints false. So never store money as a float; store cents as an i64 instead. If you want the full exercises and source code from Chapter two, the entire Tinoc book is completely free to read online and download as a PDF, links are right below. And next up, we're putting Tinoc head-to-head against C and Zig on real code, compile times, and memory ergonomics, so subscribe if you want to see how it holds up. See you in the next one.",
+      "narration": "One last trap before you go. Because f32 and f64 store decimals in binary, simple decimals like zero point one and zero point two are tiny approximations. Check if zero point one plus zero point two equals zero point three in Tinoc, and it prints false. So never store money as a float; store cents as an i64 instead. If you want the full exercises and source code from Chapter two, the entire Tinoc book is completely free to read online and download as a PDF. Links are right below. And next up, we're putting Tinoc head-to-head against C and Zig on real code, compile times, and memory ergonomics, so subscribe if you want to see how it holds up. See you in the next one.",
       "pause_after": 0.7
     }
   ]

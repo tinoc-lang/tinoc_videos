@@ -18,6 +18,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -87,45 +88,78 @@ def fmt_srt_time(sec: float) -> str:
     return f"{hrs:02d}:{mins:02d}:{secs:02d},{ms:03d}"
 
 
-# 1-to-1 phonetic respellings so edge-tts pronounces Tinoc cleanly
-# while captions and .srt subtitles keep the exact original spelling.
+# Word-boundary phonetic respellings so edge-tts pronounces Tinoc & keywords cleanly
+# while captions and .srt subtitles restore the exact original spelling.
 SPOKEN_REPLACEMENTS = [
-    ("Tinoc's", "Tinawk's"),
-    ("tinoc's", "tinawk's"),
-    ("Tinoc", "Tinawk"),
-    ("tinoc", "tinawk"),
+    (r"\bTinoc's\b", "Tinawk's"),
+    (r"\btinoc's\b", "tinawk's"),
+    (r"\bTinoc\b", "Tinawk"),
+    (r"\btinoc\b", "tinawk"),
+    # Keywords & tools (word-boundary safe: leaves mutable / immutability intact)
+    (r"\bmut\b", "mute"),
+    (r"\bTermux\b", "Ter-mucks"),
+    (r"\bMAX PLAYERS\b", "max players"),
+    # Built-in @ intrinsics
+    (r"\bat bit cast\b", "at-bit-cast"),
+    (r"\bat size of\b", "at-size-of"),
+    (r"\bat align of\b", "at-align-of"),
+    (r"\bat cast\b", "at-cast"),
+    # Fixed-width & pointer-sized types
+    (r"\bi(8|16|32|64)\b", r"eye-\1"),
+    (r"\bu(8|16|32|64)\b", r"you-\1"),
+    (r"\bf(32|64)\b", r"eff-\1"),
+    (r"\bu-?size\b", "you-size"),
+    (r"\bi-?size\b", "eye-size"),
+    # Letter-name guard so "letter A," doesn't reduce to schwa
+    (r"\bletter A\b", "letter Ay"),
 ]
 
 CAPTION_RESTORE = {
     "tinawk": "Tinoc",
     "tinawk's": "Tinoc's",
-    "tinawk.": "Tinoc.",
-    "tinawk,": "Tinoc,",
-    "tinawk!": "Tinoc!",
-    "tinawk?": "Tinoc?",
+    "mute": "mut",
+    "ter-mucks": "Termux",
+    "s-t-r": "str",
+    "at-bit-cast": "@bit_cast",
+    "at-size-of": "@size_of",
+    "at-align-of": "@align_of",
+    "at-cast": "@cast",
+    "eye-8": "i8",
+    "eye-16": "i16",
+    "eye-32": "i32",
+    "eye-64": "i64",
+    "you-8": "u8",
+    "you-16": "u16",
+    "you-32": "u32",
+    "you-64": "u64",
+    "eff-32": "f32",
+    "eff-64": "f64",
+    "you-size": "usize",
+    "eye-size": "isize",
+    "ay": "A",
     "l-s-p": "LSP",
-    "l-s-p.": "LSP.",
-    "l-s-p,": "LSP,",
     "c-l-i": "CLI",
-    "c-l-i,": "CLI,",
-    "c-l-i.": "CLI.",
     "lib-t-c-c": "libtcc",
     "j-i-t": "JIT",
     "dot-t-n-c": ".tnc",
-    "dot-t-n-c.": ".tnc.",
     "i-o": "IO",
     "c-c": "--cc",
 }
 
 
 def apply_spoken_fixes(text: str) -> str:
-    for src, dst in SPOKEN_REPLACEMENTS:
-        text = text.replace(src, dst)
+    for pattern, dst in SPOKEN_REPLACEMENTS:
+        text = re.sub(pattern, dst, text)
     return text
 
 
 def restore_caption_word(word: str) -> str:
-    return CAPTION_RESTORE.get(word.lower(), word)
+    m = re.match(r"^([^A-Za-z0-9]*)([A-Za-z0-9'-]+)([^A-Za-z0-9]*)$", word)
+    if not m:
+        return CAPTION_RESTORE.get(word.lower(), word)
+    lead, core, trail = m.groups()
+    restored = CAPTION_RESTORE.get(core.lower())
+    return f"{lead}{restored}{trail}" if restored is not None else word
 
 
 async def synth_beat(

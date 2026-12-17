@@ -1,7 +1,7 @@
 # YouTube Upload Pack — `long01-ch02-bytes-memory-types`
 
 ## 1. Files to Upload
-- **Video file:** `output/long01-ch02-bytes-memory-types.mp4` (1920x1080 · 60 fps · 16:9 Widescreen · Exact verified runtime: **7:00**)
+- **Video file:** `output/long01-ch02-bytes-memory-types.mp4` (1920x1080 · 60 fps · 16:9 Widescreen · Exact verified runtime: **7:09**)
 - **Subtitles (CC):** Upload `output/long01-ch02-bytes-memory-types.srt` in YouTube Studio (Subtitles -> English)
 
 ## 2. Title
@@ -17,14 +17,14 @@ In this 7-minute deep dive (Chapter 2 of The Tinoc Book), we strip away all the 
 
 Chapters:
 0:00 The Bug Hidden Inside Every C Type
-0:38 RAM Is Just Numbered Byte Boxes
+0:39 RAM Is Just Numbered Byte Boxes
 1:42 Fixed-Width Types vs. C's Guessing Game
-2:45 Hex, Binary & Readable Literals
-3:37 let, mut, const — Stopping Bugs Before They Run
-4:00 Stopping Accidental Mutation at Compile Time
-4:24 @size_of, @align_of & The 16-Byte String Secret
-5:19 @cast vs. @bit_cast (Seeing Raw IEEE-754 Bits)
-6:16 The 0.1 + 0.2 Money Trap & Next Up: Tinoc vs C vs Zig
+2:47 Hex, Binary & Readable Literals
+3:41 let, mut, const — Stopping Bugs Before They Run
+4:05 Stopping Accidental Mutation at Compile Time
+4:28 @size_of, @align_of & The 16-Byte String Secret
+5:25 @cast vs. @bit_cast (Seeing Raw IEEE-754 Bits)
+6:23 The 0.1 + 0.2 Money Trap & Next Up: Tinoc vs C vs Zig
 
 Read Chapter 2 free online:
 https://tinoc-book.vercel.app/chapters/02-bytes-memory-and-types/

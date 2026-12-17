@@ -426,7 +426,7 @@ export default makeScene2D('longRunner', function* (view) {
       );
 
       // Cue 8: "Tinoc" -> subtitle + sleek 8-byte RAM strip glide in
-      yield* waitUntil(wordTime(b, /tinoc|tinawk/i, 0.78));
+      yield* waitUntil(wordTime(b, /tinoc|tinawk/i, 0.76, 22));
       const previewBytes = ['0x48', '0x69', '0x00', '0x2A', '0x00', '0x00', '0x00', '0x01'];
       stageRef().add(
         <Layout ref={stripRef} x={0} y={195} opacity={0} direction={'row'} gap={14} layout>
@@ -458,6 +458,25 @@ export default makeScene2D('longRunner', function* (view) {
         stripRef().opacity(1, 0.45, easeOutCubic),
         stripRef().y(175, 0.45, easeOutCubic)
       );
+
+      // Cue: "pointers, structs, and memory management" -> 3 crisp pills pop below
+      yield* waitUntil(wordTime(b, /pointers|structs/i, 0.88, 28));
+      const unlockRow = createRef<Layout>();
+      stageRef().add(
+        <Layout ref={unlockRow} x={0} y={325} opacity={0} direction={'row'} alignItems={'center'} gap={18} layout>
+          <Rect padding={[12, 22]} radius={12} fill={CARD_BG} stroke={THEME.cyan} lineWidth={1.5} layout>
+            <Txt text={'Pointers'} fontFamily={THEME.fontMono} fontSize={22} fontWeight={700} fill={THEME.cyan} />
+          </Rect>
+          <Rect padding={[12, 22]} radius={12} fill={CARD_BG} stroke={THEME.emerald} lineWidth={1.5} layout>
+            <Txt text={'Structs'} fontFamily={THEME.fontMono} fontSize={22} fontWeight={700} fill={THEME.emerald} />
+          </Rect>
+          <Rect padding={[12, 22]} radius={12} fill={CARD_BG} stroke={THEME.amberBright} lineWidth={1.5} layout>
+            <Txt text={'Memory Management'} fontFamily={THEME.fontMono} fontSize={22} fontWeight={700} fill={THEME.amberBright} />
+          </Rect>
+          <Txt text={'-> 10× clearer'} fontFamily={THEME.fontSans} fontSize={24} fontWeight={700} fill={THEME.textSoft} />
+        </Layout>
+      );
+      yield* unlockRow().opacity(1, 0.35, easeOutCubic);
     }
 
     // =========================================================================
@@ -598,11 +617,11 @@ export default makeScene2D('longRunner', function* (view) {
       }
 
       // Cue 15: "two hundred fifty-six" -> update bottom caption to show 256 patterns
-      yield* waitUntil(wordTime(b, /fifty-six|patterns/i, 0.39));
+      yield* waitUntil(wordTime(b, /fifty|patterns/i, 0.39, 18));
       bitSumRef().text('00000000 (0)  ..  11111111 (255)   ·   2⁸ = 256 patterns');
 
       // Cue 16: "groups" / "neighboring" -> collapse drawer, highlight 4 neighboring boxes (@4..@7) as 32-bit int!
-      yield* waitUntil(wordTime(b, /groups|neighboring|bigger/i, 0.50));
+      yield* waitUntil(wordTime(b, /groups/i, 0.53, 24));
       yield* all(
         bitDrawerRef().opacity(0, 0.3, easeInCubic),
         cellRefs[3]().y(0, 0.3, easeOutCubic),
@@ -637,7 +656,7 @@ export default makeScene2D('longRunner', function* (view) {
       yield* groupLabelRef().opacity(1, 0.35, easeOutCubic);
 
       // Cue 17: "no idea" / "same bits" -> clear hallway, show 01000001 branching to 65 / 'A' / float!
-      yield* waitUntil(wordTime(b, /no idea|same bits|sixty-five/i, 0.65));
+      yield* waitUntil(wordTime(b, /idea|sixty/i, 0.63, 32));
       yield* all(rowRef().opacity(0, 0.25), groupLabelRef().opacity(0, 0.25));
 
       const rawBitsRef = createRef<Rect>();
@@ -686,7 +705,7 @@ export default makeScene2D('longRunner', function* (view) {
       yield* b3Ref().opacity(1, 0.25, easeOutCubic);
 
       // Cue 18: "type" / "compiler" -> prove it in live Tinoc code + real verbatim tinoc[RUN]!
-      yield* waitUntil(wordTime(b, /what a type|compiler/i, 0.80));
+      yield* waitUntil(wordTime(b, /type/i, 0.78, 44));
       yield* all(
         rawBitsRef().opacity(0, 0.25),
         b1Ref().opacity(0, 0.25),
@@ -703,6 +722,24 @@ export default makeScene2D('longRunner', function* (view) {
         ramCodeRef().opacity(1, 0.35, easeOutCubic),
         ramTermRef().opacity(1, 0.45, easeOutCubic)
       );
+
+      // Two exact things a type tells the compiler
+      const rule1Ref = createRef<Rect>();
+      const rule2Ref = createRef<Rect>();
+      stageRef().add(
+        <Layout x={0} y={365} direction={'row'} gap={24} layout>
+          <Rect ref={rule1Ref} opacity={0} padding={[14, 28]} radius={12} fill={'rgba(56, 189, 248, 0.14)'} stroke={THEME.cyan} lineWidth={1.5} layout>
+            <Txt text={'1. How many byte boxes to grab'} fontFamily={THEME.fontMono} fontSize={22} fontWeight={700} fill={THEME.cyan} />
+          </Rect>
+          <Rect ref={rule2Ref} opacity={0} padding={[14, 28]} radius={12} fill={'rgba(245, 158, 11, 0.14)'} stroke={THEME.amberBright} lineWidth={1.5} layout>
+            <Txt text={'2. How to interpret those bits'} fontFamily={THEME.fontMono} fontSize={22} fontWeight={700} fill={THEME.amberBright} />
+          </Rect>
+        </Layout>
+      );
+      yield* waitUntil(wordTime(b, /grab/i, 0.88, 48));
+      yield* rule1Ref().opacity(1, 0.28, easeOutCubic);
+      yield* waitUntil(wordTime(b, /interpret/i, 0.93, 52));
+      yield* rule2Ref().opacity(1, 0.28, easeOutCubic);
     }
 
     // =========================================================================
@@ -757,8 +794,19 @@ export default makeScene2D('longRunner', function* (view) {
         yield* sRefs[i]().opacity(1, 0.16, easeOutCubic);
       }
 
+      // Cue 20b: "Linux, macOS, Windows, Termux" -> 4-platform invariant badge pops
+      yield* waitUntil(wordTime(b, /linux/i, 0.24, 10));
+      const platPillRef = createRef<Rect>();
+      stageRef().add(
+        <Rect ref={platPillRef} x={0} y={245} opacity={0} padding={[12, 28]} radius={12} fill={'rgba(56, 189, 248, 0.14)'} stroke={THEME.cyan} lineWidth={1.5} layout>
+          <Txt text={'i32 = ALWAYS 4 bytes  ·  Linux · macOS · Windows · Termux'} fontFamily={THEME.fontMono} fontSize={21} fontWeight={700} fill={THEME.cyan} />
+        </Rect>
+      );
+      yield* platPillRef().opacity(1, 0.3, easeOutCubic);
+
       // Cue 21: "unsigned" -> unsigned bars stagger in on right
-      yield* waitUntil(wordTime(b, /unsigned|\bu8\b/i, 0.36));
+      yield* waitUntil(wordTime(b, /unsigned|\bu8\b|you-8/i, 0.36, 16));
+      yield* platPillRef().opacity(0, 0.2);
       for (let i = 0; i < uRefs.length; i++) {
         yield* uRefs[i]().opacity(1, 0.16, easeOutCubic);
       }
@@ -812,7 +860,7 @@ export default makeScene2D('longRunner', function* (view) {
       yield* ptrPillRef().opacity(1, 0.3, easeOutCubic);
 
       // Cue 24: "three hundred" -> grid sweeps left, fail_u8.tnc enters center, then real error[TYPE] slides up!
-      yield* waitUntil(wordTime(b, /three hundred|stuff/i, 0.74));
+      yield* waitUntil(wordTime(b, /stuff|three/i, 0.74, 34));
       yield* all(
         gridWrapRef().x(-1800, 0.4, easeInCubic),
         bitCompareRef().opacity(0, 0.25),
@@ -831,15 +879,26 @@ export default makeScene2D('longRunner', function* (view) {
         failCodeNodeRef().selection(lines(1), 0.35, easeOutCubic)
       );
 
-      yield* waitUntil(wordTime(b, /stops|immediately|mismatch/i, 0.86));
+      // Cue: "C silently wraps it to forty-four" -> red contrast pill pops before Tinoc catches it
+      yield* waitUntil(wordTime(b, /wraps|forty/i, 0.80, 38));
+      const cWrapPill = createRef<Rect>();
+      stageRef().add(
+        <Rect ref={cWrapPill} x={0} y={60} opacity={0} padding={[12, 28]} radius={12} fill={'rgba(244, 63, 94, 0.16)'} stroke={THEME.rose} lineWidth={1.5} layout>
+          <Txt text={'C silently wraps:  300 % 256  ->  44  (0 errors!)'} fontFamily={THEME.fontMono} fontSize={22} fontWeight={700} fill={THEME.rose} />
+        </Rect>
+      );
+      yield* cWrapPill().opacity(1, 0.28, easeOutCubic);
+
+      yield* waitUntil(wordTime(b, /stops|immediately|mismatch/i, 0.86, 42));
       yield* all(
+        cWrapPill().opacity(0, 0.2),
         failTermRef().opacity(1, 0.35, easeOutCubic),
         failTermRef().y(175, 0.35, easeOutCubic)
       );
     }
 
     // =========================================================================
-    // BEAT 3: HEX, BINARY, OCTAL & UNDERSCORES (11 kinetic cues)
+    // BEAT 3: HEX, BINARY, OCTAL & UNDERSCORES (Complete 8-Stage Kinetic Redesign)
     // =========================================================================
     {
       const b = beats[3];
@@ -847,68 +906,125 @@ export default makeScene2D('longRunner', function* (view) {
       yield* clearStage(0.24);
       yield* showChapterTitle('Hex, Binary & Octal', 0.35);
 
-      const rawBinRef = createRef<Txt>();
+      // Stage 1 (b.start): Base 10 human card enters cleanly
+      const base10Ref = createRef<Rect>();
+      const rawBinBoxRef = createRef<Rect>();
+      stageRef().add(
+        <Rect ref={base10Ref} x={0} y={-110} opacity={0} padding={[22, 42]} radius={16} fill={CARD_BG} stroke={CARD_BORDER} lineWidth={1.5} direction={'row'} alignItems={'center'} gap={24} layout>
+          <Txt text={'BASE 10'} fontFamily={THEME.fontMono} fontSize={20} fontWeight={700} letterSpacing={1.4} fill={THEME.textSoft} />
+          <Txt text={'255'} fontFamily={THEME.fontMono} fontSize={54} fontWeight={800} fill={THEME.text} />
+          <Txt text={'human-friendly'} fontFamily={THEME.fontSans} fontSize={22} fill={THEME.textMuted} />
+        </Rect>
+      );
+      yield* base10Ref().opacity(1, 0.32, easeOutCubic);
+
+      // Stage 2 ("binary"): Raw 32-bit binary pain strip slides in below
+      yield* waitUntil(wordTime(b, /binary/i, 0.05));
+      stageRef().add(
+        <Rect ref={rawBinBoxRef} x={0} y={70} opacity={0} padding={[24, 36]} radius={16} fill={'rgba(244, 63, 94, 0.10)'} stroke={'rgba(244, 63, 94, 0.45)'} lineWidth={1.5} direction={'column'} alignItems={'center'} gap={10} layout>
+          <Txt text={'00000000111111111000100000000000'} fontFamily={THEME.fontMono} fontSize={40} fontWeight={700} fill={THEME.text} />
+          <Txt text={'32 raw bits in a row  ·  painful to read'} fontFamily={THEME.fontMono} fontSize={19} fontWeight={600} fill={THEME.rose} />
+        </Rect>
+      );
+      yield* rawBinBoxRef().opacity(1, 0.35, easeOutCubic);
+
+      // Stage 3 ("hexadecimal" -> "binary" -> "octal"): 3 literal prefix cards pop sequentially as spoken!
+      const prefixRowRef = createRef<Layout>();
+      const pHexRef = createRef<Rect>();
+      const pBinRef = createRef<Rect>();
+      const pOctRef = createRef<Rect>();
+      stageRef().add(
+        <Layout ref={prefixRowRef} x={0} y={-95} direction={'row'} gap={28} layout>
+          <Rect ref={pHexRef} opacity={0} width={450} padding={[26, 28]} radius={18} fill={'rgba(245, 158, 11, 0.12)'} stroke={THEME.amberBright} lineWidth={2} direction={'column'} alignItems={'center'} gap={10} layout>
+            <Txt text={'0x  HEXADECIMAL'} fontFamily={THEME.fontMono} fontSize={20} fontWeight={800} letterSpacing={1.2} fill={THEME.amberBright} />
+            <Txt text={'0xFF_88_00'} fontFamily={THEME.fontMono} fontSize={40} fontWeight={800} fill={THEME.text} />
+            <Txt text={'Base 16  ·  1 digit = 4 bits'} fontFamily={THEME.fontSans} fontSize={20} fill={THEME.textSoft} />
+          </Rect>
+          <Rect ref={pBinRef} opacity={0} width={450} padding={[26, 28]} radius={18} fill={'rgba(56, 189, 248, 0.12)'} stroke={THEME.cyan} lineWidth={2} direction={'column'} alignItems={'center'} gap={10} layout>
+            <Txt text={'0b  BINARY'} fontFamily={THEME.fontMono} fontSize={20} fontWeight={800} letterSpacing={1.2} fill={THEME.cyan} />
+            <Txt text={'0b1111_1111'} fontFamily={THEME.fontMono} fontSize={40} fontWeight={800} fill={THEME.text} />
+            <Txt text={'Base 2  ·  exact bitmask'} fontFamily={THEME.fontSans} fontSize={20} fill={THEME.textSoft} />
+          </Rect>
+          <Rect ref={pOctRef} opacity={0} width={450} padding={[26, 28]} radius={18} fill={'rgba(167, 139, 250, 0.12)'} stroke={THEME.violet} lineWidth={2} direction={'column'} alignItems={'center'} gap={10} layout>
+            <Txt text={'0o  OCTAL'} fontFamily={THEME.fontMono} fontSize={20} fontWeight={800} letterSpacing={1.2} fill={THEME.violet} />
+            <Txt text={'0o377'} fontFamily={THEME.fontMono} fontSize={40} fontWeight={800} fill={THEME.text} />
+            <Txt text={'Base 8  ·  Unix permissions'} fontFamily={THEME.fontSans} fontSize={20} fill={THEME.textSoft} />
+          </Rect>
+        </Layout>
+      );
+
+      yield* waitUntil(wordTime(b, /hexadecimal/i, 0.15, 6));
+      yield* all(base10Ref().opacity(0, 0.22), rawBinBoxRef().opacity(0, 0.22));
+      yield* pHexRef().opacity(1, 0.28, easeOutCubic);
+
+      yield* waitUntil(wordTime(b, /binary/i, 0.20, 9));
+      yield* pBinRef().opacity(1, 0.28, easeOutCubic);
+
+      yield* waitUntil(wordTime(b, /octal/i, 0.24, 11));
+      yield* pOctRef().opacity(1, 0.28, easeOutCubic);
+
+      // Stage 4 ("four"): 4-bit-per-hex-digit nibble mapping pops below!
+      const nibbleRef = createRef<Rect>();
+      stageRef().add(
+        <Rect ref={nibbleRef} x={0} y={160} opacity={0} width={1180} padding={[24, 34]} radius={18} fill={CARD_BG} stroke={THEME.amberBright} lineWidth={2} direction={'row'} justifyContent={'space-between'} alignItems={'center'} layout>
+          <Layout direction={'row'} alignItems={'center'} gap={14} layout>
+            <Rect padding={[10, 20]} radius={10} fill={'rgba(245, 158, 11, 0.18)'} stroke={THEME.amberBright} lineWidth={1.5} layout>
+              <Txt text={'F  ->  1111'} fontFamily={THEME.fontMono} fontSize={28} fontWeight={800} fill={THEME.amberBright} />
+            </Rect>
+            <Txt text={'+'} fontFamily={THEME.fontMono} fontSize={28} fontWeight={700} fill={THEME.textMuted} />
+            <Rect padding={[10, 20]} radius={10} fill={'rgba(245, 158, 11, 0.18)'} stroke={THEME.amberBright} lineWidth={1.5} layout>
+              <Txt text={'F  ->  1111'} fontFamily={THEME.fontMono} fontSize={28} fontWeight={800} fill={THEME.amberBright} />
+            </Rect>
+          </Layout>
+          <Txt text={'=  0xFF  (1 byte · 8 bits)'} fontFamily={THEME.fontMono} fontSize={30} fontWeight={800} fill={THEME.text} />
+        </Rect>
+      );
+      yield* waitUntil(wordTime(b, /four/i, 0.30, 14));
+      yield* nibbleRef().opacity(1, 0.32, easeOutCubic);
+
+      // Stage 5 ("orange" / "color"): Clear prefix row & nibble -> RGB 0xFF_88_00 + #FF8800 swatch!
       const hexHeroRef = createRef<Layout>();
-      const rgbRowRef = createRef<Layout>();
       const swatchRef = createRef<Rect>();
+      const rgbRowRef = createRef<Layout>();
       const extrasRef = createRef<Layout>();
 
-      stageRef().add(
-        <Txt
-          ref={rawBinRef}
-          text={'11111111 10001000 00000000'}
-          x={0}
-          y={-60}
-          opacity={0}
-          fontFamily={THEME.fontMono}
-          fontSize={52}
-          fontWeight={700}
-          fill={THEME.textMuted}
-        />
-      );
-      yield* rawBinRef().opacity(1, 0.35, easeOutCubic);
-
-      // Cue 26: "hexadecimal" -> raw binary morphs out, 0xFF_88_00 enters bold amber
-      yield* waitUntil(wordTime(b, /hexadecimal|hex/i, 0.16));
-      yield* all(rawBinRef().opacity(0, 0.25), rawBinRef().y(-140, 0.25));
+      yield* waitUntil(wordTime(b, /orange|color/i, 0.40, 20));
+      yield* all(prefixRowRef().opacity(0, 0.24), nibbleRef().opacity(0, 0.24));
 
       stageRef().add(
-        <Layout ref={hexHeroRef} x={0} y={-140} opacity={0} direction={'row'} alignItems={'center'} gap={32} layout>
+        <Layout ref={hexHeroRef} x={0} y={-155} opacity={0} direction={'row'} alignItems={'center'} gap={32} layout>
           <Txt text={'0xFF_88_00'} fontFamily={THEME.fontMono} fontSize={72} fontWeight={800} fill={THEME.amberBright} />
           <Rect ref={swatchRef} opacity={0} width={160} height={74} radius={16} fill={'#FF8800'} alignItems={'center'} justifyContent={'center'} layout>
             <Txt text={'#FF8800'} fontFamily={THEME.fontMono} fontSize={24} fontWeight={800} fill={'#121216'} />
           </Rect>
         </Layout>
       );
-      yield* hexHeroRef().opacity(1, 0.35, easeOutCubic);
-
-      // Cue 27: "four bits" / "one byte" -> 3 RGB byte blocks pop underneath!
-      yield* waitUntil(wordTime(b, /four bits|one byte|orange/i, 0.33));
       stageRef().add(
-        <Layout ref={rgbRowRef} x={0} y={40} opacity={0} direction={'row'} gap={24} layout>
-          <Rect width={290} padding={[22, 24]} radius={16} fill={'rgba(244, 63, 94, 0.16)'} stroke={THEME.rose} lineWidth={2} direction={'column'} alignItems={'center'} gap={8} layout>
+        <Layout ref={rgbRowRef} x={0} y={30} opacity={0} direction={'row'} gap={24} layout>
+          <Rect width={300} padding={[22, 24]} radius={16} fill={'rgba(244, 63, 94, 0.16)'} stroke={THEME.rose} lineWidth={2} direction={'column'} alignItems={'center'} gap={8} layout>
             <Txt text={'0xFF'} fontFamily={THEME.fontMono} fontSize={40} fontWeight={800} fill={THEME.rose} />
             <Txt text={'Red = 255 (1111 1111)'} fontFamily={THEME.fontMono} fontSize={18} fill={THEME.textSoft} />
           </Rect>
-          <Rect width={290} padding={[22, 24]} radius={16} fill={'rgba(16, 185, 129, 0.16)'} stroke={THEME.emerald} lineWidth={2} direction={'column'} alignItems={'center'} gap={8} layout>
+          <Rect width={300} padding={[22, 24]} radius={16} fill={'rgba(16, 185, 129, 0.16)'} stroke={THEME.emerald} lineWidth={2} direction={'column'} alignItems={'center'} gap={8} layout>
             <Txt text={'0x88'} fontFamily={THEME.fontMono} fontSize={40} fontWeight={800} fill={THEME.emerald} />
             <Txt text={'Green = 136 (1000 1000)'} fontFamily={THEME.fontMono} fontSize={18} fill={THEME.textSoft} />
           </Rect>
-          <Rect width={290} padding={[22, 24]} radius={16} fill={'rgba(56, 189, 248, 0.16)'} stroke={THEME.cyan} lineWidth={2} direction={'column'} alignItems={'center'} gap={8} layout>
+          <Rect width={300} padding={[22, 24]} radius={16} fill={'rgba(56, 189, 248, 0.16)'} stroke={THEME.cyan} lineWidth={2} direction={'column'} alignItems={'center'} gap={8} layout>
             <Txt text={'0x00'} fontFamily={THEME.fontMono} fontSize={40} fontWeight={800} fill={THEME.cyan} />
             <Txt text={'Blue = 0 (0000 0000)'} fontFamily={THEME.fontMono} fontSize={18} fill={THEME.textSoft} />
           </Rect>
         </Layout>
       );
       yield* all(
-        rgbRowRef().opacity(1, 0.35, easeOutCubic),
-        swatchRef().opacity(1, 0.35, easeOutBack)
+        hexHeroRef().opacity(1, 0.32, easeOutCubic),
+        swatchRef().opacity(1, 0.35, easeOutBack),
+        rgbRowRef().opacity(1, 0.35, easeOutCubic)
       );
 
-      // Cue 28: "underscores" -> readable separators strip pops below
-      yield* waitUntil(wordTime(b, /underscore/i, 0.56));
+      // Stage 6 ("underscore"): Readable separators strip pops below
+      yield* waitUntil(wordTime(b, /underscore/i, 0.56, 26));
       stageRef().add(
-        <Layout ref={extrasRef} x={0} y={240} opacity={0} direction={'row'} gap={24} layout>
+        <Layout ref={extrasRef} x={0} y={235} opacity={0} direction={'row'} gap={24} layout>
           <Rect padding={[18, 28]} radius={14} fill={CARD_BG} stroke={CARD_BORDER} lineWidth={1.5} layout>
             <Txt text={'-1_500_000'} fontFamily={THEME.fontMono} fontSize={28} fontWeight={700} fill={THEME.text} />
           </Rect>
@@ -922,8 +1038,8 @@ export default makeScene2D('longRunner', function* (view) {
       );
       yield* extrasRef().opacity(1, 0.35, easeOutCubic);
 
-      // Cue 29: "types and literals" -> visual sweeps away, real listing + verbatim tinoc[RUN] enter!
-      yield* waitUntil(wordTime(b, /run|literals|bases/i, 0.75));
+      // Stage 7 ("example" / "literals"): Real listing + verbatim tinoc[RUN] enter!
+      yield* waitUntil(wordTime(b, /example|literals/i, 0.75, 36));
       yield* all(
         hexHeroRef().opacity(0, 0.25),
         rgbRowRef().opacity(0, 0.25),
@@ -933,13 +1049,23 @@ export default makeScene2D('longRunner', function* (view) {
       const litCodeRef = createRef<Rect>();
       const litCodeNodeRef = createRef<Code>();
       const litTermRef = createRef<Rect>();
-      stageRef().add(createCodeCard(b.filename, b.code, { width: 860, fontSize: 17, x: -450, y: 20, cardRef: litCodeRef, codeRef: litCodeNodeRef }));
-      stageRef().add(createTermCard('TINOC RUN', b.terminal || '', 'ok', { width: 780, fontSize: 17, x: 440, y: 20, cardRef: litTermRef }));
+      stageRef().add(createCodeCard(b.filename, b.code, { width: 860, fontSize: 17, x: -450, y: -15, cardRef: litCodeRef, codeRef: litCodeNodeRef }));
+      stageRef().add(createTermCard('TINOC RUN', b.terminal || '', 'ok', { width: 780, fontSize: 17, x: 440, y: -15, cardRef: litTermRef }));
       yield* all(
         litCodeRef().opacity(1, 0.35, easeOutCubic),
         litCodeNodeRef().selection([lines(4), lines(7, 9)], 0.35, easeOutCubic),
         litTermRef().opacity(1, 0.45, easeOutCubic)
       );
+
+      // Stage 8 ("bases" / "machine"): Convergence banner at bottom
+      yield* waitUntil(wordTime(b, /bases|machine/i, 0.86, 42));
+      const convPill = createRef<Rect>();
+      stageRef().add(
+        <Rect ref={convPill} x={0} y={370} opacity={0} padding={[14, 34]} radius={14} fill={'rgba(16, 185, 129, 0.14)'} stroke={THEME.emerald} lineWidth={1.5} layout>
+          <Txt text={'255  ==  0xFF  ==  0b1111_1111  ==  0o377   ->   identical machine integer'} fontFamily={THEME.fontMono} fontSize={23} fontWeight={800} fill={THEME.emerald} />
+        </Rect>
+      );
+      yield* convPill().opacity(1, 0.32, easeOutCubic);
     }
 
     // =========================================================================
@@ -979,7 +1105,7 @@ export default makeScene2D('longRunner', function* (view) {
       yield* waitUntil(wordTime(b, /mutable/i, 0.42));
       yield* cMut().opacity(1, 0.3, easeOutCubic);
 
-      yield* waitUntil(wordTime(b, /constant|const/i, 0.65));
+      yield* waitUntil(wordTime(b, /constant/i, 0.65, 11));
       yield* cConst().opacity(1, 0.3, easeOutCubic);
 
       // Glide cards up & bring in live 01_let_mut_const.tnc + verbatim tinoc[RUN]
@@ -1014,8 +1140,27 @@ export default makeScene2D('longRunner', function* (view) {
       yield* waitUntil(wordTime(b, /lives/i, 0.16));
       yield* fCode().selection(lines(3, 4), 0.3, easeOutCubic);
 
-      yield* waitUntil(wordTime(b, /stops|check|points/i, 0.35));
-      yield* all(fTerm().opacity(1, 0.35, easeOutCubic), fTerm().y(190, 0.35, easeOutCubic));
+      yield* waitUntil(wordTime(b, /stops|check|points/i, 0.35, 5));
+      yield* all(fTerm().opacity(1, 0.35, easeOutCubic), fTerm().y(165, 0.35, easeOutCubic));
+
+      // Cue: "switch let to mut" -> quick-fix diff pill pops cleanly at bottom
+      yield* waitUntil(wordTime(b, /switch/i, 0.56, 10));
+      const fixPill = createRef<Rect>();
+      stageRef().add(
+        <Rect ref={fixPill} x={0} y={385} opacity={0} padding={[14, 32]} radius={14} fill={CARD_BG} stroke={THEME.emerald} lineWidth={2} direction={'row'} alignItems={'center'} gap={20} layout>
+          <Txt text={'- let lives: i32 = 3;'} fontFamily={THEME.fontMono} fontSize={23} fontWeight={700} fill={THEME.rose} />
+          <Txt text={'->'} fontFamily={THEME.fontMono} fontSize={24} fontWeight={800} fill={THEME.textMuted} />
+          <Txt text={'+ mut lives: i32 = 3;'} fontFamily={THEME.fontMono} fontSize={23} fontWeight={800} fill={THEME.emerald} />
+        </Rect>
+      );
+      yield* fixPill().opacity(1, 0.3, easeOutCubic);
+
+      // Cue: "whenever you see mut" -> highlight line 3 so mut stands out
+      yield* waitUntil(wordTime(b, /whenever|eyes/i, 0.78, 15));
+      yield* all(
+        fCode().selection(lines(3), 0.3, easeOutCubic),
+        fixPill().stroke(THEME.amberBright, 0.3)
+      );
     }
 
     // =========================================================================
@@ -1055,7 +1200,7 @@ export default makeScene2D('longRunner', function* (view) {
       yield* qTxt().opacity(1, 0.3, easeOutCubic);
 
       // Cue: "size of" -> clear question, show live growing bars + real verbatim tinoc[RUN]
-      yield* waitUntil(wordTime(b, /ask|size of/i, 0.22));
+      yield* waitUntil(wordTime(b, /ask|built-in/i, 0.22, 8));
       yield* qWrap().opacity(0, 0.28, easeInCubic);
 
       const bars = [
@@ -1086,12 +1231,16 @@ export default makeScene2D('longRunner', function* (view) {
       stageRef().add(createTermCard('TINOC RUN · 02_sizes_in_memory.tnc', b.terminal || '', 'info', { width: 760, fontSize: 16, x: 440, y: 10, cardRef: sizeTermRef }));
 
       yield* sizeTermRef().opacity(1, 0.35, easeOutCubic);
-      for (let i = 0; i < bars.length; i++) {
-        yield* barRefs[i]().width(bars[i].w, 0.32, easeOutCubic);
-      }
+      yield* barRefs[0]().width(bars[0].w, 0.32, easeOutCubic);
+      yield* waitUntil(wordTime(b, /i32|eye-32/i, 0.36, 15));
+      yield* barRefs[1]().width(bars[1].w, 0.32, easeOutCubic);
+      yield* waitUntil(wordTime(b, /i64|eye-64/i, 0.41, 18));
+      yield* barRefs[2]().width(bars[2].w, 0.32, easeOutCubic);
+      yield* waitUntil(wordTime(b, /sixteen/i, 0.47, 22));
+      yield* barRefs[3]().width(bars[3].w, 0.38, easeOutCubic);
 
       // Cue: "Why sixteen" -> reveal C char* scan vs Tinoc 16B Fat Pointer (ptr + len)!
-      yield* waitUntil(wordTime(b, /why sixteen|null-terminated|fat pointer/i, 0.56));
+      yield* waitUntil(wordTime(b, /unlike|null/i, 0.56, 25));
       yield* all(barsWrap().opacity(0, 0.28), sizeTermRef().opacity(0, 0.28));
 
       const cStrRef = createRef<Rect>();
@@ -1126,15 +1275,25 @@ export default makeScene2D('longRunner', function* (view) {
       );
 
       yield* cStrRef().opacity(1, 0.35, easeOutCubic);
-      yield* waitUntil(wordTime(b, /fat pointer|eight bytes/i, 0.67));
+      yield* waitUntil(wordTime(b, /fat/i, 0.67, 30));
       yield* fatPtrRef().opacity(1, 0.4, easeOutCubic);
 
       // Cue: "novel" -> target switches to 1,000-word novel, len flips to 5840, str STAYS 16 BYTES!
-      yield* waitUntil(wordTime(b, /novel|always sixteen/i, 0.80));
+      yield* waitUntil(wordTime(b, /novel|whole/i, 0.80, 38));
       targetStrRef().text('pointing to: [ 1,000-word novel ... ]');
       lenValRef().text('len = 5840  (8 bytes)');
       yield* fatPtrRef().scale(1.03, 0.18, easeOutCubic);
       yield* fatPtrRef().scale(1.0, 0.18, easeInOutCubic);
+
+      // Cue: "slice substrings with zero memory allocation"
+      yield* waitUntil(wordTime(b, /slice|allocation/i, 0.89, 43));
+      const slicePill = createRef<Rect>();
+      stageRef().add(
+        <Rect ref={slicePill} x={0} y={345} opacity={0} padding={[14, 32]} radius={14} fill={'rgba(16, 185, 129, 0.14)'} stroke={THEME.emerald} lineWidth={1.5} layout>
+          <Txt text={'slice = text[0..5]   ->   new (ptr, len) view  ·  0 heap allocations'} fontFamily={THEME.fontMono} fontSize={22} fontWeight={700} fill={THEME.emerald} />
+        </Rect>
+      );
+      yield* slicePill().opacity(1, 0.3, easeOutCubic);
     }
 
     // =========================================================================
@@ -1168,14 +1327,14 @@ export default makeScene2D('longRunner', function* (view) {
         </Rect>
       );
 
-      yield* waitUntil(wordTime(b, /at cast|converts/i, 0.14));
+      yield* waitUntil(wordTime(b, /converts/i, 0.14, 5));
       yield* castBox().opacity(1, 0.35, easeOutCubic);
 
-      yield* waitUntil(wordTime(b, /narrowing|three point nine/i, 0.32));
+      yield* waitUntil(wordTime(b, /narrowing/i, 0.32, 13));
       yield* narrowBox().opacity(1, 0.35, easeOutCubic);
 
       // Cue: "bit cast" -> clear @cast, build 32-bit IEEE-754 register piece-by-piece!
-      yield* waitUntil(wordTime(b, /bit cast|completely different/i, 0.48));
+      yield* waitUntil(wordTime(b, /completely/i, 0.48, 20));
       yield* all(castBox().opacity(0, 0.25), narrowBox().opacity(0, 0.25));
 
       stageRef().add(
@@ -1222,7 +1381,7 @@ export default makeScene2D('longRunner', function* (view) {
       yield* u32ResultRef().opacity(1, 0.35, easeOutBack);
 
       // Cue: "Same bytes" -> prove with real verbatim 03_sizes_and_casts.tnc terminal!
-      yield* waitUntil(wordTime(b, /same bytes/i, 0.91));
+      yield* waitUntil(wordTime(b, /bytes|ram/i, 0.91, 42));
       yield* all(ieeeWrap().y(-175, 0.35, easeInOutCubic), ieeeWrap().scale(0.74, 0.35, easeInOutCubic));
       const castTermRef = createRef<Rect>();
       stageRef().add(createTermCard('TINOC RUN · 03_sizes_and_casts.tnc', b.terminal || '', 'ok', { width: 1060, fontSize: 19, y: 230, cardRef: castTermRef }));
@@ -1284,7 +1443,7 @@ export default makeScene2D('longRunner', function* (view) {
       yield* bookCard().opacity(1, 0.35, easeOutCubic);
 
       // Cue: "head-to-head" / "Zig" -> Sequel Cliffhanger: Tinoc vs C vs Zig!
-      yield* waitUntil(wordTime(b, /next up|head-to-head|zig/i, 0.76));
+      yield* waitUntil(wordTime(b, /next|zig/i, 0.76, 22));
       yield* bookCard().opacity(0, 0.25);
 
       const seqWrap = createRef<Layout>();
