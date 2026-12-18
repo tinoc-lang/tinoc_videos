@@ -379,8 +379,7 @@ export function* runCpp01WhyCppFailed(data: RenderData, hooks: SceneHooks) {
     // Mid-beat micro-progression so `int add(int a, int b);` never sits frozen for 9s
     yield* waitUntil(wordTime(b, /overload|template|mangle/i, 0.14));
     yield* codeRef().code(
-      'int add(int a, int b);
-// What symbol name does the compiler emit?',
+      'int add(int a, int b);\n// What symbol name does the compiler emit?',
       0.32,
       easeInOutCubic
     );
