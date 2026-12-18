@@ -254,10 +254,22 @@ def synth_beat_kokoro(
 ) -> list[dict]:
     import numpy as np
     import soundfile as sf
+    import torch
+
+    # Compatibility shim: newer PyTorch removes torch.jit.script, which legacy
+    # spaCy entry points (curated_transformers) still decorate at import time.
+    if hasattr(torch, "jit") and not hasattr(torch.jit, "script"):
+        def _noop_script(fn=None, *args, **kwargs):
+            return fn if fn is not None else (lambda f: f)
+        torch.jit.script = _noop_script
+
     from kokoro import KPipeline
 
     if lang_code not in _KOKORO_PIPELINES:
-        _KOKORO_PIPELINES[lang_code] = KPipeline(lang_code=lang_code)
+        _KOKORO_PIPELINES[lang_code] = KPipeline(
+            lang_code=lang_code,
+            repo_id="hexgrad/Kokoro-82M",
+        )
     pipeline = _KOKORO_PIPELINES[lang_code]
 
     spoken = apply_spoken_fixes(text)

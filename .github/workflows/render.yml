@@ -77,9 +77,9 @@ jobs:
             ~/.cache/pip
             ~/.cache/huggingface
             .cache
-          key: videos-v4-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          key: videos-v5-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
           restore-keys: |
-            videos-v4-${{ runner.os }}-
+            videos-v5-${{ runner.os }}-
 
       - name: Install system deps (FFmpeg, espeak-ng, Chromium libs & fonts)
         if: steps.detect.outputs.episodes != ''
@@ -94,12 +94,15 @@ jobs:
             libx11-6 libxcb1 libxcomposite1 libxdamage1 libxext6 libxfixes3 \
             libxkbcommon0 libxrandr2
 
-      - name: Install Python TTS & alignment deps (Kokoro-82M + faster-whisper + edge-tts)
+      - name: Install Python TTS & alignment deps (CPU PyTorch + Kokoro-82M + faster-whisper + edge-tts)
         if: steps.detect.outputs.episodes != ''
         run: |
           python3 -m pip install --quiet --upgrade pip
+          python3 -m pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
           python3 -m pip install --quiet \
             "kokoro>=0.9.4" soundfile numpy faster-whisper edge-tts
+          python3 -m pip uninstall -y spacy-curated-transformers curated-transformers >/dev/null 2>&1 || true
+          python3 -m spacy download en_core_web_sm --quiet || true
 
       - name: Install Node dependencies
         if: steps.detect.outputs.episodes != ''
