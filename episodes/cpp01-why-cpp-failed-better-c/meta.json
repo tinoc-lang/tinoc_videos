@@ -1,0 +1,24 @@
+{
+  "slug": "cpp01-why-cpp-failed-better-c",
+  "episodeBadge": "EP 01 · SYSTEMS",
+  "format": "wide",
+  "scene": "cpp01WhyCppFailed",
+  "fps": 60,
+  "engine": "kokoro",
+  "voice": "am_michael",
+  "langCode": "a",
+  "speed": 1.06,
+  "title": "Why C++ Failed to Become a 'Better C'",
+  "youtubeTitle": "Why C++ Failed to Become a 'Better C'",
+  "youtubeDescription": "One line of code: `a = b;`. In C, it is a single CPU instruction. In C++, it can allocate heap memory, run invisible constructors, and throw an exception.\n\nIn under 4 minutes, we break down the three architectural decisions that kept C++ from ever replacing C as a simple systems language:\n00:00 The 1-Line Illusion (`a = b;`)\n00:34 Reason 1: Hidden Control Flow\n01:22 Reason 2: The Header Copy-Paste Tax\n02:02 Reason 3: No Stable ABI\n02:45 Why Everyone Uses a Different Subset\n03:20 What Actually Works (Up Next)\n\nBuilt with Revideo + Kokoro-82M.",
+  "tags": [
+    "c++",
+    "c programming",
+    "systems programming",
+    "compilers",
+    "abi",
+    "cpp26",
+    "low level programming",
+    "software engineering"
+  ]
+}

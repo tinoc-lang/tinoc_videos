@@ -1,54 +1,54 @@
-# `tinoc_videos` — Programmatic YouTube Shorts & Tutorial Engine
+# `tinoc_videos` — Programmatic YouTube Video & TTS Engine
 
-Automated **Code -> Voice -> 1080p60 MP4** pipeline for **The Tinoc Programming Book** (70 Shorts across 35 Chapters + long-form tutorials).
+Automated **Script -> Studio Voice -> 1080p60 MP4** pipeline built with **Revideo**, **Kokoro-82M** (free near-human CPU TTS), optional **Custom `.wav` Voice Mode** (your own voice or cloned `.wav` aligned automatically with `faster-whisper`), **FFmpeg** studio vocal EQ + `-14 LUFS` YouTube loudness normalization, and **per-episode incremental GitHub Actions** so only new or modified episodes render.
 
-Built with **Revideo** (Motion Canvas's headless-rendering fork), **`edge-tts`** (free neural voiceovers + exact word-level timestamps), **FFmpeg** (`-14 LUFS` YouTube loudness normalization), and **incremental GitHub Actions** that only render **new or updated** episodes.
+## What's Inside
 
-## Quick Start on Android Termux
+- **Multi-Engine Voice Pipeline (`scripts/tts.py`)**:
+  - `engine: "kokoro"` *(default for new episodes)*: **Kokoro-82M** (`am_michael`, `am_fenrir`, `bm_george`, etc., `speed: 1.06`) + `faster-whisper` word-level timestamps.
+  - `engine: "audio"`: Drop your own recorded or cloned `voice.wav` (or `.mp3`/`.m4a`) into `episodes/<slug>/voice.wav` and set `"audioFile": "voice.wav"` in `meta.json` — `tts.py` automatically runs studio EQ, `-14 LUFS` loudness normalization, and `faster-whisper` word alignment.
+  - `engine: "edge"`: Legacy `edge-tts` support for older episodes.
+- **Studio Audio Mastering**: High-pass filter (75 Hz), warm vocal EQ (+2 dB @ 200 Hz, +1.5 dB @ 3.5 kHz), gentle compression, `-14 LUFS` EBU R128 normalization, and optional `-34 dB` ambient background music (`"bgMusic": "assets/ambient.mp3"`).
+- **True Per-Episode CI Caching (`scripts/detect_changed.py` + `.github/workflows/render.yml`)**:
+  - Dedicated scene modules live under `src/scenes/episodes/` (`cpp01WhyCppFailed.tsx`, `long01.tsx`, `genericWide.tsx`).
+  - Editing or adding one episode (or its dedicated scene file) **never** re-renders untouched episodes.
+  - If a commit touches zero episodes (e.g., `README.md`), GitHub Actions exits early in seconds without installing Chromium or Python TTS packages.
+- **Ready-to-Render Video #1**: `episodes/cpp01-why-cpp-failed-better-c/` (*"Why C++ Failed to Become a 'Better C'"*) with C/C++/ASM syntax highlighting, 6 kinetic beats, and YouTube end-screen safe zones.
+
+## Quick Start (Android Termux + GitHub Actions)
 
 ```sh
-# 1. One-time setup (installs python, ffmpeg, git, gh, edge-tts)
-chmod +x scripts/*.sh
-./scripts/termux_setup.sh
-
-# 2. Test Video #1 voiceover + word timings + SRT captions right on your phone!
-python3 scripts/tts.py episodes/ep00-meet-tinoc
-
-# 3. Check what changed (SHA-256 incremental cache)
+# 1. Inspect what changed locally
 python3 scripts/detect_changed.py
-```
 
-Running `scripts/tts.py` generates:
-- `public/audio/ep00-meet-tinoc.mp3` (play it on Termux with `termux-media-player play public/audio/ep00-meet-tinoc.mp3` or copy to `/sdcard/Download/`)
-- `episodes/ep00-meet-tinoc/generated/render_data.json` (exact beat durations + word-level karaoke timings)
-- `output/ep00-meet-tinoc.srt` (ready-to-upload YouTube captions)
+# 2. Push to GitHub -> Actions renders ONLY the new/modified episode
+git status
+git add .
+git commit -m "Upgrade engine to Kokoro-82M + add cpp01 episode"
+git push
 
-## Auto-Render 1080p60 MP4 on GitHub Actions (Zero PC Needed)
-
-1. Push this repo to GitHub (`main` branch).
-2. The workflow `.github/workflows/render.yml` triggers automatically on push and renders **only episodes modified in that commit** (using `git diff` + cached `node_modules` & Chromium).
-3. Download your finished MP4 straight to the repo's `output/` folder from Termux:
-
-```sh
+# 3. Download the finished 1080p60 MP4 + SRT directly to Termux
 ./scripts/download_latest.sh
 ```
 
-You can also trigger a render manually from the GitHub app (**Actions -> Render Tinoc Videos -> Run workflow**) and pass a single slug (e.g. `ep00-meet-tinoc`), `changed`, or `all`.
+You can also trigger any single episode manually in the GitHub app:
+**Actions -> Render Tinoc Videos -> Run workflow -> `episodes`: `cpp01-why-cpp-failed-better-c`** (or `changed` / `all`).
 
-## Creating the Next Short (2 Shorts per Chapter)
+## Adding a New Episode
 
-```sh
-./scripts/new_short.sh ch01-01-hello "Hello Tinoc in 11ms"
-# Edit episodes/ch01-01-hello/script.json
-python3 scripts/tts.py episodes/ch01-01-hello
-git add episodes/ch01-01-hello && git commit -m "Add ch01-01-hello" && git push
-```
+1. Create `episodes/<slug>/meta.json` and `episodes/<slug>/script.json`.
+2. *(Optional)* Add a dedicated scene module under `src/scenes/episodes/<name>.tsx` and register it in:
+   - `src/scenes/longRunner.tsx`
+   - `scripts/detect_changed.py` (`SCENE_MODULE_TO_SLUG`)
+   - `scripts/render.mjs` (`SCENE_MODULE_BY_SLUG`)
+3. Commit and push — only `<slug>` will render on CI.
 
-## Rendering Locally on Linux / macOS / Windows PC
+## Using Your Own Voice (`.wav` Mode)
 
-```sh
-npm install
-python3 scripts/tts.py episodes/ep00-meet-tinoc
-npm run render                  # incremental (skips unchanged episodes)
-npm run editor                  # optional live browser preview at http://localhost:9000
-```
+1. Save your voiceover as `episodes/<slug>/voice.wav` (or `.m4a` / `.mp3`).
+2. In `episodes/<slug>/meta.json`, set:
+   ```json
+   "engine": "audio",
+   "audioFile": "voice.wav"
+   ```
+3. Push to GitHub — `tts.py` masters the audio to `-14 LUFS`, extracts exact word timestamps with `faster-whisper`, and syncs every animation cue automatically.

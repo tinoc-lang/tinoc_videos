@@ -34,9 +34,25 @@ export interface EpisodeMeta {
   episodeBadge: string;
   title: string;
   format: 'short' | 'wide';
+  /** TTS/audio engine: 'kokoro' (Kokoro-82M CPU), 'audio' (custom .wav/.m4a), or 'edge' (legacy edge-tts) */
+  engine?: 'kokoro' | 'audio' | 'edge';
+  /** Scene module override (defaults to slug) */
+  scene?: string;
+  /** Kokoro voice (e.g. 'am_michael', 'am_fenrir', 'bm_george') or edge-tts voice */
   voice: string;
-  rate: string;
-  pitch: string;
+  /** Kokoro language code ('a' = US English, 'b' = UK English) */
+  langCode?: string;
+  /** Kokoro speaking speed multiplier (recommended 1.04 - 1.10) */
+  speed?: number;
+  /** Legacy edge-tts rate/pitch */
+  rate?: string;
+  pitch?: string;
+  /** Optional relative path to custom voice audio (or auto-detects episodes/<slug>/voice.wav) */
+  audioFile?: string;
+  /** Optional relative path to background ambient track (mixed at bgMusicDb, default -34 dB) */
+  bgMusic?: string;
+  bgMusicDb?: number;
+  fps?: number;
   youtubeTitle: string;
   youtubeDescription: string;
   tags: string[];

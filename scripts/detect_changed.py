@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Detect which episodes under episodes/ are new or modified.
+Detect which episodes under episodes/ are new or modified with TRUE per-episode isolation.
 
 Modes:
-  default     : Compare SHA-256 hash of each episode (+ shared src/) against .cache/render_hashes.json
-  --git-diff  : Inspect `git diff --name-only HEAD~1 HEAD` (format-aware fast CI mode)
+  default     : Compare per-episode SHA-256 hash against .cache/render_hashes.json
+  --git-diff  : Inspect `git diff --name-only HEAD~1 HEAD` (per-episode + format-aware CI mode)
   --all       : Return every episode slug
 """
 
@@ -20,6 +20,12 @@ ROOT = Path(__file__).resolve().parent.parent
 EPISODES_DIR = ROOT / "episodes"
 SRC_DIR = ROOT / "src"
 CACHE_FILE = ROOT / ".cache" / "render_hashes.json"
+
+# Map dedicated per-episode scene modules so editing one episode NEVER triggers others
+SCENE_MODULE_TO_SLUG = {
+    "src/scenes/episodes/long01.tsx": "long01-ch02-bytes-memory-types",
+    "src/scenes/episodes/cpp01WhyCppFailed.tsx": "cpp01-why-cpp-failed-better-c",
+}
 
 
 def all_episodes() -> list[str]:
@@ -43,12 +49,40 @@ def episode_format(slug: str) -> str:
 
 def hash_tree(paths: list[Path]) -> str:
     h = hashlib.sha256()
-    for p in sorted(paths):
+    for p in sorted(set(paths)):
         if p.is_file():
             rel = p.relative_to(ROOT).as_posix()
             h.update(rel.encode("utf-8"))
             h.update(p.read_bytes())
     return h.hexdigest()
+
+
+def episode_src_files(slug: str) -> list[Path]:
+    """Return ONLY the src/ files that actually affect `slug` (per-episode isolation)."""
+    fmt = episode_format(slug)
+    files: list[Path] = []
+    shared_dir = SRC_DIR / "shared"
+    if shared_dir.exists():
+        files.extend(p for p in shared_dir.rglob("*") if p.is_file())
+
+    if fmt == "wide":
+        for rel in ("src/projectWide.ts", "src/scenes/longRunner.tsx", "src/scenes/episodes/genericWide.tsx"):
+            p = ROOT / rel
+            if p.exists():
+                files.append(p)
+        for mod_rel, mapped_slug in SCENE_MODULE_TO_SLUG.items():
+            if mapped_slug == slug and (ROOT / mod_rel).exists():
+                files.append(ROOT / mod_rel)
+        # Also auto-match src/scenes/episodes/<slug>.tsx if created
+        direct = SRC_DIR / "scenes" / "episodes" / f"{slug}.tsx"
+        if direct.exists():
+            files.append(direct)
+    else:
+        for rel in ("src/project.ts", "src/scenes/shortRunner.tsx"):
+            p = ROOT / rel
+            if p.exists():
+                files.append(p)
+    return files
 
 
 def episode_hash(slug: str) -> str:
@@ -58,8 +92,7 @@ def episode_hash(slug: str) -> str:
         for p in ep_dir.rglob("*")
         if p.is_file() and "generated" not in p.parts
     ]
-    src_files = [p for p in SRC_DIR.rglob("*") if p.is_file()] if SRC_DIR.exists() else []
-    return hash_tree(ep_files + src_files)
+    return hash_tree(ep_files + episode_src_files(slug))
 
 
 def load_cache() -> dict[str, str]:
@@ -81,7 +114,6 @@ def detect_via_git_diff() -> list[str]:
             stderr=subprocess.DEVNULL,
         )
     except Exception:
-        # First commit or shallow clone without HEAD~1 -> fall back to hash check
         return detect_via_hashes()
 
     changed_files = [line.strip() for line in out.splitlines() if line.strip()]
@@ -95,19 +127,38 @@ def detect_via_git_diff() -> list[str]:
 
     for f in changed_files:
         parts = Path(f).parts
+        # 1. Changes inside episodes/<slug>/ ONLY trigger <slug>
         if len(parts) >= 2 and parts[0] == "episodes" and parts[1] in eps:
             touched.add(parts[1])
             continue
 
-        # Format-specific scene/project files only invalidate that format
+        # 2. Changes to a dedicated episode scene module ONLY trigger that episode
+        if f in SCENE_MODULE_TO_SLUG and SCENE_MODULE_TO_SLUG[f] in eps:
+            touched.add(SCENE_MODULE_TO_SLUG[f])
+            continue
+        if f.startswith("src/scenes/episodes/") and f.endswith(".tsx"):
+            stem = Path(f).stem
+            if stem in eps:
+                touched.add(stem)
+                continue
+
+        # 3. Format-specific runners
         if f in ("src/projectWide.ts", "src/scenes/longRunner.tsx"):
             rebuild_wide = True
         elif f in ("src/project.ts", "src/scenes/shortRunner.tsx"):
             rebuild_short = True
-        # Type-only or routing-only files do not force rebuilding untouched episodes
-        elif f in ("src/shared/types.ts", "scripts/render.mjs", "scripts/detect_changed.py"):
+        # 4. Non-rendering plumbing / docs do NOT force rebuilding untouched episodes
+        elif f in (
+            "src/shared/types.ts",
+            "src/shared/cppHighlighter.ts",
+            "scripts/render.mjs",
+            "scripts/detect_changed.py",
+            "scripts/tts.py",
+            "README.md",
+            "STEPS.md",
+        ) or f.startswith(".github/"):
             continue
-        elif f.startswith("src/") or f in ("scripts/tts.py", "package.json"):
+        elif f.startswith("src/shared/"):
             rebuild_all = True
 
     if rebuild_all:

@@ -1,4 +1,4 @@
-name: Render Tinoc Videos (Incremental)
+name: Render Videos (Incremental + Kokoro-82M)
 
 on:
   push:
@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       episode:
-        description: 'Episode slug to render (e.g. ep00-meet-tinoc), "changed", or "all"'
+        description: 'Episode slug (e.g. cpp01-why-cpp-failed-better-c), "changed", or "all"'
         required: true
         default: 'changed'
       force:
@@ -24,7 +24,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: render-tinoc-videos-${{ github.ref }}
+  group: render-videos-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -38,7 +38,7 @@ jobs:
         with:
           fetch-depth: 2
 
-      - name: Set up Node.js 20
+      - name: Set up Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -48,42 +48,7 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Cache Node modules, Chromium & render hashes
-        uses: actions/cache@v4
-        with:
-          path: |
-            node_modules
-            ~/.npm
-            ~/.cache/puppeteer
-            .cache
-          key: tinoc-videos-v3-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-          restore-keys: |
-            tinoc-videos-v3-${{ runner.os }}-
-
-      - name: Install system deps (FFmpeg, Chromium libs & fonts)
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq \
-            ffmpeg \
-            fonts-cascadia-code fonts-jetbrains-mono fonts-inter fonts-liberation fonts-noto-color-emoji \
-            ca-certificates libasound2t64 libatk-bridge2.0-0 libatk1.0-0 \
-            libcairo2 libcups2 libdbus-1-3 libdrm2 libgbm1 libglib2.0-0 \
-            libgtk-3-0t64 libnspr4 libnss3 libpango-1.0-0 libpangocairo-1.0-0 \
-            libx11-6 libxcb1 libxcomposite1 libxdamage1 libxext6 libxfixes3 \
-            libxkbcommon0 libxrandr2
-
-      - name: Install Python TTS deps
-        run: |
-          python3 -m pip install --quiet --upgrade pip
-          python3 -m pip install --quiet edge-tts
-
-      - name: Install Node dependencies
-        run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
-
-      - name: Ensure Puppeteer Chrome browser is installed
-        run: npx puppeteer browsers install chrome
-
-      - name: Detect changed episodes
+      - name: Detect changed episodes (fast gate — skips heavy installs if nothing changed)
         id: detect
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
@@ -101,7 +66,50 @@ jobs:
           echo "episodes=$EPISODES" >> "$GITHUB_OUTPUT"
           echo "Episodes queued for render: ${EPISODES:-<none>}"
 
-      - name: Generate voiceovers & render changed episodes
+      - name: Cache Node modules, Chromium, Kokoro/Whisper weights & render hashes
+        if: steps.detect.outputs.episodes != ''
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules
+            ~/.npm
+            ~/.cache/puppeteer
+            ~/.cache/pip
+            ~/.cache/huggingface
+            .cache
+          key: videos-v4-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            videos-v4-${{ runner.os }}-
+
+      - name: Install system deps (FFmpeg, espeak-ng, Chromium libs & fonts)
+        if: steps.detect.outputs.episodes != ''
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq \
+            ffmpeg espeak-ng \
+            fonts-cascadia-code fonts-jetbrains-mono fonts-inter fonts-liberation fonts-noto-color-emoji \
+            ca-certificates libasound2t64 libatk-bridge2.0-0 libatk1.0-0 \
+            libcairo2 libcups2 libdbus-1-3 libdrm2 libgbm1 libglib2.0-0 \
+            libgtk-3-0t64 libnspr4 libnss3 libpango-1.0-0 libpangocairo-1.0-0 \
+            libx11-6 libxcb1 libxcomposite1 libxdamage1 libxext6 libxfixes3 \
+            libxkbcommon0 libxrandr2
+
+      - name: Install Python TTS & alignment deps (Kokoro-82M + faster-whisper + edge-tts)
+        if: steps.detect.outputs.episodes != ''
+        run: |
+          python3 -m pip install --quiet --upgrade pip
+          python3 -m pip install --quiet \
+            "kokoro>=0.9.4" soundfile numpy faster-whisper edge-tts
+
+      - name: Install Node dependencies
+        if: steps.detect.outputs.episodes != ''
+        run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+
+      - name: Ensure Puppeteer Chrome browser is installed
+        if: steps.detect.outputs.episodes != ''
+        run: npx puppeteer browsers install chrome
+
+      - name: Generate voiceovers & render ONLY changed episodes
         if: steps.detect.outputs.episodes != ''
         env:
           DISABLE_TELEMETRY: 'true'
@@ -111,7 +119,7 @@ jobs:
             FORCE_FLAG="--force"
           fi
           for ep in ${{ steps.detect.outputs.episodes }}; do
-            echo "::group::TTS + Timings for $ep"
+            echo "::group::Voiceover + Word Timings for $ep"
             python3 scripts/tts.py "episodes/$ep" $FORCE_FLAG
             echo "::endgroup::"
             echo "::group::Revideo Render for $ep"
@@ -123,7 +131,7 @@ jobs:
         if: steps.detect.outputs.episodes != ''
         uses: actions/upload-artifact@v4
         with:
-          name: tinoc-videos-${{ github.run_number }}
+          name: rendered-videos-${{ github.run_number }}
           path: |
             output/*.mp4
             output/*.srt
@@ -136,7 +144,7 @@ jobs:
         run: |
           TAG="latest-renders"
           if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --title "Tinoc Videos (Latest Renders)" --notes "Auto-rendered 1080p60 Tinoc YouTube Shorts & tutorials."
+            gh release create "$TAG" --title "Latest Rendered Videos" --notes "Auto-rendered 1080p60 videos & SRT captions."
           fi
           for f in output/*.mp4 output/*.srt; do
             [ -e "$f" ] && gh release upload "$TAG" "$f" --clobber

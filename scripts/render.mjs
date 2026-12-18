@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Smart incremental Revideo renderer.
- * - Renders only new/changed episodes by default (SHA-256 cached).
+ * Smart incremental Revideo renderer with per-episode hash isolation.
+ * - Renders ONLY new/changed episodes by default (SHA-256 cached per episode).
  * - Automatically selects ./src/projectWide.ts (1920x1080) when meta.format === 'wide',
  *   and ./src/project.ts (1080x1920) for vertical Shorts.
  * - Supports: --only <slug>, --force, --workers <N>
@@ -22,6 +22,11 @@ const SRC_DIR = path.join(ROOT, 'src');
 const OUTPUT_DIR = path.join(ROOT, 'output');
 const CACHE_FILE = path.join(ROOT, '.cache', 'render_hashes.json');
 
+const SCENE_MODULE_BY_SLUG = {
+  'long01-ch02-bytes-memory-types': 'src/scenes/episodes/long01.tsx',
+  'cpp01-why-cpp-failed-better-c': 'src/scenes/episodes/cpp01WhyCppFailed.tsx',
+};
+
 function walkFiles(dir, skipGenerated = true) {
   const out = [];
   if (!fs.existsSync(dir)) return out;
@@ -37,13 +42,42 @@ function walkFiles(dir, skipGenerated = true) {
   return out.sort();
 }
 
+function getEpisodeFormat(slug) {
+  try {
+    const meta = JSON.parse(fs.readFileSync(path.join(EPISODES_DIR, slug, 'meta.json'), 'utf-8'));
+    return meta.format || 'short';
+  } catch {
+    return 'short';
+  }
+}
+
 function computeEpisodeHash(slug) {
   const h = crypto.createHash('sha256');
+  const fmt = getEpisodeFormat(slug);
   const files = [
     ...walkFiles(path.join(EPISODES_DIR, slug), true),
-    ...walkFiles(SRC_DIR, false),
+    ...walkFiles(path.join(SRC_DIR, 'shared'), false),
   ];
-  for (const f of files) {
+
+  const scopedSrc =
+    fmt === 'wide'
+      ? ['src/projectWide.ts', 'src/scenes/longRunner.tsx', 'src/scenes/episodes/genericWide.tsx']
+      : ['src/project.ts', 'src/scenes/shortRunner.tsx'];
+
+  if (SCENE_MODULE_BY_SLUG[slug]) {
+    scopedSrc.push(SCENE_MODULE_BY_SLUG[slug]);
+  }
+  const directScene = `src/scenes/episodes/${slug}.tsx`;
+  if (fs.existsSync(path.join(ROOT, directScene))) {
+    scopedSrc.push(directScene);
+  }
+
+  for (const rel of scopedSrc) {
+    const full = path.join(ROOT, rel);
+    if (fs.existsSync(full)) files.push(full);
+  }
+
+  for (const f of [...new Set(files)].sort()) {
     h.update(path.relative(ROOT, f).replace(/\\/g, '/'));
     h.update(fs.readFileSync(f));
   }
@@ -127,7 +161,16 @@ async function main() {
     await renderVideo({
       projectFile,
       variables: {
-        renderDataJson: JSON.stringify({ ...renderData, meta: { slug: renderData.meta?.slug, episode: renderData.meta?.episode, format: renderData.meta?.format, fps: renderData.meta?.fps } }),
+        renderDataJson: JSON.stringify({
+          ...renderData,
+          meta: {
+            slug: renderData.meta?.slug,
+            episode: renderData.meta?.episode,
+            format: renderData.meta?.format,
+            scene: renderData.meta?.scene,
+            fps: renderData.meta?.fps,
+          },
+        }),
       },
       settings: {
         outDir: './output',
@@ -140,11 +183,7 @@ async function main() {
         },
         puppeteer: {
           ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}),
-          args: [
-            '--no-sandbox',
-            '--disable-setuid-sandbox',
-            '--disable-dev-shm-usage',
-          ],
+          args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
         },
       },
     });
