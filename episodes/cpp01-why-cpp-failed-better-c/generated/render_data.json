@@ -1,0 +1,6889 @@
+{
+  "slug": "cpp01-why-cpp-failed-better-c",
+  "ttsHash": "22144b2b8de278d7b0c89f55611d428405aacaa7922abfb4e576ad619271f7d5",
+  "meta": {
+    "slug": "cpp01-why-cpp-failed-better-c",
+    "episodeBadge": "EP 01 \u00b7 SYSTEMS",
+    "format": "wide",
+    "scene": "cpp01WhyCppFailed",
+    "fps": 60,
+    "engine": "edge",
+    "voice": "en-US-AndrewMultilingualNeural",
+    "rate": "+0%",
+    "pitch": "+0Hz",
+    "title": "Why C++ Failed to Become a 'Better C'",
+    "youtubeTitle": "Why C++ Failed to Become a 'Better C'",
+    "youtubeDescription": "One line of code: `a = b;`. In C, it is a simple copy. In C++, it can allocate heap memory, lock a mutex, and throw an exception.\n\nIn under 4 minutes, we look at the three architectural reasons C++ never replaced C:\n00:00 The 1-Line Illusion (`a = b;`)\n00:34 1. Hidden Control Flow\n01:18 2. The Header Copy-Paste Tax\n02:00 3. No Stable ABI\n02:44 A Language of Subsets\n03:18 Up Next",
+    "tags": [
+      "c++",
+      "c programming",
+      "systems programming",
+      "compilers",
+      "abi",
+      "cpp26",
+      "low level programming",
+      "software engineering"
+    ]
+  },
+  "audioSrc": "/audio/cpp01-why-cpp-failed-better-c.mp3",
+  "totalDuration": 236.465,
+  "beats": [
+    {
+      "id": "01_hook_assign",
+      "badge": "01 \u00b7 THE 1-LINE ILLUSION",
+      "headline": "The 1-Line Illusion",
+      "filename": "assign.cpp",
+      "code": "a = b;",
+      "narration": "Look at this single line of code: a equals b. In C, you know exactly what the CPU is about to do: copy a few bytes from b into a. Simple, predictable, zero surprises. In C++, that exact same line can allocate memory on the heap, lock a mutex, run a hundred lines of hidden logic, and throw an exception that crashes your program. And there is not a single clue in the syntax telling you it is happening. C++ was originally pitched as a better C. Yet forty years later, Linux, Git, SQLite, and Python still choose plain C. Here are the three architectural decisions that made it impossible for C++ to ever replace C.",
+      "pause_after": 0.35,
+      "start": 0.0,
+      "speech_duration": 44.3275,
+      "duration": 44.6775,
+      "words": [
+        {
+          "word": "Look",
+          "start": 0.0875,
+          "end": 0.225
+        },
+        {
+          "word": "at",
+          "start": 0.225,
+          "end": 0.3125
+        },
+        {
+          "word": "this",
+          "start": 0.3125,
+          "end": 0.475
+        },
+        {
+          "word": "single",
+          "start": 0.475,
+          "end": 0.8625
+        },
+        {
+          "word": "line",
+          "start": 0.8625,
+          "end": 1.125
+        },
+        {
+          "word": "of",
+          "start": 1.125,
+          "end": 1.2125
+        },
+        {
+          "word": "code",
+          "start": 1.2125,
+          "end": 1.65
+        },
+        {
+          "word": "a",
+          "start": 2.1125,
+          "end": 2.175
+        },
+        {
+          "word": "equals",
+          "start": 2.3125,
+          "end": 2.675
+        },
+        {
+          "word": "b",
+          "start": 2.6875,
+          "end": 3.025
+        },
+        {
+          "word": "In",
+          "start": 3.4125,
+          "end": 3.55
+        },
+        {
+          "word": "C",
+          "start": 3.55,
+          "end": 4.0875
+        },
+        {
+          "word": "you",
+          "start": 4.3875,
+          "end": 4.475
+        },
+        {
+          "word": "know",
+          "start": 4.4875,
+          "end": 4.625
+        },
+        {
+          "word": "exactly",
+          "start": 4.6375,
+          "end": 5.175
+        },
+        {
+          "word": "what",
+          "start": 5.175,
+          "end": 5.3
+        },
+        {
+          "word": "the",
+          "start": 5.3,
+          "end": 5.3625
+        },
+        {
+          "word": "CPU",
+          "start": 5.3625,
+          "end": 5.9875
+        },
+        {
+          "word": "is",
+          "start": 5.9875,
+          "end": 6.1
+        },
+        {
+          "word": "about",
+          "start": 6.1,
+          "end": 6.3375
+        },
+        {
+          "word": "to",
+          "start": 6.35,
+          "end": 6.4
+        },
+        {
+          "word": "do",
+          "start": 6.4125,
+          "end": 6.7625
+        },
+        {
+          "word": "copy",
+          "start": 7.275,
+          "end": 7.6125
+        },
+        {
+          "word": "a",
+          "start": 7.6125,
+          "end": 7.675
+        },
+        {
+          "word": "few",
+          "start": 7.6875,
+          "end": 7.975
+        },
+        {
+          "word": "bytes",
+          "start": 7.975,
+          "end": 8.275
+        },
+        {
+          "word": "from",
+          "start": 8.275,
+          "end": 8.4
+        },
+        {
+          "word": "b",
+          "start": 8.4,
+          "end": 8.6125
+        },
+        {
+          "word": "into",
+          "start": 8.625,
+          "end": 8.9375
+        },
+        {
+          "word": "a",
+          "start": 9.1,
+          "end": 9.2125
+        },
+        {
+          "word": "Simple",
+          "start": 9.8375,
+          "end": 10.4375
+        },
+        {
+          "word": "predictable",
+          "start": 10.6125,
+          "end": 11.275
+        },
+        {
+          "word": "zero",
+          "start": 11.7125,
+          "end": 12.0
+        },
+        {
+          "word": "surprises",
+          "start": 12.0,
+          "end": 12.7875
+        },
+        {
+          "word": "In",
+          "start": 13.175,
+          "end": 13.3
+        },
+        {
+          "word": "C++",
+          "start": 13.3125,
+          "end": 14.375
+        },
+        {
+          "word": "that",
+          "start": 14.6375,
+          "end": 14.775
+        },
+        {
+          "word": "exact",
+          "start": 14.775,
+          "end": 15.2
+        },
+        {
+          "word": "same",
+          "start": 15.2,
+          "end": 15.575
+        },
+        {
+          "word": "line",
+          "start": 15.575,
+          "end": 15.9875
+        },
+        {
+          "word": "can",
+          "start": 16.0,
+          "end": 16.2
+        },
+        {
+          "word": "allocate",
+          "start": 16.2125,
+          "end": 16.675
+        },
+        {
+          "word": "memory",
+          "start": 16.6875,
+          "end": 17.0625
+        },
+        {
+          "word": "on",
+          "start": 17.075,
+          "end": 17.1625
+        },
+        {
+          "word": "the",
+          "start": 17.175,
+          "end": 17.225
+        },
+        {
+          "word": "heap",
+          "start": 17.225,
+          "end": 17.65
+        },
+        {
+          "word": "lock",
+          "start": 17.925,
+          "end": 18.15
+        },
+        {
+          "word": "a",
+          "start": 18.15,
+          "end": 18.2
+        },
+        {
+          "word": "mutex",
+          "start": 18.2,
+          "end": 19.0125
+        },
+        {
+          "word": "run",
+          "start": 19.275,
+          "end": 19.425
+        },
+        {
+          "word": "a",
+          "start": 19.425,
+          "end": 19.4625
+        },
+        {
+          "word": "hundred",
+          "start": 19.4625,
+          "end": 19.8875
+        },
+        {
+          "word": "lines",
+          "start": 19.8875,
+          "end": 20.2375
+        },
+        {
+          "word": "of",
+          "start": 20.25,
+          "end": 20.3125
+        },
+        {
+          "word": "hidden",
+          "start": 20.325,
+          "end": 20.5875
+        },
+        {
+          "word": "logic",
+          "start": 20.6,
+          "end": 21.075
+        },
+        {
+          "word": "and",
+          "start": 21.475,
+          "end": 21.55
+        },
+        {
+          "word": "throw",
+          "start": 21.55,
+          "end": 21.8125
+        },
+        {
+          "word": "an",
+          "start": 21.8125,
+          "end": 21.85
+        },
+        {
+          "word": "exception",
+          "start": 21.85,
+          "end": 22.4875
+        },
+        {
+          "word": "that",
+          "start": 22.625,
+          "end": 22.75
+        },
+        {
+          "word": "crashes",
+          "start": 22.75,
+          "end": 23.2
+        },
+        {
+          "word": "your",
+          "start": 23.2,
+          "end": 23.275
+        },
+        {
+          "word": "program",
+          "start": 23.2875,
+          "end": 23.7625
+        },
+        {
+          "word": "And",
+          "start": 24.175,
+          "end": 24.25
+        },
+        {
+          "word": "there",
+          "start": 24.2625,
+          "end": 24.3875
+        },
+        {
+          "word": "is",
+          "start": 24.3875,
+          "end": 24.475
+        },
+        {
+          "word": "not",
+          "start": 24.475,
+          "end": 24.7
+        },
+        {
+          "word": "a",
+          "start": 24.7,
+          "end": 24.75
+        },
+        {
+          "word": "single",
+          "start": 24.7625,
+          "end": 25.175
+        },
+        {
+          "word": "clue",
+          "start": 25.175,
+          "end": 25.7625
+        },
+        {
+          "word": "in",
+          "start": 25.85,
+          "end": 25.9625
+        },
+        {
+          "word": "the",
+          "start": 25.975,
+          "end": 26.05
+        },
+        {
+          "word": "syntax",
+          "start": 26.05,
+          "end": 26.6625
+        },
+        {
+          "word": "telling",
+          "start": 26.675,
+          "end": 26.95
+        },
+        {
+          "word": "you",
+          "start": 26.95,
+          "end": 27.075
+        },
+        {
+          "word": "it",
+          "start": 27.075,
+          "end": 27.1375
+        },
+        {
+          "word": "is",
+          "start": 27.1375,
+          "end": 27.225
+        },
+        {
+          "word": "happening",
+          "start": 27.225,
+          "end": 27.725
+        },
+        {
+          "word": "C++",
+          "start": 28.1375,
+          "end": 28.9375
+        },
+        {
+          "word": "was",
+          "start": 28.9375,
+          "end": 29.1
+        },
+        {
+          "word": "originally",
+          "start": 29.1125,
+          "end": 29.65
+        },
+        {
+          "word": "pitched",
+          "start": 29.6625,
+          "end": 30.225
+        },
+        {
+          "word": "as",
+          "start": 30.5625,
+          "end": 30.6875
+        },
+        {
+          "word": "a",
+          "start": 30.6875,
+          "end": 30.7375
+        },
+        {
+          "word": "better",
+          "start": 30.75,
+          "end": 31.025
+        },
+        {
+          "word": "C",
+          "start": 31.0375,
+          "end": 31.4
+        },
+        {
+          "word": "Yet",
+          "start": 31.8125,
+          "end": 31.95
+        },
+        {
+          "word": "forty",
+          "start": 31.95,
+          "end": 32.2875
+        },
+        {
+          "word": "years",
+          "start": 32.2875,
+          "end": 32.5375
+        },
+        {
+          "word": "later",
+          "start": 32.5375,
+          "end": 32.925
+        },
+        {
+          "word": "Linux",
+          "start": 33.175,
+          "end": 33.725
+        },
+        {
+          "word": "Git",
+          "start": 33.9,
+          "end": 34.2125
+        },
+        {
+          "word": "SQLite",
+          "start": 34.425,
+          "end": 35.15
+        },
+        {
+          "word": "and",
+          "start": 35.425,
+          "end": 35.5125
+        },
+        {
+          "word": "Python",
+          "start": 35.5125,
+          "end": 36.1625
+        },
+        {
+          "word": "still",
+          "start": 36.175,
+          "end": 36.525
+        },
+        {
+          "word": "choose",
+          "start": 36.525,
+          "end": 36.825
+        },
+        {
+          "word": "plain",
+          "start": 36.825,
+          "end": 37.1375
+        },
+        {
+          "word": "C",
+          "start": 37.1375,
+          "end": 37.525
+        },
+        {
+          "word": "Here",
+          "start": 37.9375,
+          "end": 38.0875
+        },
+        {
+          "word": "are",
+          "start": 38.0875,
+          "end": 38.1625
+        },
+        {
+          "word": "the",
+          "start": 38.175,
+          "end": 38.3
+        },
+        {
+          "word": "three",
+          "start": 38.3,
+          "end": 38.7625
+        },
+        {
+          "word": "architectural",
+          "start": 38.7625,
+          "end": 39.4875
+        },
+        {
+          "word": "decisions",
+          "start": 39.4875,
+          "end": 40.0875
+        },
+        {
+          "word": "that",
+          "start": 40.2875,
+          "end": 40.4
+        },
+        {
+          "word": "made",
+          "start": 40.4,
+          "end": 40.5875
+        },
+        {
+          "word": "it",
+          "start": 40.5875,
+          "end": 40.6375
+        },
+        {
+          "word": "impossible",
+          "start": 40.6375,
+          "end": 41.35
+        },
+        {
+          "word": "for",
+          "start": 41.3625,
+          "end": 41.5125
+        },
+        {
+          "word": "C++",
+          "start": 41.5125,
+          "end": 42.6
+        },
+        {
+          "word": "to",
+          "start": 42.9125,
+          "end": 43.0375
+        },
+        {
+          "word": "ever",
+          "start": 43.125,
+          "end": 43.3625
+        },
+        {
+          "word": "replace",
+          "start": 43.3625,
+          "end": 43.8125
+        },
+        {
+          "word": "C",
+          "start": 43.8125,
+          "end": 44.1875
+        }
+      ]
+    },
+    {
+      "id": "02_hidden_control_flow",
+      "badge": "02 \u00b7 REASON 1",
+      "headline": "1. Hidden Control Flow",
+      "filename": "hidden.cpp",
+      "code": "void process(Buffer a, Buffer b) {\n  Buffer c = a + b;\n  send(c);\n}",
+      "narration": "First: invisible work everywhere. In C, what you read on the screen is what executes. In C++, the compiler quietly inserts function calls you never wrote. Pass an object by value, and it fires a copy constructor that may hit the heap. Write an innocent plus sign, and an operator overload can allocate a brand-new buffer. Pass a slightly mismatched type, and a non-explicit constructor silently converts it behind your back. Even a closing curly brace triggers a destructor through RAII. Now, for application code, automatic cleanup is awesome. It prevents whole classes of memory leaks. But if you are writing an OS kernel, a device driver, or hard real-time code, invisible execution means you can no longer trust what a single line costs just by reading it.",
+      "pause_after": 0.4,
+      "start": 44.6775,
+      "speech_duration": 45.8275,
+      "duration": 46.2275,
+      "words": [
+        {
+          "word": "First",
+          "start": 44.7775,
+          "end": 45.3275
+        },
+        {
+          "word": "invisible",
+          "start": 45.6525,
+          "end": 46.165
+        },
+        {
+          "word": "work",
+          "start": 46.1775,
+          "end": 46.3775
+        },
+        {
+          "word": "everywhere",
+          "start": 46.39,
+          "end": 46.89
+        },
+        {
+          "word": "In",
+          "start": 47.2525,
+          "end": 47.465
+        },
+        {
+          "word": "C",
+          "start": 47.4775,
+          "end": 47.865
+        },
+        {
+          "word": "what",
+          "start": 48.015,
+          "end": 48.1525
+        },
+        {
+          "word": "you",
+          "start": 48.165,
+          "end": 48.29
+        },
+        {
+          "word": "read",
+          "start": 48.3025,
+          "end": 48.49
+        },
+        {
+          "word": "on",
+          "start": 48.5025,
+          "end": 48.5775
+        },
+        {
+          "word": "the",
+          "start": 48.59,
+          "end": 48.665
+        },
+        {
+          "word": "screen",
+          "start": 48.6775,
+          "end": 49.04
+        },
+        {
+          "word": "is",
+          "start": 49.0525,
+          "end": 49.1775
+        },
+        {
+          "word": "what",
+          "start": 49.19,
+          "end": 49.3525
+        },
+        {
+          "word": "executes",
+          "start": 49.365,
+          "end": 50.0275
+        },
+        {
+          "word": "In",
+          "start": 50.39,
+          "end": 50.5775
+        },
+        {
+          "word": "C++",
+          "start": 50.59,
+          "end": 51.5525
+        },
+        {
+          "word": "the",
+          "start": 51.7525,
+          "end": 51.8525
+        },
+        {
+          "word": "compiler",
+          "start": 51.865,
+          "end": 52.4025
+        },
+        {
+          "word": "quietly",
+          "start": 52.415,
+          "end": 52.9525
+        },
+        {
+          "word": "inserts",
+          "start": 52.965,
+          "end": 53.365
+        },
+        {
+          "word": "function",
+          "start": 53.3775,
+          "end": 53.765
+        },
+        {
+          "word": "calls",
+          "start": 53.7775,
+          "end": 54.115
+        },
+        {
+          "word": "you",
+          "start": 54.1275,
+          "end": 54.215
+        },
+        {
+          "word": "never",
+          "start": 54.2275,
+          "end": 54.5025
+        },
+        {
+          "word": "wrote",
+          "start": 54.515,
+          "end": 54.8025
+        },
+        {
+          "word": "Pass",
+          "start": 55.165,
+          "end": 55.49
+        },
+        {
+          "word": "an",
+          "start": 55.5025,
+          "end": 55.59
+        },
+        {
+          "word": "object",
+          "start": 55.6025,
+          "end": 56.0525
+        },
+        {
+          "word": "by",
+          "start": 56.065,
+          "end": 56.215
+        },
+        {
+          "word": "value",
+          "start": 56.2275,
+          "end": 56.7275
+        },
+        {
+          "word": "and",
+          "start": 57.0025,
+          "end": 57.1025
+        },
+        {
+          "word": "it",
+          "start": 57.115,
+          "end": 57.2025
+        },
+        {
+          "word": "fires",
+          "start": 57.215,
+          "end": 57.6275
+        },
+        {
+          "word": "a",
+          "start": 57.64,
+          "end": 57.7025
+        },
+        {
+          "word": "copy",
+          "start": 57.715,
+          "end": 58.065
+        },
+        {
+          "word": "constructor",
+          "start": 58.0775,
+          "end": 58.6525
+        },
+        {
+          "word": "that",
+          "start": 58.665,
+          "end": 58.79
+        },
+        {
+          "word": "may",
+          "start": 58.8025,
+          "end": 59.015
+        },
+        {
+          "word": "hit",
+          "start": 59.0275,
+          "end": 59.19
+        },
+        {
+          "word": "the",
+          "start": 59.2025,
+          "end": 59.2775
+        },
+        {
+          "word": "heap",
+          "start": 59.29,
+          "end": 59.64
+        },
+        {
+          "word": "Write",
+          "start": 60.0025,
+          "end": 60.2775
+        },
+        {
+          "word": "an",
+          "start": 60.29,
+          "end": 60.3775
+        },
+        {
+          "word": "innocent",
+          "start": 60.4025,
+          "end": 60.7775
+        },
+        {
+          "word": "plus",
+          "start": 60.79,
+          "end": 61.0525
+        },
+        {
+          "word": "sign",
+          "start": 61.065,
+          "end": 61.465
+        },
+        {
+          "word": "and",
+          "start": 61.84,
+          "end": 61.9275
+        },
+        {
+          "word": "an",
+          "start": 61.94,
+          "end": 62.0275
+        },
+        {
+          "word": "operator",
+          "start": 62.04,
+          "end": 62.5525
+        },
+        {
+          "word": "overload",
+          "start": 62.565,
+          "end": 63.065
+        },
+        {
+          "word": "can",
+          "start": 63.1525,
+          "end": 63.3525
+        },
+        {
+          "word": "allocate",
+          "start": 63.365,
+          "end": 63.84
+        },
+        {
+          "word": "a",
+          "start": 63.8525,
+          "end": 63.89
+        },
+        {
+          "word": "brand-new",
+          "start": 63.9025,
+          "end": 64.3775
+        },
+        {
+          "word": "buffer",
+          "start": 64.39,
+          "end": 64.815
+        },
+        {
+          "word": "Pass",
+          "start": 65.1775,
+          "end": 65.4775
+        },
+        {
+          "word": "a",
+          "start": 65.49,
+          "end": 65.54
+        },
+        {
+          "word": "slightly",
+          "start": 65.5525,
+          "end": 65.965
+        },
+        {
+          "word": "mismatched",
+          "start": 65.9775,
+          "end": 66.465
+        },
+        {
+          "word": "type",
+          "start": 66.4775,
+          "end": 66.8025
+        },
+        {
+          "word": "and",
+          "start": 67.1275,
+          "end": 67.215
+        },
+        {
+          "word": "a",
+          "start": 67.2275,
+          "end": 67.2525
+        },
+        {
+          "word": "non-explicit",
+          "start": 67.265,
+          "end": 68.0025
+        },
+        {
+          "word": "constructor",
+          "start": 68.015,
+          "end": 68.5525
+        },
+        {
+          "word": "silently",
+          "start": 68.565,
+          "end": 69.015
+        },
+        {
+          "word": "converts",
+          "start": 69.0275,
+          "end": 69.5275
+        },
+        {
+          "word": "it",
+          "start": 69.54,
+          "end": 69.615
+        },
+        {
+          "word": "behind",
+          "start": 69.6275,
+          "end": 70.04
+        },
+        {
+          "word": "your",
+          "start": 70.0525,
+          "end": 70.1275
+        },
+        {
+          "word": "back",
+          "start": 70.14,
+          "end": 70.5025
+        },
+        {
+          "word": "Even",
+          "start": 70.865,
+          "end": 71.1525
+        },
+        {
+          "word": "a",
+          "start": 71.165,
+          "end": 71.2275
+        },
+        {
+          "word": "closing",
+          "start": 71.24,
+          "end": 71.665
+        },
+        {
+          "word": "curly",
+          "start": 71.6775,
+          "end": 72.04
+        },
+        {
+          "word": "brace",
+          "start": 72.0525,
+          "end": 72.415
+        },
+        {
+          "word": "triggers",
+          "start": 72.4275,
+          "end": 72.8525
+        },
+        {
+          "word": "a",
+          "start": 72.8775,
+          "end": 72.9275
+        },
+        {
+          "word": "destructor",
+          "start": 72.94,
+          "end": 73.4775
+        },
+        {
+          "word": "through",
+          "start": 73.49,
+          "end": 73.665
+        },
+        {
+          "word": "R",
+          "start": 73.6775,
+          "end": 73.815
+        },
+        {
+          "word": "A",
+          "start": 73.8275,
+          "end": 74.0025
+        },
+        {
+          "word": "I",
+          "start": 74.015,
+          "end": 74.24
+        },
+        {
+          "word": "I",
+          "start": 74.265,
+          "end": 74.5275
+        },
+        {
+          "word": "Now",
+          "start": 74.89,
+          "end": 75.265
+        },
+        {
+          "word": "for",
+          "start": 75.34,
+          "end": 75.4775
+        },
+        {
+          "word": "application",
+          "start": 75.49,
+          "end": 76.09
+        },
+        {
+          "word": "code",
+          "start": 76.1025,
+          "end": 76.4025
+        },
+        {
+          "word": "automatic",
+          "start": 76.7775,
+          "end": 77.19
+        },
+        {
+          "word": "cleanup",
+          "start": 77.2025,
+          "end": 77.6025
+        },
+        {
+          "word": "is",
+          "start": 77.615,
+          "end": 77.74
+        },
+        {
+          "word": "awesome",
+          "start": 77.7525,
+          "end": 78.1275
+        },
+        {
+          "word": "It",
+          "start": 78.49,
+          "end": 78.665
+        },
+        {
+          "word": "prevents",
+          "start": 78.6775,
+          "end": 79.0025
+        },
+        {
+          "word": "whole",
+          "start": 79.015,
+          "end": 79.29
+        },
+        {
+          "word": "classes",
+          "start": 79.3025,
+          "end": 79.79
+        },
+        {
+          "word": "of",
+          "start": 79.8025,
+          "end": 79.865
+        },
+        {
+          "word": "memory",
+          "start": 79.8775,
+          "end": 80.2525
+        },
+        {
+          "word": "leaks",
+          "start": 80.265,
+          "end": 80.6775
+        },
+        {
+          "word": "But",
+          "start": 81.04,
+          "end": 81.2025
+        },
+        {
+          "word": "if",
+          "start": 81.215,
+          "end": 81.315
+        },
+        {
+          "word": "you",
+          "start": 81.3275,
+          "end": 81.415
+        },
+        {
+          "word": "are",
+          "start": 81.4275,
+          "end": 81.54
+        },
+        {
+          "word": "writing",
+          "start": 81.5525,
+          "end": 81.865
+        },
+        {
+          "word": "an",
+          "start": 81.8775,
+          "end": 81.9525
+        },
+        {
+          "word": "OS",
+          "start": 81.965,
+          "end": 82.2525
+        },
+        {
+          "word": "kernel",
+          "start": 82.265,
+          "end": 82.6775
+        },
+        {
+          "word": "a",
+          "start": 82.99,
+          "end": 83.015
+        },
+        {
+          "word": "device",
+          "start": 83.0275,
+          "end": 83.39
+        },
+        {
+          "word": "driver",
+          "start": 83.4025,
+          "end": 83.865
+        },
+        {
+          "word": "or",
+          "start": 84.0025,
+          "end": 84.115
+        },
+        {
+          "word": "hard",
+          "start": 84.1275,
+          "end": 84.4775
+        },
+        {
+          "word": "real-time",
+          "start": 84.49,
+          "end": 84.99
+        },
+        {
+          "word": "code",
+          "start": 85.0025,
+          "end": 85.315
+        },
+        {
+          "word": "invisible",
+          "start": 85.59,
+          "end": 86.14
+        },
+        {
+          "word": "execution",
+          "start": 86.1525,
+          "end": 86.715
+        },
+        {
+          "word": "means",
+          "start": 86.74,
+          "end": 87.015
+        },
+        {
+          "word": "you",
+          "start": 87.0275,
+          "end": 87.09
+        },
+        {
+          "word": "can",
+          "start": 87.1025,
+          "end": 87.2275
+        },
+        {
+          "word": "no",
+          "start": 87.24,
+          "end": 87.4525
+        },
+        {
+          "word": "longer",
+          "start": 87.465,
+          "end": 87.8775
+        },
+        {
+          "word": "trust",
+          "start": 87.89,
+          "end": 88.24
+        },
+        {
+          "word": "what",
+          "start": 88.2525,
+          "end": 88.34
+        },
+        {
+          "word": "a",
+          "start": 88.3525,
+          "end": 88.39
+        },
+        {
+          "word": "single",
+          "start": 88.4025,
+          "end": 88.8025
+        },
+        {
+          "word": "line",
+          "start": 88.815,
+          "end": 89.0525
+        },
+        {
+          "word": "costs",
+          "start": 89.065,
+          "end": 89.4525
+        },
+        {
+          "word": "just",
+          "start": 89.465,
+          "end": 89.6525
+        },
+        {
+          "word": "by",
+          "start": 89.665,
+          "end": 89.8025
+        },
+        {
+          "word": "reading",
+          "start": 89.815,
+          "end": 90.2275
+        },
+        {
+          "word": "it",
+          "start": 90.24,
+          "end": 90.365
+        }
+      ]
+    },
+    {
+      "id": "03_header_tax",
+      "badge": "03 \u00b7 REASON 2",
+      "headline": "2. The Header Copy-Paste Tax",
+      "filename": "main.cpp",
+      "code": "#include <vector>\n#include <string>\n#include <iostream>",
+      "narration": "Second: the header copy-paste tax. When you write include vector in C++, the preprocessor literally pastes tens of thousands of lines of template definitions straight into your file before the compiler even starts. Now multiply that by fifty .cpp files in a real project. Because C++ compiles each translation unit independently, the compiler parses those exact same headers from scratch, over and over again. A small codebase quietly expands into millions of preprocessed lines, turning quick rebuilds into coffee breaks. C++20 introduced Modules to finally fix this \u2014 yet years later, build systems, compilers, and third-party libraries still have not fully aligned on shipping them.",
+      "pause_after": 0.4,
+      "start": 90.905,
+      "speech_duration": 42.6025,
+      "duration": 43.0025,
+      "words": [
+        {
+          "word": "Second",
+          "start": 91.005,
+          "end": 91.5175
+        },
+        {
+          "word": "the",
+          "start": 91.8425,
+          "end": 91.905
+        },
+        {
+          "word": "header",
+          "start": 91.9175,
+          "end": 92.1425
+        },
+        {
+          "word": "copy-paste",
+          "start": 92.155,
+          "end": 92.7675
+        },
+        {
+          "word": "tax",
+          "start": 92.78,
+          "end": 93.28
+        },
+        {
+          "word": "When",
+          "start": 93.6425,
+          "end": 93.855
+        },
+        {
+          "word": "you",
+          "start": 93.8675,
+          "end": 93.955
+        },
+        {
+          "word": "write",
+          "start": 93.9675,
+          "end": 94.155
+        },
+        {
+          "word": "include",
+          "start": 94.1675,
+          "end": 94.555
+        },
+        {
+          "word": "vector",
+          "start": 94.5675,
+          "end": 94.8675
+        },
+        {
+          "word": "in",
+          "start": 94.88,
+          "end": 95.005
+        },
+        {
+          "word": "C++",
+          "start": 95.0175,
+          "end": 96.005
+        },
+        {
+          "word": "the",
+          "start": 96.18,
+          "end": 96.28
+        },
+        {
+          "word": "preprocessor",
+          "start": 96.2925,
+          "end": 97.08
+        },
+        {
+          "word": "literally",
+          "start": 97.0925,
+          "end": 97.53
+        },
+        {
+          "word": "pastes",
+          "start": 97.5425,
+          "end": 97.98
+        },
+        {
+          "word": "tens",
+          "start": 97.9925,
+          "end": 98.2925
+        },
+        {
+          "word": "of",
+          "start": 98.305,
+          "end": 98.3925
+        },
+        {
+          "word": "thousands",
+          "start": 98.405,
+          "end": 98.8925
+        },
+        {
+          "word": "of",
+          "start": 98.905,
+          "end": 99.005
+        },
+        {
+          "word": "lines",
+          "start": 99.0175,
+          "end": 99.4175
+        },
+        {
+          "word": "of",
+          "start": 99.43,
+          "end": 99.53
+        },
+        {
+          "word": "template",
+          "start": 99.5425,
+          "end": 99.9425
+        },
+        {
+          "word": "definitions",
+          "start": 99.955,
+          "end": 100.555
+        },
+        {
+          "word": "straight",
+          "start": 100.5675,
+          "end": 100.9175
+        },
+        {
+          "word": "into",
+          "start": 100.93,
+          "end": 101.13
+        },
+        {
+          "word": "your",
+          "start": 101.1425,
+          "end": 101.2675
+        },
+        {
+          "word": "file",
+          "start": 101.28,
+          "end": 101.7175
+        },
+        {
+          "word": "before",
+          "start": 101.7175,
+          "end": 102.055
+        },
+        {
+          "word": "the",
+          "start": 102.0675,
+          "end": 102.1425
+        },
+        {
+          "word": "compiler",
+          "start": 102.155,
+          "end": 102.7675
+        },
+        {
+          "word": "even",
+          "start": 102.8175,
+          "end": 103.0425
+        },
+        {
+          "word": "starts",
+          "start": 103.055,
+          "end": 103.5925
+        },
+        {
+          "word": "Now",
+          "start": 103.955,
+          "end": 104.205
+        },
+        {
+          "word": "multiply",
+          "start": 104.2175,
+          "end": 104.755
+        },
+        {
+          "word": "that",
+          "start": 104.7675,
+          "end": 104.905
+        },
+        {
+          "word": "by",
+          "start": 104.9175,
+          "end": 105.0675
+        },
+        {
+          "word": "fifty",
+          "start": 105.08,
+          "end": 105.4675
+        },
+        {
+          "word": ".",
+          "start": 105.48,
+          "end": 105.7175
+        },
+        {
+          "word": "cpp",
+          "start": 105.73,
+          "end": 106.38
+        },
+        {
+          "word": "files",
+          "start": 106.3925,
+          "end": 106.83
+        },
+        {
+          "word": "in",
+          "start": 106.8425,
+          "end": 106.905
+        },
+        {
+          "word": "a",
+          "start": 106.9175,
+          "end": 106.955
+        },
+        {
+          "word": "real",
+          "start": 106.9675,
+          "end": 107.2425
+        },
+        {
+          "word": "project",
+          "start": 107.255,
+          "end": 107.855
+        },
+        {
+          "word": "Because",
+          "start": 108.2175,
+          "end": 108.58
+        },
+        {
+          "word": "C++",
+          "start": 108.5925,
+          "end": 109.38
+        },
+        {
+          "word": "compiles",
+          "start": 109.3925,
+          "end": 109.905
+        },
+        {
+          "word": "each",
+          "start": 109.93,
+          "end": 110.08
+        },
+        {
+          "word": "translation",
+          "start": 110.0925,
+          "end": 110.7425
+        },
+        {
+          "word": "unit",
+          "start": 110.755,
+          "end": 111.0425
+        },
+        {
+          "word": "independently",
+          "start": 111.055,
+          "end": 111.705
+        },
+        {
+          "word": "the",
+          "start": 111.98,
+          "end": 112.0675
+        },
+        {
+          "word": "compiler",
+          "start": 112.08,
+          "end": 112.5675
+        },
+        {
+          "word": "parses",
+          "start": 112.58,
+          "end": 112.98
+        },
+        {
+          "word": "those",
+          "start": 112.9925,
+          "end": 113.155
+        },
+        {
+          "word": "exact",
+          "start": 113.1675,
+          "end": 113.6175
+        },
+        {
+          "word": "same",
+          "start": 113.63,
+          "end": 113.9175
+        },
+        {
+          "word": "headers",
+          "start": 113.93,
+          "end": 114.2425
+        },
+        {
+          "word": "from",
+          "start": 114.255,
+          "end": 114.405
+        },
+        {
+          "word": "scratch",
+          "start": 114.4175,
+          "end": 114.88
+        },
+        {
+          "word": "over",
+          "start": 115.2175,
+          "end": 115.555
+        },
+        {
+          "word": "and",
+          "start": 115.5925,
+          "end": 115.7175
+        },
+        {
+          "word": "over",
+          "start": 115.73,
+          "end": 115.9675
+        },
+        {
+          "word": "again",
+          "start": 115.98,
+          "end": 116.3175
+        },
+        {
+          "word": "A",
+          "start": 116.68,
+          "end": 116.8425
+        },
+        {
+          "word": "small",
+          "start": 116.855,
+          "end": 117.155
+        },
+        {
+          "word": "codebase",
+          "start": 117.1675,
+          "end": 117.655
+        },
+        {
+          "word": "quietly",
+          "start": 117.6675,
+          "end": 118.13
+        },
+        {
+          "word": "expands",
+          "start": 118.1425,
+          "end": 118.605
+        },
+        {
+          "word": "into",
+          "start": 118.6175,
+          "end": 118.7925
+        },
+        {
+          "word": "millions",
+          "start": 118.805,
+          "end": 119.2675
+        },
+        {
+          "word": "of",
+          "start": 119.28,
+          "end": 119.3675
+        },
+        {
+          "word": "preprocessed",
+          "start": 119.38,
+          "end": 120.1425
+        },
+        {
+          "word": "lines",
+          "start": 120.155,
+          "end": 120.555
+        },
+        {
+          "word": "turning",
+          "start": 120.7925,
+          "end": 121.08
+        },
+        {
+          "word": "quick",
+          "start": 121.0925,
+          "end": 121.3675
+        },
+        {
+          "word": "rebuilds",
+          "start": 121.38,
+          "end": 121.8425
+        },
+        {
+          "word": "into",
+          "start": 121.855,
+          "end": 122.0175
+        },
+        {
+          "word": "coffee",
+          "start": 122.03,
+          "end": 122.405
+        },
+        {
+          "word": "breaks",
+          "start": 122.4175,
+          "end": 122.88
+        },
+        {
+          "word": "C",
+          "start": 123.2425,
+          "end": 123.53
+        },
+        {
+          "word": "plus",
+          "start": 123.5425,
+          "end": 123.8175
+        },
+        {
+          "word": "plus",
+          "start": 123.83,
+          "end": 124.105
+        },
+        {
+          "word": "twenty",
+          "start": 124.1175,
+          "end": 124.4175
+        },
+        {
+          "word": "introduced",
+          "start": 124.43,
+          "end": 124.9175
+        },
+        {
+          "word": "Modules",
+          "start": 124.93,
+          "end": 125.405
+        },
+        {
+          "word": "to",
+          "start": 125.4175,
+          "end": 125.5175
+        },
+        {
+          "word": "finally",
+          "start": 125.53,
+          "end": 125.93
+        },
+        {
+          "word": "fix",
+          "start": 125.9425,
+          "end": 126.2425
+        },
+        {
+          "word": "this",
+          "start": 126.255,
+          "end": 126.5925
+        },
+        {
+          "word": "yet",
+          "start": 126.93,
+          "end": 127.0675
+        },
+        {
+          "word": "years",
+          "start": 127.08,
+          "end": 127.305
+        },
+        {
+          "word": "later",
+          "start": 127.3175,
+          "end": 127.68
+        },
+        {
+          "word": "build",
+          "start": 128.03,
+          "end": 128.28
+        },
+        {
+          "word": "systems",
+          "start": 128.2925,
+          "end": 128.88
+        },
+        {
+          "word": "compilers",
+          "start": 128.98,
+          "end": 129.705
+        },
+        {
+          "word": "and",
+          "start": 129.93,
+          "end": 130.055
+        },
+        {
+          "word": "third-party",
+          "start": 130.0675,
+          "end": 130.6425
+        },
+        {
+          "word": "libraries",
+          "start": 130.655,
+          "end": 131.2175
+        },
+        {
+          "word": "still",
+          "start": 131.23,
+          "end": 131.505
+        },
+        {
+          "word": "have",
+          "start": 131.5175,
+          "end": 131.705
+        },
+        {
+          "word": "not",
+          "start": 131.7175,
+          "end": 131.98
+        },
+        {
+          "word": "fully",
+          "start": 131.9925,
+          "end": 132.3175
+        },
+        {
+          "word": "aligned",
+          "start": 132.33,
+          "end": 132.73
+        },
+        {
+          "word": "on",
+          "start": 132.7425,
+          "end": 132.83
+        },
+        {
+          "word": "shipping",
+          "start": 132.8425,
+          "end": 133.1925
+        },
+        {
+          "word": "them",
+          "start": 133.205,
+          "end": 133.3675
+        }
+      ]
+    },
+    {
+      "id": "04_no_stable_abi",
+      "badge": "04 \u00b7 REASON 3",
+      "headline": "3. No Stable ABI",
+      "filename": "abi.cpp",
+      "code": "extern \"C\" int add(int a, int b);",
+      "narration": "Third: C++ has no universal, stable ABI. Because C++ supports function overloading and templates, compilers have to invent mangled symbol names to tell functions apart. A clean add function turns into _Z3addii on GCC and Clang, and a completely different mangled string on MSVC. Change your compiler, standard library, or even a build flag, and compiled binaries stop talking to each other. Want to call a C++ library from Python, Rust, Zig, or Go? You have to wrap it in extern C just to escape C++'s own ABI. C remains the universal bridge of computing because its calling convention actually stays put.",
+      "pause_after": 0.4,
+      "start": 133.9075,
+      "speech_duration": 45.965,
+      "duration": 46.365,
+      "words": [
+        {
+          "word": "Third",
+          "start": 134.0575,
+          "end": 134.3825
+        },
+        {
+          "word": "C++",
+          "start": 134.82,
+          "end": 135.545
+        },
+        {
+          "word": "has",
+          "start": 135.545,
+          "end": 135.745
+        },
+        {
+          "word": "no",
+          "start": 135.745,
+          "end": 136.0575
+        },
+        {
+          "word": "universal",
+          "start": 136.0575,
+          "end": 136.6825
+        },
+        {
+          "word": "stable",
+          "start": 137.0575,
+          "end": 137.42
+        },
+        {
+          "word": "A",
+          "start": 137.42,
+          "end": 137.495
+        },
+        {
+          "word": "B",
+          "start": 137.5075,
+          "end": 137.7575
+        },
+        {
+          "word": "I",
+          "start": 137.7575,
+          "end": 138.07
+        },
+        {
+          "word": "Because",
+          "start": 138.4825,
+          "end": 138.8325
+        },
+        {
+          "word": "C++",
+          "start": 138.845,
+          "end": 139.795
+        },
+        {
+          "word": "supports",
+          "start": 139.9075,
+          "end": 140.395
+        },
+        {
+          "word": "function",
+          "start": 140.4075,
+          "end": 141.02
+        },
+        {
+          "word": "overloading",
+          "start": 141.17,
+          "end": 141.9825
+        },
+        {
+          "word": "and",
+          "start": 141.995,
+          "end": 142.1075
+        },
+        {
+          "word": "templates",
+          "start": 142.1075,
+          "end": 142.82
+        },
+        {
+          "word": "compilers",
+          "start": 143.0575,
+          "end": 143.6075
+        },
+        {
+          "word": "have",
+          "start": 143.6075,
+          "end": 143.745
+        },
+        {
+          "word": "to",
+          "start": 143.745,
+          "end": 143.8325
+        },
+        {
+          "word": "invent",
+          "start": 143.8325,
+          "end": 144.2325
+        },
+        {
+          "word": "mangled",
+          "start": 144.2325,
+          "end": 144.6825
+        },
+        {
+          "word": "symbol",
+          "start": 144.695,
+          "end": 145.0075
+        },
+        {
+          "word": "names",
+          "start": 145.0075,
+          "end": 145.4325
+        },
+        {
+          "word": "to",
+          "start": 145.445,
+          "end": 145.5325
+        },
+        {
+          "word": "tell",
+          "start": 145.5325,
+          "end": 145.7825
+        },
+        {
+          "word": "functions",
+          "start": 145.795,
+          "end": 146.195
+        },
+        {
+          "word": "apart",
+          "start": 146.195,
+          "end": 146.6075
+        },
+        {
+          "word": "A",
+          "start": 146.9825,
+          "end": 147.045
+        },
+        {
+          "word": "clean",
+          "start": 147.045,
+          "end": 147.3325
+        },
+        {
+          "word": "add",
+          "start": 147.345,
+          "end": 147.5325
+        },
+        {
+          "word": "function",
+          "start": 147.545,
+          "end": 148.045
+        },
+        {
+          "word": "turns",
+          "start": 148.0575,
+          "end": 148.4075
+        },
+        {
+          "word": "into",
+          "start": 148.4075,
+          "end": 148.5825
+        },
+        {
+          "word": "underscore",
+          "start": 148.595,
+          "end": 149.0825
+        },
+        {
+          "word": "Z",
+          "start": 149.0825,
+          "end": 149.295
+        },
+        {
+          "word": "three",
+          "start": 149.4075,
+          "end": 149.77
+        },
+        {
+          "word": "add",
+          "start": 149.8325,
+          "end": 150.045
+        },
+        {
+          "word": "i",
+          "start": 150.12,
+          "end": 150.4825
+        },
+        {
+          "word": "i",
+          "start": 150.5825,
+          "end": 150.9325
+        },
+        {
+          "word": "on",
+          "start": 150.945,
+          "end": 151.1075
+        },
+        {
+          "word": "G",
+          "start": 151.12,
+          "end": 151.32
+        },
+        {
+          "word": "C",
+          "start": 151.32,
+          "end": 151.545
+        },
+        {
+          "word": "C",
+          "start": 151.545,
+          "end": 151.92
+        },
+        {
+          "word": "and",
+          "start": 151.92,
+          "end": 152.0325
+        },
+        {
+          "word": "Clang",
+          "start": 152.045,
+          "end": 152.5825
+        },
+        {
+          "word": "and",
+          "start": 153.045,
+          "end": 153.12
+        },
+        {
+          "word": "a",
+          "start": 153.12,
+          "end": 153.17
+        },
+        {
+          "word": "completely",
+          "start": 153.1825,
+          "end": 153.745
+        },
+        {
+          "word": "different",
+          "start": 153.8325,
+          "end": 154.17
+        },
+        {
+          "word": "mangled",
+          "start": 154.17,
+          "end": 154.52
+        },
+        {
+          "word": "string",
+          "start": 154.5325,
+          "end": 154.9575
+        },
+        {
+          "word": "on",
+          "start": 155.12,
+          "end": 155.295
+        },
+        {
+          "word": "M",
+          "start": 155.4575,
+          "end": 155.5825
+        },
+        {
+          "word": "S",
+          "start": 155.695,
+          "end": 155.8825
+        },
+        {
+          "word": "V",
+          "start": 155.895,
+          "end": 156.0575
+        },
+        {
+          "word": "C",
+          "start": 156.0575,
+          "end": 156.4575
+        },
+        {
+          "word": "Change",
+          "start": 157.02,
+          "end": 157.3075
+        },
+        {
+          "word": "your",
+          "start": 157.32,
+          "end": 157.3825
+        },
+        {
+          "word": "compiler",
+          "start": 157.395,
+          "end": 157.92
+        },
+        {
+          "word": "standard",
+          "start": 158.145,
+          "end": 158.495
+        },
+        {
+          "word": "library",
+          "start": 158.495,
+          "end": 159.1325
+        },
+        {
+          "word": "or",
+          "start": 159.3825,
+          "end": 159.52
+        },
+        {
+          "word": "even",
+          "start": 159.6575,
+          "end": 159.8325
+        },
+        {
+          "word": "a",
+          "start": 159.8325,
+          "end": 159.8825
+        },
+        {
+          "word": "build",
+          "start": 159.8825,
+          "end": 160.1825
+        },
+        {
+          "word": "flag",
+          "start": 160.1825,
+          "end": 160.6325
+        },
+        {
+          "word": "and",
+          "start": 161.045,
+          "end": 161.1075
+        },
+        {
+          "word": "compiled",
+          "start": 161.1075,
+          "end": 161.6325
+        },
+        {
+          "word": "binaries",
+          "start": 161.645,
+          "end": 162.045
+        },
+        {
+          "word": "stop",
+          "start": 162.0575,
+          "end": 162.32
+        },
+        {
+          "word": "talking",
+          "start": 162.32,
+          "end": 162.6325
+        },
+        {
+          "word": "to",
+          "start": 162.645,
+          "end": 162.695
+        },
+        {
+          "word": "each",
+          "start": 162.695,
+          "end": 162.845
+        },
+        {
+          "word": "other",
+          "start": 162.845,
+          "end": 163.145
+        },
+        {
+          "word": "Want",
+          "start": 163.545,
+          "end": 163.645
+        },
+        {
+          "word": "to",
+          "start": 163.645,
+          "end": 163.6825
+        },
+        {
+          "word": "call",
+          "start": 163.695,
+          "end": 163.895
+        },
+        {
+          "word": "a",
+          "start": 163.895,
+          "end": 163.945
+        },
+        {
+          "word": "C++",
+          "start": 163.945,
+          "end": 164.7575
+        },
+        {
+          "word": "library",
+          "start": 164.7575,
+          "end": 165.2075
+        },
+        {
+          "word": "from",
+          "start": 165.22,
+          "end": 165.3825
+        },
+        {
+          "word": "Python",
+          "start": 165.3825,
+          "end": 165.995
+        },
+        {
+          "word": "Rust",
+          "start": 166.37,
+          "end": 166.845
+        },
+        {
+          "word": "Zig",
+          "start": 167.0825,
+          "end": 167.595
+        },
+        {
+          "word": "or",
+          "start": 167.8575,
+          "end": 167.9825
+        },
+        {
+          "word": "Go",
+          "start": 167.9825,
+          "end": 168.3325
+        },
+        {
+          "word": "You",
+          "start": 168.745,
+          "end": 168.8075
+        },
+        {
+          "word": "have",
+          "start": 168.8075,
+          "end": 168.945
+        },
+        {
+          "word": "to",
+          "start": 168.9575,
+          "end": 169.045
+        },
+        {
+          "word": "wrap",
+          "start": 169.0575,
+          "end": 169.32
+        },
+        {
+          "word": "it",
+          "start": 169.32,
+          "end": 169.3825
+        },
+        {
+          "word": "in",
+          "start": 169.3825,
+          "end": 169.4575
+        },
+        {
+          "word": "extern",
+          "start": 169.47,
+          "end": 169.97
+        },
+        {
+          "word": "C",
+          "start": 169.9825,
+          "end": 170.4825
+        },
+        {
+          "word": "just",
+          "start": 170.645,
+          "end": 170.87
+        },
+        {
+          "word": "to",
+          "start": 170.87,
+          "end": 170.97
+        },
+        {
+          "word": "escape",
+          "start": 170.97,
+          "end": 171.4825
+        },
+        {
+          "word": "C++",
+          "start": 171.495,
+          "end": 172.5825
+        },
+        {
+          "word": "s",
+          "start": 172.595,
+          "end": 172.7825
+        },
+        {
+          "word": "own",
+          "start": 172.945,
+          "end": 173.27
+        },
+        {
+          "word": "A",
+          "start": 173.42,
+          "end": 173.545
+        },
+        {
+          "word": "B",
+          "start": 173.5575,
+          "end": 173.8825
+        },
+        {
+          "word": "I",
+          "start": 173.895,
+          "end": 174.2575
+        },
+        {
+          "word": "C",
+          "start": 174.77,
+          "end": 175.0075
+        },
+        {
+          "word": "remains",
+          "start": 175.0075,
+          "end": 175.3825
+        },
+        {
+          "word": "the",
+          "start": 175.3825,
+          "end": 175.445
+        },
+        {
+          "word": "universal",
+          "start": 175.445,
+          "end": 176.045
+        },
+        {
+          "word": "bridge",
+          "start": 176.045,
+          "end": 176.395
+        },
+        {
+          "word": "of",
+          "start": 176.4075,
+          "end": 176.47
+        },
+        {
+          "word": "computing",
+          "start": 176.47,
+          "end": 176.9825
+        },
+        {
+          "word": "because",
+          "start": 177.145,
+          "end": 177.4325
+        },
+        {
+          "word": "its",
+          "start": 177.4325,
+          "end": 177.5325
+        },
+        {
+          "word": "calling",
+          "start": 177.545,
+          "end": 177.92
+        },
+        {
+          "word": "convention",
+          "start": 177.92,
+          "end": 178.5075
+        },
+        {
+          "word": "actually",
+          "start": 178.645,
+          "end": 178.9825
+        },
+        {
+          "word": "stays",
+          "start": 178.995,
+          "end": 179.3575
+        },
+        {
+          "word": "put",
+          "start": 179.3575,
+          "end": 179.7325
+        }
+      ]
+    },
+    {
+      "id": "05_subsets_cpp26",
+      "badge": "05 \u00b7 THE RESULT",
+      "headline": "A Language of Subsets",
+      "filename": "subsets.txt",
+      "code": "// Google: -fno-exceptions\n// Games: Custom STL\n// Embedded: -fno-rtti",
+      "narration": "Put those three together, and almost nobody uses all of C++. Google's style guide bans exceptions. Game studios swap out the standard library. Embedded teams turn off both exceptions and RTTI. Meanwhile, the standard keeps growing \u2014 C++26 adds reflection, contracts, and even more complexity on top of a two-thousand-page specification. Every company ends up maintaining its own private dialect of C++, while C stays one small language a single engineer can still hold in their head.",
+      "pause_after": 0.4,
+      "start": 180.2725,
+      "speech_duration": 35.7775,
+      "duration": 36.1775,
+      "words": [
+        {
+          "word": "Put",
+          "start": 180.385,
+          "end": 180.535
+        },
+        {
+          "word": "those",
+          "start": 180.535,
+          "end": 180.785
+        },
+        {
+          "word": "three",
+          "start": 180.785,
+          "end": 181.1975
+        },
+        {
+          "word": "together",
+          "start": 181.1975,
+          "end": 181.71
+        },
+        {
+          "word": "and",
+          "start": 181.985,
+          "end": 182.0975
+        },
+        {
+          "word": "almost",
+          "start": 182.26,
+          "end": 182.6225
+        },
+        {
+          "word": "nobody",
+          "start": 182.635,
+          "end": 183.11
+        },
+        {
+          "word": "uses",
+          "start": 183.1225,
+          "end": 183.51
+        },
+        {
+          "word": "all",
+          "start": 183.5225,
+          "end": 183.81
+        },
+        {
+          "word": "of",
+          "start": 183.8225,
+          "end": 183.8975
+        },
+        {
+          "word": "C++",
+          "start": 183.8975,
+          "end": 184.96
+        },
+        {
+          "word": "Google's",
+          "start": 185.3725,
+          "end": 185.6975
+        },
+        {
+          "word": "style",
+          "start": 185.71,
+          "end": 186.26
+        },
+        {
+          "word": "guide",
+          "start": 186.36,
+          "end": 186.7225
+        },
+        {
+          "word": "bans",
+          "start": 186.7225,
+          "end": 186.9975
+        },
+        {
+          "word": "exceptions",
+          "start": 186.9975,
+          "end": 187.785
+        },
+        {
+          "word": "Game",
+          "start": 188.1975,
+          "end": 188.4725
+        },
+        {
+          "word": "studios",
+          "start": 188.4725,
+          "end": 189.035
+        },
+        {
+          "word": "swap",
+          "start": 189.0475,
+          "end": 189.41
+        },
+        {
+          "word": "out",
+          "start": 189.4225,
+          "end": 189.535
+        },
+        {
+          "word": "the",
+          "start": 189.5475,
+          "end": 189.61
+        },
+        {
+          "word": "standard",
+          "start": 189.6225,
+          "end": 189.9975
+        },
+        {
+          "word": "library",
+          "start": 189.9975,
+          "end": 190.61
+        },
+        {
+          "word": "Embedded",
+          "start": 191.01,
+          "end": 191.3975
+        },
+        {
+          "word": "teams",
+          "start": 191.3975,
+          "end": 191.96
+        },
+        {
+          "word": "turn",
+          "start": 192.035,
+          "end": 192.26
+        },
+        {
+          "word": "off",
+          "start": 192.26,
+          "end": 192.4725
+        },
+        {
+          "word": "both",
+          "start": 192.485,
+          "end": 192.6975
+        },
+        {
+          "word": "exceptions",
+          "start": 192.6975,
+          "end": 193.41
+        },
+        {
+          "word": "and",
+          "start": 193.6225,
+          "end": 193.8975
+        },
+        {
+          "word": "R",
+          "start": 194.01,
+          "end": 194.1475
+        },
+        {
+          "word": "T",
+          "start": 194.16,
+          "end": 194.435
+        },
+        {
+          "word": "T",
+          "start": 194.435,
+          "end": 194.7475
+        },
+        {
+          "word": "I",
+          "start": 194.76,
+          "end": 195.085
+        },
+        {
+          "word": "Meanwhile",
+          "start": 195.485,
+          "end": 196.11
+        },
+        {
+          "word": "the",
+          "start": 196.36,
+          "end": 196.46
+        },
+        {
+          "word": "standard",
+          "start": 196.46,
+          "end": 196.9725
+        },
+        {
+          "word": "keeps",
+          "start": 196.985,
+          "end": 197.335
+        },
+        {
+          "word": "growing",
+          "start": 197.335,
+          "end": 197.835
+        },
+        {
+          "word": "C",
+          "start": 198.3475,
+          "end": 198.56
+        },
+        {
+          "word": "plus",
+          "start": 198.56,
+          "end": 198.835
+        },
+        {
+          "word": "plus",
+          "start": 198.8475,
+          "end": 199.16
+        },
+        {
+          "word": "twenty-six",
+          "start": 199.16,
+          "end": 199.8725
+        },
+        {
+          "word": "adds",
+          "start": 199.96,
+          "end": 200.2475
+        },
+        {
+          "word": "reflection",
+          "start": 200.26,
+          "end": 200.8975
+        },
+        {
+          "word": "contracts",
+          "start": 201.0975,
+          "end": 201.9225
+        },
+        {
+          "word": "and",
+          "start": 202.135,
+          "end": 202.2725
+        },
+        {
+          "word": "even",
+          "start": 202.36,
+          "end": 202.5475
+        },
+        {
+          "word": "more",
+          "start": 202.5475,
+          "end": 202.7475
+        },
+        {
+          "word": "complexity",
+          "start": 202.7475,
+          "end": 203.5225
+        },
+        {
+          "word": "on",
+          "start": 203.6475,
+          "end": 203.8225
+        },
+        {
+          "word": "top",
+          "start": 203.835,
+          "end": 204.26
+        },
+        {
+          "word": "of",
+          "start": 204.4475,
+          "end": 204.5225
+        },
+        {
+          "word": "a",
+          "start": 204.535,
+          "end": 204.5975
+        },
+        {
+          "word": "two-thousand-page",
+          "start": 204.5975,
+          "end": 205.4725
+        },
+        {
+          "word": "specification",
+          "start": 205.4725,
+          "end": 206.285
+        },
+        {
+          "word": "Every",
+          "start": 206.66,
+          "end": 206.8975
+        },
+        {
+          "word": "company",
+          "start": 206.8975,
+          "end": 207.4725
+        },
+        {
+          "word": "ends",
+          "start": 207.635,
+          "end": 207.835
+        },
+        {
+          "word": "up",
+          "start": 207.835,
+          "end": 207.9475
+        },
+        {
+          "word": "maintaining",
+          "start": 207.96,
+          "end": 208.5475
+        },
+        {
+          "word": "its",
+          "start": 208.5475,
+          "end": 208.71
+        },
+        {
+          "word": "own",
+          "start": 208.8475,
+          "end": 209.1475
+        },
+        {
+          "word": "private",
+          "start": 209.2225,
+          "end": 209.6975
+        },
+        {
+          "word": "dialect",
+          "start": 209.6975,
+          "end": 210.235
+        },
+        {
+          "word": "of",
+          "start": 210.235,
+          "end": 210.2975
+        },
+        {
+          "word": "C++",
+          "start": 210.31,
+          "end": 211.485
+        },
+        {
+          "word": "while",
+          "start": 211.885,
+          "end": 212.035
+        },
+        {
+          "word": "C",
+          "start": 212.035,
+          "end": 212.185
+        },
+        {
+          "word": "stays",
+          "start": 212.1975,
+          "end": 212.5225
+        },
+        {
+          "word": "one",
+          "start": 212.5225,
+          "end": 212.835
+        },
+        {
+          "word": "small",
+          "start": 212.835,
+          "end": 213.135
+        },
+        {
+          "word": "language",
+          "start": 213.135,
+          "end": 213.535
+        },
+        {
+          "word": "a",
+          "start": 213.61,
+          "end": 213.635
+        },
+        {
+          "word": "single",
+          "start": 213.6475,
+          "end": 214.0725
+        },
+        {
+          "word": "engineer",
+          "start": 214.0725,
+          "end": 214.6475
+        },
+        {
+          "word": "can",
+          "start": 214.7475,
+          "end": 214.8725
+        },
+        {
+          "word": "still",
+          "start": 214.8725,
+          "end": 215.1475
+        },
+        {
+          "word": "hold",
+          "start": 215.1475,
+          "end": 215.3725
+        },
+        {
+          "word": "in",
+          "start": 215.3725,
+          "end": 215.4225
+        },
+        {
+          "word": "their",
+          "start": 215.4225,
+          "end": 215.5475
+        },
+        {
+          "word": "head",
+          "start": 215.5475,
+          "end": 215.91
+        }
+      ]
+    },
+    {
+      "id": "06_outro_bridge",
+      "badge": "06 \u00b7 UP NEXT",
+      "headline": "Up Next",
+      "filename": "next.py",
+      "code": "re.match(r'(a+)+$', 'a' * 30 + '!')",
+      "narration": "C++ is still a monster when you need zero-cost abstractions \u2014 browsers, game engines, and trading systems run on it for a reason. It just stopped being a better C a long time ago. Next, watch how a single twelve-character Python regex can freeze an entire production server in under a second.",
+      "pause_after": 0.8,
+      "start": 216.45,
+      "speech_duration": 19.215,
+      "duration": 20.015,
+      "words": [
+        {
+          "word": "C++",
+          "start": 216.55,
+          "end": 217.4625
+        },
+        {
+          "word": "is",
+          "start": 217.5625,
+          "end": 217.675
+        },
+        {
+          "word": "still",
+          "start": 217.675,
+          "end": 217.9125
+        },
+        {
+          "word": "a",
+          "start": 217.9125,
+          "end": 217.95
+        },
+        {
+          "word": "monster",
+          "start": 217.95,
+          "end": 218.5625
+        },
+        {
+          "word": "when",
+          "start": 218.5625,
+          "end": 218.6875
+        },
+        {
+          "word": "you",
+          "start": 218.6875,
+          "end": 218.8
+        },
+        {
+          "word": "need",
+          "start": 218.8,
+          "end": 219.225
+        },
+        {
+          "word": "zero-cost",
+          "start": 219.35,
+          "end": 220.2
+        },
+        {
+          "word": "abstractions",
+          "start": 220.2125,
+          "end": 221.1625
+        },
+        {
+          "word": "browsers",
+          "start": 221.3625,
+          "end": 222.125
+        },
+        {
+          "word": "game",
+          "start": 222.3125,
+          "end": 222.5625
+        },
+        {
+          "word": "engines",
+          "start": 222.5625,
+          "end": 223.1375
+        },
+        {
+          "word": "and",
+          "start": 223.3,
+          "end": 223.4
+        },
+        {
+          "word": "trading",
+          "start": 223.4125,
+          "end": 223.775
+        },
+        {
+          "word": "systems",
+          "start": 223.7875,
+          "end": 224.175
+        },
+        {
+          "word": "run",
+          "start": 224.175,
+          "end": 224.4375
+        },
+        {
+          "word": "on",
+          "start": 224.4375,
+          "end": 224.5625
+        },
+        {
+          "word": "it",
+          "start": 224.5625,
+          "end": 224.6375
+        },
+        {
+          "word": "for",
+          "start": 224.65,
+          "end": 224.8375
+        },
+        {
+          "word": "a",
+          "start": 224.85,
+          "end": 224.8875
+        },
+        {
+          "word": "reason",
+          "start": 224.9,
+          "end": 225.3
+        },
+        {
+          "word": "It",
+          "start": 225.7125,
+          "end": 225.7625
+        },
+        {
+          "word": "just",
+          "start": 225.7625,
+          "end": 225.9125
+        },
+        {
+          "word": "stopped",
+          "start": 225.925,
+          "end": 226.225
+        },
+        {
+          "word": "being",
+          "start": 226.225,
+          "end": 226.4125
+        },
+        {
+          "word": "a",
+          "start": 226.4125,
+          "end": 226.45
+        },
+        {
+          "word": "better",
+          "start": 226.45,
+          "end": 226.6875
+        },
+        {
+          "word": "C",
+          "start": 226.6875,
+          "end": 227.1875
+        },
+        {
+          "word": "a",
+          "start": 227.325,
+          "end": 227.35
+        },
+        {
+          "word": "long",
+          "start": 227.35,
+          "end": 227.65
+        },
+        {
+          "word": "time",
+          "start": 227.6625,
+          "end": 227.925
+        },
+        {
+          "word": "ago",
+          "start": 227.9375,
+          "end": 228.3
+        },
+        {
+          "word": "Next",
+          "start": 228.6875,
+          "end": 229.1375
+        },
+        {
+          "word": "watch",
+          "start": 229.3875,
+          "end": 229.6375
+        },
+        {
+          "word": "how",
+          "start": 229.6375,
+          "end": 229.7875
+        },
+        {
+          "word": "a",
+          "start": 229.7875,
+          "end": 229.8375
+        },
+        {
+          "word": "single",
+          "start": 229.8375,
+          "end": 230.275
+        },
+        {
+          "word": "twelve-character",
+          "start": 230.275,
+          "end": 230.95
+        },
+        {
+          "word": "Python",
+          "start": 230.95,
+          "end": 231.525
+        },
+        {
+          "word": "regex",
+          "start": 231.525,
+          "end": 232.05
+        },
+        {
+          "word": "can",
+          "start": 232.225,
+          "end": 232.3875
+        },
+        {
+          "word": "freeze",
+          "start": 232.4,
+          "end": 232.9625
+        },
+        {
+          "word": "an",
+          "start": 233.025,
+          "end": 233.1125
+        },
+        {
+          "word": "entire",
+          "start": 233.125,
+          "end": 233.625
+        },
+        {
+          "word": "production",
+          "start": 233.6375,
+          "end": 234.075
+        },
+        {
+          "word": "server",
+          "start": 234.075,
+          "end": 234.5
+        },
+        {
+          "word": "in",
+          "start": 234.7,
+          "end": 234.7875
+        },
+        {
+          "word": "under",
+          "start": 234.8,
+          "end": 235.0125
+        },
+        {
+          "word": "a",
+          "start": 235.025,
+          "end": 235.0625
+        },
+        {
+          "word": "second",
+          "start": 235.075,
+          "end": 235.525
+        }
+      ]
+    }
+  ],
+  "captions": [
+    {
+      "text": "Look at this single line of",
+      "start": 0.0875,
+      "end": 1.2125,
+      "words": [
+        {
+          "word": "Look",
+          "start": 0.0875,
+          "end": 0.225
+        },
+        {
+          "word": "at",
+          "start": 0.225,
+          "end": 0.3125
+        },
+        {
+          "word": "this",
+          "start": 0.3125,
+          "end": 0.475
+        },
+        {
+          "word": "single",
+          "start": 0.475,
+          "end": 0.8625
+        },
+        {
+          "word": "line",
+          "start": 0.8625,
+          "end": 1.125
+        },
+        {
+          "word": "of",
+          "start": 1.125,
+          "end": 1.2125
+        }
+      ]
+    },
+    {
+      "text": "code a equals b In C",
+      "start": 1.2125,
+      "end": 4.0875,
+      "words": [
+        {
+          "word": "code",
+          "start": 1.2125,
+          "end": 1.65
+        },
+        {
+          "word": "a",
+          "start": 2.1125,
+          "end": 2.175
+        },
+        {
+          "word": "equals",
+          "start": 2.3125,
+          "end": 2.675
+        },
+        {
+          "word": "b",
+          "start": 2.6875,
+          "end": 3.025
+        },
+        {
+          "word": "In",
+          "start": 3.4125,
+          "end": 3.55
+        },
+        {
+          "word": "C",
+          "start": 3.55,
+          "end": 4.0875
+        }
+      ]
+    },
+    {
+      "text": "you know exactly what the CPU",
+      "start": 4.3875,
+      "end": 5.9875,
+      "words": [
+        {
+          "word": "you",
+          "start": 4.3875,
+          "end": 4.475
+        },
+        {
+          "word": "know",
+          "start": 4.4875,
+          "end": 4.625
+        },
+        {
+          "word": "exactly",
+          "start": 4.6375,
+          "end": 5.175
+        },
+        {
+          "word": "what",
+          "start": 5.175,
+          "end": 5.3
+        },
+        {
+          "word": "the",
+          "start": 5.3,
+          "end": 5.3625
+        },
+        {
+          "word": "CPU",
+          "start": 5.3625,
+          "end": 5.9875
+        }
+      ]
+    },
+    {
+      "text": "is about to do copy a",
+      "start": 5.9875,
+      "end": 7.675,
+      "words": [
+        {
+          "word": "is",
+          "start": 5.9875,
+          "end": 6.1
+        },
+        {
+          "word": "about",
+          "start": 6.1,
+          "end": 6.3375
+        },
+        {
+          "word": "to",
+          "start": 6.35,
+          "end": 6.4
+        },
+        {
+          "word": "do",
+          "start": 6.4125,
+          "end": 6.7625
+        },
+        {
+          "word": "copy",
+          "start": 7.275,
+          "end": 7.6125
+        },
+        {
+          "word": "a",
+          "start": 7.6125,
+          "end": 7.675
+        }
+      ]
+    },
+    {
+      "text": "few bytes from b into a",
+      "start": 7.6875,
+      "end": 9.2125,
+      "words": [
+        {
+          "word": "few",
+          "start": 7.6875,
+          "end": 7.975
+        },
+        {
+          "word": "bytes",
+          "start": 7.975,
+          "end": 8.275
+        },
+        {
+          "word": "from",
+          "start": 8.275,
+          "end": 8.4
+        },
+        {
+          "word": "b",
+          "start": 8.4,
+          "end": 8.6125
+        },
+        {
+          "word": "into",
+          "start": 8.625,
+          "end": 8.9375
+        },
+        {
+          "word": "a",
+          "start": 9.1,
+          "end": 9.2125
+        }
+      ]
+    },
+    {
+      "text": "Simple predictable zero surprises In C++",
+      "start": 9.8375,
+      "end": 14.375,
+      "words": [
+        {
+          "word": "Simple",
+          "start": 9.8375,
+          "end": 10.4375
+        },
+        {
+          "word": "predictable",
+          "start": 10.6125,
+          "end": 11.275
+        },
+        {
+          "word": "zero",
+          "start": 11.7125,
+          "end": 12.0
+        },
+        {
+          "word": "surprises",
+          "start": 12.0,
+          "end": 12.7875
+        },
+        {
+          "word": "In",
+          "start": 13.175,
+          "end": 13.3
+        },
+        {
+          "word": "C++",
+          "start": 13.3125,
+          "end": 14.375
+        }
+      ]
+    },
+    {
+      "text": "that exact same line can allocate",
+      "start": 14.6375,
+      "end": 16.675,
+      "words": [
+        {
+          "word": "that",
+          "start": 14.6375,
+          "end": 14.775
+        },
+        {
+          "word": "exact",
+          "start": 14.775,
+          "end": 15.2
+        },
+        {
+          "word": "same",
+          "start": 15.2,
+          "end": 15.575
+        },
+        {
+          "word": "line",
+          "start": 15.575,
+          "end": 15.9875
+        },
+        {
+          "word": "can",
+          "start": 16.0,
+          "end": 16.2
+        },
+        {
+          "word": "allocate",
+          "start": 16.2125,
+          "end": 16.675
+        }
+      ]
+    },
+    {
+      "text": "memory on the heap lock a",
+      "start": 16.6875,
+      "end": 18.2,
+      "words": [
+        {
+          "word": "memory",
+          "start": 16.6875,
+          "end": 17.0625
+        },
+        {
+          "word": "on",
+          "start": 17.075,
+          "end": 17.1625
+        },
+        {
+          "word": "the",
+          "start": 17.175,
+          "end": 17.225
+        },
+        {
+          "word": "heap",
+          "start": 17.225,
+          "end": 17.65
+        },
+        {
+          "word": "lock",
+          "start": 17.925,
+          "end": 18.15
+        },
+        {
+          "word": "a",
+          "start": 18.15,
+          "end": 18.2
+        }
+      ]
+    },
+    {
+      "text": "mutex run a hundred lines of",
+      "start": 18.2,
+      "end": 20.3125,
+      "words": [
+        {
+          "word": "mutex",
+          "start": 18.2,
+          "end": 19.0125
+        },
+        {
+          "word": "run",
+          "start": 19.275,
+          "end": 19.425
+        },
+        {
+          "word": "a",
+          "start": 19.425,
+          "end": 19.4625
+        },
+        {
+          "word": "hundred",
+          "start": 19.4625,
+          "end": 19.8875
+        },
+        {
+          "word": "lines",
+          "start": 19.8875,
+          "end": 20.2375
+        },
+        {
+          "word": "of",
+          "start": 20.25,
+          "end": 20.3125
+        }
+      ]
+    },
+    {
+      "text": "hidden logic and throw an exception",
+      "start": 20.325,
+      "end": 22.4875,
+      "words": [
+        {
+          "word": "hidden",
+          "start": 20.325,
+          "end": 20.5875
+        },
+        {
+          "word": "logic",
+          "start": 20.6,
+          "end": 21.075
+        },
+        {
+          "word": "and",
+          "start": 21.475,
+          "end": 21.55
+        },
+        {
+          "word": "throw",
+          "start": 21.55,
+          "end": 21.8125
+        },
+        {
+          "word": "an",
+          "start": 21.8125,
+          "end": 21.85
+        },
+        {
+          "word": "exception",
+          "start": 21.85,
+          "end": 22.4875
+        }
+      ]
+    },
+    {
+      "text": "that crashes your program And there",
+      "start": 22.625,
+      "end": 24.3875,
+      "words": [
+        {
+          "word": "that",
+          "start": 22.625,
+          "end": 22.75
+        },
+        {
+          "word": "crashes",
+          "start": 22.75,
+          "end": 23.2
+        },
+        {
+          "word": "your",
+          "start": 23.2,
+          "end": 23.275
+        },
+        {
+          "word": "program",
+          "start": 23.2875,
+          "end": 23.7625
+        },
+        {
+          "word": "And",
+          "start": 24.175,
+          "end": 24.25
+        },
+        {
+          "word": "there",
+          "start": 24.2625,
+          "end": 24.3875
+        }
+      ]
+    },
+    {
+      "text": "is not a single clue in",
+      "start": 24.3875,
+      "end": 25.9625,
+      "words": [
+        {
+          "word": "is",
+          "start": 24.3875,
+          "end": 24.475
+        },
+        {
+          "word": "not",
+          "start": 24.475,
+          "end": 24.7
+        },
+        {
+          "word": "a",
+          "start": 24.7,
+          "end": 24.75
+        },
+        {
+          "word": "single",
+          "start": 24.7625,
+          "end": 25.175
+        },
+        {
+          "word": "clue",
+          "start": 25.175,
+          "end": 25.7625
+        },
+        {
+          "word": "in",
+          "start": 25.85,
+          "end": 25.9625
+        }
+      ]
+    },
+    {
+      "text": "the syntax telling you it is",
+      "start": 25.975,
+      "end": 27.225,
+      "words": [
+        {
+          "word": "the",
+          "start": 25.975,
+          "end": 26.05
+        },
+        {
+          "word": "syntax",
+          "start": 26.05,
+          "end": 26.6625
+        },
+        {
+          "word": "telling",
+          "start": 26.675,
+          "end": 26.95
+        },
+        {
+          "word": "you",
+          "start": 26.95,
+          "end": 27.075
+        },
+        {
+          "word": "it",
+          "start": 27.075,
+          "end": 27.1375
+        },
+        {
+          "word": "is",
+          "start": 27.1375,
+          "end": 27.225
+        }
+      ]
+    },
+    {
+      "text": "happening C++ was originally pitched as",
+      "start": 27.225,
+      "end": 30.6875,
+      "words": [
+        {
+          "word": "happening",
+          "start": 27.225,
+          "end": 27.725
+        },
+        {
+          "word": "C++",
+          "start": 28.1375,
+          "end": 28.9375
+        },
+        {
+          "word": "was",
+          "start": 28.9375,
+          "end": 29.1
+        },
+        {
+          "word": "originally",
+          "start": 29.1125,
+          "end": 29.65
+        },
+        {
+          "word": "pitched",
+          "start": 29.6625,
+          "end": 30.225
+        },
+        {
+          "word": "as",
+          "start": 30.5625,
+          "end": 30.6875
+        }
+      ]
+    },
+    {
+      "text": "a better C Yet forty years",
+      "start": 30.6875,
+      "end": 32.5375,
+      "words": [
+        {
+          "word": "a",
+          "start": 30.6875,
+          "end": 30.7375
+        },
+        {
+          "word": "better",
+          "start": 30.75,
+          "end": 31.025
+        },
+        {
+          "word": "C",
+          "start": 31.0375,
+          "end": 31.4
+        },
+        {
+          "word": "Yet",
+          "start": 31.8125,
+          "end": 31.95
+        },
+        {
+          "word": "forty",
+          "start": 31.95,
+          "end": 32.2875
+        },
+        {
+          "word": "years",
+          "start": 32.2875,
+          "end": 32.5375
+        }
+      ]
+    },
+    {
+      "text": "later Linux Git SQLite and Python",
+      "start": 32.5375,
+      "end": 36.1625,
+      "words": [
+        {
+          "word": "later",
+          "start": 32.5375,
+          "end": 32.925
+        },
+        {
+          "word": "Linux",
+          "start": 33.175,
+          "end": 33.725
+        },
+        {
+          "word": "Git",
+          "start": 33.9,
+          "end": 34.2125
+        },
+        {
+          "word": "SQLite",
+          "start": 34.425,
+          "end": 35.15
+        },
+        {
+          "word": "and",
+          "start": 35.425,
+          "end": 35.5125
+        },
+        {
+          "word": "Python",
+          "start": 35.5125,
+          "end": 36.1625
+        }
+      ]
+    },
+    {
+      "text": "still choose plain C Here are",
+      "start": 36.175,
+      "end": 38.1625,
+      "words": [
+        {
+          "word": "still",
+          "start": 36.175,
+          "end": 36.525
+        },
+        {
+          "word": "choose",
+          "start": 36.525,
+          "end": 36.825
+        },
+        {
+          "word": "plain",
+          "start": 36.825,
+          "end": 37.1375
+        },
+        {
+          "word": "C",
+          "start": 37.1375,
+          "end": 37.525
+        },
+        {
+          "word": "Here",
+          "start": 37.9375,
+          "end": 38.0875
+        },
+        {
+          "word": "are",
+          "start": 38.0875,
+          "end": 38.1625
+        }
+      ]
+    },
+    {
+      "text": "the three architectural decisions that made",
+      "start": 38.175,
+      "end": 40.5875,
+      "words": [
+        {
+          "word": "the",
+          "start": 38.175,
+          "end": 38.3
+        },
+        {
+          "word": "three",
+          "start": 38.3,
+          "end": 38.7625
+        },
+        {
+          "word": "architectural",
+          "start": 38.7625,
+          "end": 39.4875
+        },
+        {
+          "word": "decisions",
+          "start": 39.4875,
+          "end": 40.0875
+        },
+        {
+          "word": "that",
+          "start": 40.2875,
+          "end": 40.4
+        },
+        {
+          "word": "made",
+          "start": 40.4,
+          "end": 40.5875
+        }
+      ]
+    },
+    {
+      "text": "it impossible for C++ to ever",
+      "start": 40.5875,
+      "end": 43.3625,
+      "words": [
+        {
+          "word": "it",
+          "start": 40.5875,
+          "end": 40.6375
+        },
+        {
+          "word": "impossible",
+          "start": 40.6375,
+          "end": 41.35
+        },
+        {
+          "word": "for",
+          "start": 41.3625,
+          "end": 41.5125
+        },
+        {
+          "word": "C++",
+          "start": 41.5125,
+          "end": 42.6
+        },
+        {
+          "word": "to",
+          "start": 42.9125,
+          "end": 43.0375
+        },
+        {
+          "word": "ever",
+          "start": 43.125,
+          "end": 43.3625
+        }
+      ]
+    },
+    {
+      "text": "replace C First invisible work everywhere",
+      "start": 43.3625,
+      "end": 46.89,
+      "words": [
+        {
+          "word": "replace",
+          "start": 43.3625,
+          "end": 43.8125
+        },
+        {
+          "word": "C",
+          "start": 43.8125,
+          "end": 44.1875
+        },
+        {
+          "word": "First",
+          "start": 44.7775,
+          "end": 45.3275
+        },
+        {
+          "word": "invisible",
+          "start": 45.6525,
+          "end": 46.165
+        },
+        {
+          "word": "work",
+          "start": 46.1775,
+          "end": 46.3775
+        },
+        {
+          "word": "everywhere",
+          "start": 46.39,
+          "end": 46.89
+        }
+      ]
+    },
+    {
+      "text": "In C what you read on",
+      "start": 47.2525,
+      "end": 48.5775,
+      "words": [
+        {
+          "word": "In",
+          "start": 47.2525,
+          "end": 47.465
+        },
+        {
+          "word": "C",
+          "start": 47.4775,
+          "end": 47.865
+        },
+        {
+          "word": "what",
+          "start": 48.015,
+          "end": 48.1525
+        },
+        {
+          "word": "you",
+          "start": 48.165,
+          "end": 48.29
+        },
+        {
+          "word": "read",
+          "start": 48.3025,
+          "end": 48.49
+        },
+        {
+          "word": "on",
+          "start": 48.5025,
+          "end": 48.5775
+        }
+      ]
+    },
+    {
+      "text": "the screen is what executes In",
+      "start": 48.59,
+      "end": 50.5775,
+      "words": [
+        {
+          "word": "the",
+          "start": 48.59,
+          "end": 48.665
+        },
+        {
+          "word": "screen",
+          "start": 48.6775,
+          "end": 49.04
+        },
+        {
+          "word": "is",
+          "start": 49.0525,
+          "end": 49.1775
+        },
+        {
+          "word": "what",
+          "start": 49.19,
+          "end": 49.3525
+        },
+        {
+          "word": "executes",
+          "start": 49.365,
+          "end": 50.0275
+        },
+        {
+          "word": "In",
+          "start": 50.39,
+          "end": 50.5775
+        }
+      ]
+    },
+    {
+      "text": "C++ the compiler quietly inserts function",
+      "start": 50.59,
+      "end": 53.765,
+      "words": [
+        {
+          "word": "C++",
+          "start": 50.59,
+          "end": 51.5525
+        },
+        {
+          "word": "the",
+          "start": 51.7525,
+          "end": 51.8525
+        },
+        {
+          "word": "compiler",
+          "start": 51.865,
+          "end": 52.4025
+        },
+        {
+          "word": "quietly",
+          "start": 52.415,
+          "end": 52.9525
+        },
+        {
+          "word": "inserts",
+          "start": 52.965,
+          "end": 53.365
+        },
+        {
+          "word": "function",
+          "start": 53.3775,
+          "end": 53.765
+        }
+      ]
+    },
+    {
+      "text": "calls you never wrote Pass an",
+      "start": 53.7775,
+      "end": 55.59,
+      "words": [
+        {
+          "word": "calls",
+          "start": 53.7775,
+          "end": 54.115
+        },
+        {
+          "word": "you",
+          "start": 54.1275,
+          "end": 54.215
+        },
+        {
+          "word": "never",
+          "start": 54.2275,
+          "end": 54.5025
+        },
+        {
+          "word": "wrote",
+          "start": 54.515,
+          "end": 54.8025
+        },
+        {
+          "word": "Pass",
+          "start": 55.165,
+          "end": 55.49
+        },
+        {
+          "word": "an",
+          "start": 55.5025,
+          "end": 55.59
+        }
+      ]
+    },
+    {
+      "text": "object by value and it fires",
+      "start": 55.6025,
+      "end": 57.6275,
+      "words": [
+        {
+          "word": "object",
+          "start": 55.6025,
+          "end": 56.0525
+        },
+        {
+          "word": "by",
+          "start": 56.065,
+          "end": 56.215
+        },
+        {
+          "word": "value",
+          "start": 56.2275,
+          "end": 56.7275
+        },
+        {
+          "word": "and",
+          "start": 57.0025,
+          "end": 57.1025
+        },
+        {
+          "word": "it",
+          "start": 57.115,
+          "end": 57.2025
+        },
+        {
+          "word": "fires",
+          "start": 57.215,
+          "end": 57.6275
+        }
+      ]
+    },
+    {
+      "text": "a copy constructor that may hit",
+      "start": 57.64,
+      "end": 59.19,
+      "words": [
+        {
+          "word": "a",
+          "start": 57.64,
+          "end": 57.7025
+        },
+        {
+          "word": "copy",
+          "start": 57.715,
+          "end": 58.065
+        },
+        {
+          "word": "constructor",
+          "start": 58.0775,
+          "end": 58.6525
+        },
+        {
+          "word": "that",
+          "start": 58.665,
+          "end": 58.79
+        },
+        {
+          "word": "may",
+          "start": 58.8025,
+          "end": 59.015
+        },
+        {
+          "word": "hit",
+          "start": 59.0275,
+          "end": 59.19
+        }
+      ]
+    },
+    {
+      "text": "the heap Write an innocent plus",
+      "start": 59.2025,
+      "end": 61.0525,
+      "words": [
+        {
+          "word": "the",
+          "start": 59.2025,
+          "end": 59.2775
+        },
+        {
+          "word": "heap",
+          "start": 59.29,
+          "end": 59.64
+        },
+        {
+          "word": "Write",
+          "start": 60.0025,
+          "end": 60.2775
+        },
+        {
+          "word": "an",
+          "start": 60.29,
+          "end": 60.3775
+        },
+        {
+          "word": "innocent",
+          "start": 60.4025,
+          "end": 60.7775
+        },
+        {
+          "word": "plus",
+          "start": 60.79,
+          "end": 61.0525
+        }
+      ]
+    },
+    {
+      "text": "sign and an operator overload can",
+      "start": 61.065,
+      "end": 63.3525,
+      "words": [
+        {
+          "word": "sign",
+          "start": 61.065,
+          "end": 61.465
+        },
+        {
+          "word": "and",
+          "start": 61.84,
+          "end": 61.9275
+        },
+        {
+          "word": "an",
+          "start": 61.94,
+          "end": 62.0275
+        },
+        {
+          "word": "operator",
+          "start": 62.04,
+          "end": 62.5525
+        },
+        {
+          "word": "overload",
+          "start": 62.565,
+          "end": 63.065
+        },
+        {
+          "word": "can",
+          "start": 63.1525,
+          "end": 63.3525
+        }
+      ]
+    },
+    {
+      "text": "allocate a brand-new buffer Pass a",
+      "start": 63.365,
+      "end": 65.54,
+      "words": [
+        {
+          "word": "allocate",
+          "start": 63.365,
+          "end": 63.84
+        },
+        {
+          "word": "a",
+          "start": 63.8525,
+          "end": 63.89
+        },
+        {
+          "word": "brand-new",
+          "start": 63.9025,
+          "end": 64.3775
+        },
+        {
+          "word": "buffer",
+          "start": 64.39,
+          "end": 64.815
+        },
+        {
+          "word": "Pass",
+          "start": 65.1775,
+          "end": 65.4775
+        },
+        {
+          "word": "a",
+          "start": 65.49,
+          "end": 65.54
+        }
+      ]
+    },
+    {
+      "text": "slightly mismatched type and a non-explicit",
+      "start": 65.5525,
+      "end": 68.0025,
+      "words": [
+        {
+          "word": "slightly",
+          "start": 65.5525,
+          "end": 65.965
+        },
+        {
+          "word": "mismatched",
+          "start": 65.9775,
+          "end": 66.465
+        },
+        {
+          "word": "type",
+          "start": 66.4775,
+          "end": 66.8025
+        },
+        {
+          "word": "and",
+          "start": 67.1275,
+          "end": 67.215
+        },
+        {
+          "word": "a",
+          "start": 67.2275,
+          "end": 67.2525
+        },
+        {
+          "word": "non-explicit",
+          "start": 67.265,
+          "end": 68.0025
+        }
+      ]
+    },
+    {
+      "text": "constructor silently converts it behind your",
+      "start": 68.015,
+      "end": 70.1275,
+      "words": [
+        {
+          "word": "constructor",
+          "start": 68.015,
+          "end": 68.5525
+        },
+        {
+          "word": "silently",
+          "start": 68.565,
+          "end": 69.015
+        },
+        {
+          "word": "converts",
+          "start": 69.0275,
+          "end": 69.5275
+        },
+        {
+          "word": "it",
+          "start": 69.54,
+          "end": 69.615
+        },
+        {
+          "word": "behind",
+          "start": 69.6275,
+          "end": 70.04
+        },
+        {
+          "word": "your",
+          "start": 70.0525,
+          "end": 70.1275
+        }
+      ]
+    },
+    {
+      "text": "back Even a closing curly brace",
+      "start": 70.14,
+      "end": 72.415,
+      "words": [
+        {
+          "word": "back",
+          "start": 70.14,
+          "end": 70.5025
+        },
+        {
+          "word": "Even",
+          "start": 70.865,
+          "end": 71.1525
+        },
+        {
+          "word": "a",
+          "start": 71.165,
+          "end": 71.2275
+        },
+        {
+          "word": "closing",
+          "start": 71.24,
+          "end": 71.665
+        },
+        {
+          "word": "curly",
+          "start": 71.6775,
+          "end": 72.04
+        },
+        {
+          "word": "brace",
+          "start": 72.0525,
+          "end": 72.415
+        }
+      ]
+    },
+    {
+      "text": "triggers a destructor through R A",
+      "start": 72.4275,
+      "end": 74.0025,
+      "words": [
+        {
+          "word": "triggers",
+          "start": 72.4275,
+          "end": 72.8525
+        },
+        {
+          "word": "a",
+          "start": 72.8775,
+          "end": 72.9275
+        },
+        {
+          "word": "destructor",
+          "start": 72.94,
+          "end": 73.4775
+        },
+        {
+          "word": "through",
+          "start": 73.49,
+          "end": 73.665
+        },
+        {
+          "word": "R",
+          "start": 73.6775,
+          "end": 73.815
+        },
+        {
+          "word": "A",
+          "start": 73.8275,
+          "end": 74.0025
+        }
+      ]
+    },
+    {
+      "text": "I I Now for application code",
+      "start": 74.015,
+      "end": 76.4025,
+      "words": [
+        {
+          "word": "I",
+          "start": 74.015,
+          "end": 74.24
+        },
+        {
+          "word": "I",
+          "start": 74.265,
+          "end": 74.5275
+        },
+        {
+          "word": "Now",
+          "start": 74.89,
+          "end": 75.265
+        },
+        {
+          "word": "for",
+          "start": 75.34,
+          "end": 75.4775
+        },
+        {
+          "word": "application",
+          "start": 75.49,
+          "end": 76.09
+        },
+        {
+          "word": "code",
+          "start": 76.1025,
+          "end": 76.4025
+        }
+      ]
+    },
+    {
+      "text": "automatic cleanup is awesome It prevents",
+      "start": 76.7775,
+      "end": 79.0025,
+      "words": [
+        {
+          "word": "automatic",
+          "start": 76.7775,
+          "end": 77.19
+        },
+        {
+          "word": "cleanup",
+          "start": 77.2025,
+          "end": 77.6025
+        },
+        {
+          "word": "is",
+          "start": 77.615,
+          "end": 77.74
+        },
+        {
+          "word": "awesome",
+          "start": 77.7525,
+          "end": 78.1275
+        },
+        {
+          "word": "It",
+          "start": 78.49,
+          "end": 78.665
+        },
+        {
+          "word": "prevents",
+          "start": 78.6775,
+          "end": 79.0025
+        }
+      ]
+    },
+    {
+      "text": "whole classes of memory leaks But",
+      "start": 79.015,
+      "end": 81.2025,
+      "words": [
+        {
+          "word": "whole",
+          "start": 79.015,
+          "end": 79.29
+        },
+        {
+          "word": "classes",
+          "start": 79.3025,
+          "end": 79.79
+        },
+        {
+          "word": "of",
+          "start": 79.8025,
+          "end": 79.865
+        },
+        {
+          "word": "memory",
+          "start": 79.8775,
+          "end": 80.2525
+        },
+        {
+          "word": "leaks",
+          "start": 80.265,
+          "end": 80.6775
+        },
+        {
+          "word": "But",
+          "start": 81.04,
+          "end": 81.2025
+        }
+      ]
+    },
+    {
+      "text": "if you are writing an OS",
+      "start": 81.215,
+      "end": 82.2525,
+      "words": [
+        {
+          "word": "if",
+          "start": 81.215,
+          "end": 81.315
+        },
+        {
+          "word": "you",
+          "start": 81.3275,
+          "end": 81.415
+        },
+        {
+          "word": "are",
+          "start": 81.4275,
+          "end": 81.54
+        },
+        {
+          "word": "writing",
+          "start": 81.5525,
+          "end": 81.865
+        },
+        {
+          "word": "an",
+          "start": 81.8775,
+          "end": 81.9525
+        },
+        {
+          "word": "OS",
+          "start": 81.965,
+          "end": 82.2525
+        }
+      ]
+    },
+    {
+      "text": "kernel a device driver or hard",
+      "start": 82.265,
+      "end": 84.4775,
+      "words": [
+        {
+          "word": "kernel",
+          "start": 82.265,
+          "end": 82.6775
+        },
+        {
+          "word": "a",
+          "start": 82.99,
+          "end": 83.015
+        },
+        {
+          "word": "device",
+          "start": 83.0275,
+          "end": 83.39
+        },
+        {
+          "word": "driver",
+          "start": 83.4025,
+          "end": 83.865
+        },
+        {
+          "word": "or",
+          "start": 84.0025,
+          "end": 84.115
+        },
+        {
+          "word": "hard",
+          "start": 84.1275,
+          "end": 84.4775
+        }
+      ]
+    },
+    {
+      "text": "real-time code invisible execution means you",
+      "start": 84.49,
+      "end": 87.09,
+      "words": [
+        {
+          "word": "real-time",
+          "start": 84.49,
+          "end": 84.99
+        },
+        {
+          "word": "code",
+          "start": 85.0025,
+          "end": 85.315
+        },
+        {
+          "word": "invisible",
+          "start": 85.59,
+          "end": 86.14
+        },
+        {
+          "word": "execution",
+          "start": 86.1525,
+          "end": 86.715
+        },
+        {
+          "word": "means",
+          "start": 86.74,
+          "end": 87.015
+        },
+        {
+          "word": "you",
+          "start": 87.0275,
+          "end": 87.09
+        }
+      ]
+    },
+    {
+      "text": "can no longer trust what a",
+      "start": 87.1025,
+      "end": 88.39,
+      "words": [
+        {
+          "word": "can",
+          "start": 87.1025,
+          "end": 87.2275
+        },
+        {
+          "word": "no",
+          "start": 87.24,
+          "end": 87.4525
+        },
+        {
+          "word": "longer",
+          "start": 87.465,
+          "end": 87.8775
+        },
+        {
+          "word": "trust",
+          "start": 87.89,
+          "end": 88.24
+        },
+        {
+          "word": "what",
+          "start": 88.2525,
+          "end": 88.34
+        },
+        {
+          "word": "a",
+          "start": 88.3525,
+          "end": 88.39
+        }
+      ]
+    },
+    {
+      "text": "single line costs just by reading",
+      "start": 88.4025,
+      "end": 90.2275,
+      "words": [
+        {
+          "word": "single",
+          "start": 88.4025,
+          "end": 88.8025
+        },
+        {
+          "word": "line",
+          "start": 88.815,
+          "end": 89.0525
+        },
+        {
+          "word": "costs",
+          "start": 89.065,
+          "end": 89.4525
+        },
+        {
+          "word": "just",
+          "start": 89.465,
+          "end": 89.6525
+        },
+        {
+          "word": "by",
+          "start": 89.665,
+          "end": 89.8025
+        },
+        {
+          "word": "reading",
+          "start": 89.815,
+          "end": 90.2275
+        }
+      ]
+    },
+    {
+      "text": "it Second the header copy-paste tax",
+      "start": 90.24,
+      "end": 93.28,
+      "words": [
+        {
+          "word": "it",
+          "start": 90.24,
+          "end": 90.365
+        },
+        {
+          "word": "Second",
+          "start": 91.005,
+          "end": 91.5175
+        },
+        {
+          "word": "the",
+          "start": 91.8425,
+          "end": 91.905
+        },
+        {
+          "word": "header",
+          "start": 91.9175,
+          "end": 92.1425
+        },
+        {
+          "word": "copy-paste",
+          "start": 92.155,
+          "end": 92.7675
+        },
+        {
+          "word": "tax",
+          "start": 92.78,
+          "end": 93.28
+        }
+      ]
+    },
+    {
+      "text": "When you write include vector in",
+      "start": 93.6425,
+      "end": 95.005,
+      "words": [
+        {
+          "word": "When",
+          "start": 93.6425,
+          "end": 93.855
+        },
+        {
+          "word": "you",
+          "start": 93.8675,
+          "end": 93.955
+        },
+        {
+          "word": "write",
+          "start": 93.9675,
+          "end": 94.155
+        },
+        {
+          "word": "include",
+          "start": 94.1675,
+          "end": 94.555
+        },
+        {
+          "word": "vector",
+          "start": 94.5675,
+          "end": 94.8675
+        },
+        {
+          "word": "in",
+          "start": 94.88,
+          "end": 95.005
+        }
+      ]
+    },
+    {
+      "text": "C++ the preprocessor literally pastes tens",
+      "start": 95.0175,
+      "end": 98.2925,
+      "words": [
+        {
+          "word": "C++",
+          "start": 95.0175,
+          "end": 96.005
+        },
+        {
+          "word": "the",
+          "start": 96.18,
+          "end": 96.28
+        },
+        {
+          "word": "preprocessor",
+          "start": 96.2925,
+          "end": 97.08
+        },
+        {
+          "word": "literally",
+          "start": 97.0925,
+          "end": 97.53
+        },
+        {
+          "word": "pastes",
+          "start": 97.5425,
+          "end": 97.98
+        },
+        {
+          "word": "tens",
+          "start": 97.9925,
+          "end": 98.2925
+        }
+      ]
+    },
+    {
+      "text": "of thousands of lines of template",
+      "start": 98.305,
+      "end": 99.9425,
+      "words": [
+        {
+          "word": "of",
+          "start": 98.305,
+          "end": 98.3925
+        },
+        {
+          "word": "thousands",
+          "start": 98.405,
+          "end": 98.8925
+        },
+        {
+          "word": "of",
+          "start": 98.905,
+          "end": 99.005
+        },
+        {
+          "word": "lines",
+          "start": 99.0175,
+          "end": 99.4175
+        },
+        {
+          "word": "of",
+          "start": 99.43,
+          "end": 99.53
+        },
+        {
+          "word": "template",
+          "start": 99.5425,
+          "end": 99.9425
+        }
+      ]
+    },
+    {
+      "text": "definitions straight into your file before",
+      "start": 99.955,
+      "end": 102.055,
+      "words": [
+        {
+          "word": "definitions",
+          "start": 99.955,
+          "end": 100.555
+        },
+        {
+          "word": "straight",
+          "start": 100.5675,
+          "end": 100.9175
+        },
+        {
+          "word": "into",
+          "start": 100.93,
+          "end": 101.13
+        },
+        {
+          "word": "your",
+          "start": 101.1425,
+          "end": 101.2675
+        },
+        {
+          "word": "file",
+          "start": 101.28,
+          "end": 101.7175
+        },
+        {
+          "word": "before",
+          "start": 101.7175,
+          "end": 102.055
+        }
+      ]
+    },
+    {
+      "text": "the compiler even starts Now multiply",
+      "start": 102.0675,
+      "end": 104.755,
+      "words": [
+        {
+          "word": "the",
+          "start": 102.0675,
+          "end": 102.1425
+        },
+        {
+          "word": "compiler",
+          "start": 102.155,
+          "end": 102.7675
+        },
+        {
+          "word": "even",
+          "start": 102.8175,
+          "end": 103.0425
+        },
+        {
+          "word": "starts",
+          "start": 103.055,
+          "end": 103.5925
+        },
+        {
+          "word": "Now",
+          "start": 103.955,
+          "end": 104.205
+        },
+        {
+          "word": "multiply",
+          "start": 104.2175,
+          "end": 104.755
+        }
+      ]
+    },
+    {
+      "text": "that by fifty .",
+      "start": 104.7675,
+      "end": 105.7175,
+      "words": [
+        {
+          "word": "that",
+          "start": 104.7675,
+          "end": 104.905
+        },
+        {
+          "word": "by",
+          "start": 104.9175,
+          "end": 105.0675
+        },
+        {
+          "word": "fifty",
+          "start": 105.08,
+          "end": 105.4675
+        },
+        {
+          "word": ".",
+          "start": 105.48,
+          "end": 105.7175
+        }
+      ]
+    },
+    {
+      "text": "cpp files in a real project",
+      "start": 105.73,
+      "end": 107.855,
+      "words": [
+        {
+          "word": "cpp",
+          "start": 105.73,
+          "end": 106.38
+        },
+        {
+          "word": "files",
+          "start": 106.3925,
+          "end": 106.83
+        },
+        {
+          "word": "in",
+          "start": 106.8425,
+          "end": 106.905
+        },
+        {
+          "word": "a",
+          "start": 106.9175,
+          "end": 106.955
+        },
+        {
+          "word": "real",
+          "start": 106.9675,
+          "end": 107.2425
+        },
+        {
+          "word": "project",
+          "start": 107.255,
+          "end": 107.855
+        }
+      ]
+    },
+    {
+      "text": "Because C++ compiles each translation unit",
+      "start": 108.2175,
+      "end": 111.0425,
+      "words": [
+        {
+          "word": "Because",
+          "start": 108.2175,
+          "end": 108.58
+        },
+        {
+          "word": "C++",
+          "start": 108.5925,
+          "end": 109.38
+        },
+        {
+          "word": "compiles",
+          "start": 109.3925,
+          "end": 109.905
+        },
+        {
+          "word": "each",
+          "start": 109.93,
+          "end": 110.08
+        },
+        {
+          "word": "translation",
+          "start": 110.0925,
+          "end": 110.7425
+        },
+        {
+          "word": "unit",
+          "start": 110.755,
+          "end": 111.0425
+        }
+      ]
+    },
+    {
+      "text": "independently the compiler parses those",
+      "start": 111.055,
+      "end": 113.155,
+      "words": [
+        {
+          "word": "independently",
+          "start": 111.055,
+          "end": 111.705
+        },
+        {
+          "word": "the",
+          "start": 111.98,
+          "end": 112.0675
+        },
+        {
+          "word": "compiler",
+          "start": 112.08,
+          "end": 112.5675
+        },
+        {
+          "word": "parses",
+          "start": 112.58,
+          "end": 112.98
+        },
+        {
+          "word": "those",
+          "start": 112.9925,
+          "end": 113.155
+        }
+      ]
+    },
+    {
+      "text": "exact same headers from scratch over",
+      "start": 113.1675,
+      "end": 115.555,
+      "words": [
+        {
+          "word": "exact",
+          "start": 113.1675,
+          "end": 113.6175
+        },
+        {
+          "word": "same",
+          "start": 113.63,
+          "end": 113.9175
+        },
+        {
+          "word": "headers",
+          "start": 113.93,
+          "end": 114.2425
+        },
+        {
+          "word": "from",
+          "start": 114.255,
+          "end": 114.405
+        },
+        {
+          "word": "scratch",
+          "start": 114.4175,
+          "end": 114.88
+        },
+        {
+          "word": "over",
+          "start": 115.2175,
+          "end": 115.555
+        }
+      ]
+    },
+    {
+      "text": "and over again A small codebase",
+      "start": 115.5925,
+      "end": 117.655,
+      "words": [
+        {
+          "word": "and",
+          "start": 115.5925,
+          "end": 115.7175
+        },
+        {
+          "word": "over",
+          "start": 115.73,
+          "end": 115.9675
+        },
+        {
+          "word": "again",
+          "start": 115.98,
+          "end": 116.3175
+        },
+        {
+          "word": "A",
+          "start": 116.68,
+          "end": 116.8425
+        },
+        {
+          "word": "small",
+          "start": 116.855,
+          "end": 117.155
+        },
+        {
+          "word": "codebase",
+          "start": 117.1675,
+          "end": 117.655
+        }
+      ]
+    },
+    {
+      "text": "quietly expands into millions of",
+      "start": 117.6675,
+      "end": 119.3675,
+      "words": [
+        {
+          "word": "quietly",
+          "start": 117.6675,
+          "end": 118.13
+        },
+        {
+          "word": "expands",
+          "start": 118.1425,
+          "end": 118.605
+        },
+        {
+          "word": "into",
+          "start": 118.6175,
+          "end": 118.7925
+        },
+        {
+          "word": "millions",
+          "start": 118.805,
+          "end": 119.2675
+        },
+        {
+          "word": "of",
+          "start": 119.28,
+          "end": 119.3675
+        }
+      ]
+    },
+    {
+      "text": "preprocessed lines turning quick rebuilds",
+      "start": 119.38,
+      "end": 121.8425,
+      "words": [
+        {
+          "word": "preprocessed",
+          "start": 119.38,
+          "end": 120.1425
+        },
+        {
+          "word": "lines",
+          "start": 120.155,
+          "end": 120.555
+        },
+        {
+          "word": "turning",
+          "start": 120.7925,
+          "end": 121.08
+        },
+        {
+          "word": "quick",
+          "start": 121.0925,
+          "end": 121.3675
+        },
+        {
+          "word": "rebuilds",
+          "start": 121.38,
+          "end": 121.8425
+        }
+      ]
+    },
+    {
+      "text": "into coffee breaks C plus plus",
+      "start": 121.855,
+      "end": 124.105,
+      "words": [
+        {
+          "word": "into",
+          "start": 121.855,
+          "end": 122.0175
+        },
+        {
+          "word": "coffee",
+          "start": 122.03,
+          "end": 122.405
+        },
+        {
+          "word": "breaks",
+          "start": 122.4175,
+          "end": 122.88
+        },
+        {
+          "word": "C",
+          "start": 123.2425,
+          "end": 123.53
+        },
+        {
+          "word": "plus",
+          "start": 123.5425,
+          "end": 123.8175
+        },
+        {
+          "word": "plus",
+          "start": 123.83,
+          "end": 124.105
+        }
+      ]
+    },
+    {
+      "text": "twenty introduced Modules to finally fix",
+      "start": 124.1175,
+      "end": 126.2425,
+      "words": [
+        {
+          "word": "twenty",
+          "start": 124.1175,
+          "end": 124.4175
+        },
+        {
+          "word": "introduced",
+          "start": 124.43,
+          "end": 124.9175
+        },
+        {
+          "word": "Modules",
+          "start": 124.93,
+          "end": 125.405
+        },
+        {
+          "word": "to",
+          "start": 125.4175,
+          "end": 125.5175
+        },
+        {
+          "word": "finally",
+          "start": 125.53,
+          "end": 125.93
+        },
+        {
+          "word": "fix",
+          "start": 125.9425,
+          "end": 126.2425
+        }
+      ]
+    },
+    {
+      "text": "this yet years later build systems",
+      "start": 126.255,
+      "end": 128.88,
+      "words": [
+        {
+          "word": "this",
+          "start": 126.255,
+          "end": 126.5925
+        },
+        {
+          "word": "yet",
+          "start": 126.93,
+          "end": 127.0675
+        },
+        {
+          "word": "years",
+          "start": 127.08,
+          "end": 127.305
+        },
+        {
+          "word": "later",
+          "start": 127.3175,
+          "end": 127.68
+        },
+        {
+          "word": "build",
+          "start": 128.03,
+          "end": 128.28
+        },
+        {
+          "word": "systems",
+          "start": 128.2925,
+          "end": 128.88
+        }
+      ]
+    },
+    {
+      "text": "compilers and third-party libraries still",
+      "start": 128.98,
+      "end": 131.505,
+      "words": [
+        {
+          "word": "compilers",
+          "start": 128.98,
+          "end": 129.705
+        },
+        {
+          "word": "and",
+          "start": 129.93,
+          "end": 130.055
+        },
+        {
+          "word": "third-party",
+          "start": 130.0675,
+          "end": 130.6425
+        },
+        {
+          "word": "libraries",
+          "start": 130.655,
+          "end": 131.2175
+        },
+        {
+          "word": "still",
+          "start": 131.23,
+          "end": 131.505
+        }
+      ]
+    },
+    {
+      "text": "have not fully aligned on shipping",
+      "start": 131.5175,
+      "end": 133.1925,
+      "words": [
+        {
+          "word": "have",
+          "start": 131.5175,
+          "end": 131.705
+        },
+        {
+          "word": "not",
+          "start": 131.7175,
+          "end": 131.98
+        },
+        {
+          "word": "fully",
+          "start": 131.9925,
+          "end": 132.3175
+        },
+        {
+          "word": "aligned",
+          "start": 132.33,
+          "end": 132.73
+        },
+        {
+          "word": "on",
+          "start": 132.7425,
+          "end": 132.83
+        },
+        {
+          "word": "shipping",
+          "start": 132.8425,
+          "end": 133.1925
+        }
+      ]
+    },
+    {
+      "text": "them Third C++ has no universal",
+      "start": 133.205,
+      "end": 136.6825,
+      "words": [
+        {
+          "word": "them",
+          "start": 133.205,
+          "end": 133.3675
+        },
+        {
+          "word": "Third",
+          "start": 134.0575,
+          "end": 134.3825
+        },
+        {
+          "word": "C++",
+          "start": 134.82,
+          "end": 135.545
+        },
+        {
+          "word": "has",
+          "start": 135.545,
+          "end": 135.745
+        },
+        {
+          "word": "no",
+          "start": 135.745,
+          "end": 136.0575
+        },
+        {
+          "word": "universal",
+          "start": 136.0575,
+          "end": 136.6825
+        }
+      ]
+    },
+    {
+      "text": "stable A B I Because C++",
+      "start": 137.0575,
+      "end": 139.795,
+      "words": [
+        {
+          "word": "stable",
+          "start": 137.0575,
+          "end": 137.42
+        },
+        {
+          "word": "A",
+          "start": 137.42,
+          "end": 137.495
+        },
+        {
+          "word": "B",
+          "start": 137.5075,
+          "end": 137.7575
+        },
+        {
+          "word": "I",
+          "start": 137.7575,
+          "end": 138.07
+        },
+        {
+          "word": "Because",
+          "start": 138.4825,
+          "end": 138.8325
+        },
+        {
+          "word": "C++",
+          "start": 138.845,
+          "end": 139.795
+        }
+      ]
+    },
+    {
+      "text": "supports function overloading and templates",
+      "start": 139.9075,
+      "end": 142.82,
+      "words": [
+        {
+          "word": "supports",
+          "start": 139.9075,
+          "end": 140.395
+        },
+        {
+          "word": "function",
+          "start": 140.4075,
+          "end": 141.02
+        },
+        {
+          "word": "overloading",
+          "start": 141.17,
+          "end": 141.9825
+        },
+        {
+          "word": "and",
+          "start": 141.995,
+          "end": 142.1075
+        },
+        {
+          "word": "templates",
+          "start": 142.1075,
+          "end": 142.82
+        }
+      ]
+    },
+    {
+      "text": "compilers have to invent mangled symbol",
+      "start": 143.0575,
+      "end": 145.0075,
+      "words": [
+        {
+          "word": "compilers",
+          "start": 143.0575,
+          "end": 143.6075
+        },
+        {
+          "word": "have",
+          "start": 143.6075,
+          "end": 143.745
+        },
+        {
+          "word": "to",
+          "start": 143.745,
+          "end": 143.8325
+        },
+        {
+          "word": "invent",
+          "start": 143.8325,
+          "end": 144.2325
+        },
+        {
+          "word": "mangled",
+          "start": 144.2325,
+          "end": 144.6825
+        },
+        {
+          "word": "symbol",
+          "start": 144.695,
+          "end": 145.0075
+        }
+      ]
+    },
+    {
+      "text": "names to tell functions apart A",
+      "start": 145.0075,
+      "end": 147.045,
+      "words": [
+        {
+          "word": "names",
+          "start": 145.0075,
+          "end": 145.4325
+        },
+        {
+          "word": "to",
+          "start": 145.445,
+          "end": 145.5325
+        },
+        {
+          "word": "tell",
+          "start": 145.5325,
+          "end": 145.7825
+        },
+        {
+          "word": "functions",
+          "start": 145.795,
+          "end": 146.195
+        },
+        {
+          "word": "apart",
+          "start": 146.195,
+          "end": 146.6075
+        },
+        {
+          "word": "A",
+          "start": 146.9825,
+          "end": 147.045
+        }
+      ]
+    },
+    {
+      "text": "clean add function turns into underscore",
+      "start": 147.045,
+      "end": 149.0825,
+      "words": [
+        {
+          "word": "clean",
+          "start": 147.045,
+          "end": 147.3325
+        },
+        {
+          "word": "add",
+          "start": 147.345,
+          "end": 147.5325
+        },
+        {
+          "word": "function",
+          "start": 147.545,
+          "end": 148.045
+        },
+        {
+          "word": "turns",
+          "start": 148.0575,
+          "end": 148.4075
+        },
+        {
+          "word": "into",
+          "start": 148.4075,
+          "end": 148.5825
+        },
+        {
+          "word": "underscore",
+          "start": 148.595,
+          "end": 149.0825
+        }
+      ]
+    },
+    {
+      "text": "Z three add i i on",
+      "start": 149.0825,
+      "end": 151.1075,
+      "words": [
+        {
+          "word": "Z",
+          "start": 149.0825,
+          "end": 149.295
+        },
+        {
+          "word": "three",
+          "start": 149.4075,
+          "end": 149.77
+        },
+        {
+          "word": "add",
+          "start": 149.8325,
+          "end": 150.045
+        },
+        {
+          "word": "i",
+          "start": 150.12,
+          "end": 150.4825
+        },
+        {
+          "word": "i",
+          "start": 150.5825,
+          "end": 150.9325
+        },
+        {
+          "word": "on",
+          "start": 150.945,
+          "end": 151.1075
+        }
+      ]
+    },
+    {
+      "text": "G C C and Clang and",
+      "start": 151.12,
+      "end": 153.12,
+      "words": [
+        {
+          "word": "G",
+          "start": 151.12,
+          "end": 151.32
+        },
+        {
+          "word": "C",
+          "start": 151.32,
+          "end": 151.545
+        },
+        {
+          "word": "C",
+          "start": 151.545,
+          "end": 151.92
+        },
+        {
+          "word": "and",
+          "start": 151.92,
+          "end": 152.0325
+        },
+        {
+          "word": "Clang",
+          "start": 152.045,
+          "end": 152.5825
+        },
+        {
+          "word": "and",
+          "start": 153.045,
+          "end": 153.12
+        }
+      ]
+    },
+    {
+      "text": "a completely different mangled string on",
+      "start": 153.12,
+      "end": 155.295,
+      "words": [
+        {
+          "word": "a",
+          "start": 153.12,
+          "end": 153.17
+        },
+        {
+          "word": "completely",
+          "start": 153.1825,
+          "end": 153.745
+        },
+        {
+          "word": "different",
+          "start": 153.8325,
+          "end": 154.17
+        },
+        {
+          "word": "mangled",
+          "start": 154.17,
+          "end": 154.52
+        },
+        {
+          "word": "string",
+          "start": 154.5325,
+          "end": 154.9575
+        },
+        {
+          "word": "on",
+          "start": 155.12,
+          "end": 155.295
+        }
+      ]
+    },
+    {
+      "text": "M S V C Change your",
+      "start": 155.4575,
+      "end": 157.3825,
+      "words": [
+        {
+          "word": "M",
+          "start": 155.4575,
+          "end": 155.5825
+        },
+        {
+          "word": "S",
+          "start": 155.695,
+          "end": 155.8825
+        },
+        {
+          "word": "V",
+          "start": 155.895,
+          "end": 156.0575
+        },
+        {
+          "word": "C",
+          "start": 156.0575,
+          "end": 156.4575
+        },
+        {
+          "word": "Change",
+          "start": 157.02,
+          "end": 157.3075
+        },
+        {
+          "word": "your",
+          "start": 157.32,
+          "end": 157.3825
+        }
+      ]
+    },
+    {
+      "text": "compiler standard library or even a",
+      "start": 157.395,
+      "end": 159.8825,
+      "words": [
+        {
+          "word": "compiler",
+          "start": 157.395,
+          "end": 157.92
+        },
+        {
+          "word": "standard",
+          "start": 158.145,
+          "end": 158.495
+        },
+        {
+          "word": "library",
+          "start": 158.495,
+          "end": 159.1325
+        },
+        {
+          "word": "or",
+          "start": 159.3825,
+          "end": 159.52
+        },
+        {
+          "word": "even",
+          "start": 159.6575,
+          "end": 159.8325
+        },
+        {
+          "word": "a",
+          "start": 159.8325,
+          "end": 159.8825
+        }
+      ]
+    },
+    {
+      "text": "build flag and compiled binaries stop",
+      "start": 159.8825,
+      "end": 162.32,
+      "words": [
+        {
+          "word": "build",
+          "start": 159.8825,
+          "end": 160.1825
+        },
+        {
+          "word": "flag",
+          "start": 160.1825,
+          "end": 160.6325
+        },
+        {
+          "word": "and",
+          "start": 161.045,
+          "end": 161.1075
+        },
+        {
+          "word": "compiled",
+          "start": 161.1075,
+          "end": 161.6325
+        },
+        {
+          "word": "binaries",
+          "start": 161.645,
+          "end": 162.045
+        },
+        {
+          "word": "stop",
+          "start": 162.0575,
+          "end": 162.32
+        }
+      ]
+    },
+    {
+      "text": "talking to each other Want to",
+      "start": 162.32,
+      "end": 163.6825,
+      "words": [
+        {
+          "word": "talking",
+          "start": 162.32,
+          "end": 162.6325
+        },
+        {
+          "word": "to",
+          "start": 162.645,
+          "end": 162.695
+        },
+        {
+          "word": "each",
+          "start": 162.695,
+          "end": 162.845
+        },
+        {
+          "word": "other",
+          "start": 162.845,
+          "end": 163.145
+        },
+        {
+          "word": "Want",
+          "start": 163.545,
+          "end": 163.645
+        },
+        {
+          "word": "to",
+          "start": 163.645,
+          "end": 163.6825
+        }
+      ]
+    },
+    {
+      "text": "call a C++ library from Python",
+      "start": 163.695,
+      "end": 165.995,
+      "words": [
+        {
+          "word": "call",
+          "start": 163.695,
+          "end": 163.895
+        },
+        {
+          "word": "a",
+          "start": 163.895,
+          "end": 163.945
+        },
+        {
+          "word": "C++",
+          "start": 163.945,
+          "end": 164.7575
+        },
+        {
+          "word": "library",
+          "start": 164.7575,
+          "end": 165.2075
+        },
+        {
+          "word": "from",
+          "start": 165.22,
+          "end": 165.3825
+        },
+        {
+          "word": "Python",
+          "start": 165.3825,
+          "end": 165.995
+        }
+      ]
+    },
+    {
+      "text": "Rust Zig or Go You have",
+      "start": 166.37,
+      "end": 168.945,
+      "words": [
+        {
+          "word": "Rust",
+          "start": 166.37,
+          "end": 166.845
+        },
+        {
+          "word": "Zig",
+          "start": 167.0825,
+          "end": 167.595
+        },
+        {
+          "word": "or",
+          "start": 167.8575,
+          "end": 167.9825
+        },
+        {
+          "word": "Go",
+          "start": 167.9825,
+          "end": 168.3325
+        },
+        {
+          "word": "You",
+          "start": 168.745,
+          "end": 168.8075
+        },
+        {
+          "word": "have",
+          "start": 168.8075,
+          "end": 168.945
+        }
+      ]
+    },
+    {
+      "text": "to wrap it in extern C",
+      "start": 168.9575,
+      "end": 170.4825,
+      "words": [
+        {
+          "word": "to",
+          "start": 168.9575,
+          "end": 169.045
+        },
+        {
+          "word": "wrap",
+          "start": 169.0575,
+          "end": 169.32
+        },
+        {
+          "word": "it",
+          "start": 169.32,
+          "end": 169.3825
+        },
+        {
+          "word": "in",
+          "start": 169.3825,
+          "end": 169.4575
+        },
+        {
+          "word": "extern",
+          "start": 169.47,
+          "end": 169.97
+        },
+        {
+          "word": "C",
+          "start": 169.9825,
+          "end": 170.4825
+        }
+      ]
+    },
+    {
+      "text": "just to escape C++ s own",
+      "start": 170.645,
+      "end": 173.27,
+      "words": [
+        {
+          "word": "just",
+          "start": 170.645,
+          "end": 170.87
+        },
+        {
+          "word": "to",
+          "start": 170.87,
+          "end": 170.97
+        },
+        {
+          "word": "escape",
+          "start": 170.97,
+          "end": 171.4825
+        },
+        {
+          "word": "C++",
+          "start": 171.495,
+          "end": 172.5825
+        },
+        {
+          "word": "s",
+          "start": 172.595,
+          "end": 172.7825
+        },
+        {
+          "word": "own",
+          "start": 172.945,
+          "end": 173.27
+        }
+      ]
+    },
+    {
+      "text": "A B I C remains the",
+      "start": 173.42,
+      "end": 175.445,
+      "words": [
+        {
+          "word": "A",
+          "start": 173.42,
+          "end": 173.545
+        },
+        {
+          "word": "B",
+          "start": 173.5575,
+          "end": 173.8825
+        },
+        {
+          "word": "I",
+          "start": 173.895,
+          "end": 174.2575
+        },
+        {
+          "word": "C",
+          "start": 174.77,
+          "end": 175.0075
+        },
+        {
+          "word": "remains",
+          "start": 175.0075,
+          "end": 175.3825
+        },
+        {
+          "word": "the",
+          "start": 175.3825,
+          "end": 175.445
+        }
+      ]
+    },
+    {
+      "text": "universal bridge of computing because its",
+      "start": 175.445,
+      "end": 177.5325,
+      "words": [
+        {
+          "word": "universal",
+          "start": 175.445,
+          "end": 176.045
+        },
+        {
+          "word": "bridge",
+          "start": 176.045,
+          "end": 176.395
+        },
+        {
+          "word": "of",
+          "start": 176.4075,
+          "end": 176.47
+        },
+        {
+          "word": "computing",
+          "start": 176.47,
+          "end": 176.9825
+        },
+        {
+          "word": "because",
+          "start": 177.145,
+          "end": 177.4325
+        },
+        {
+          "word": "its",
+          "start": 177.4325,
+          "end": 177.5325
+        }
+      ]
+    },
+    {
+      "text": "calling convention actually stays put Put",
+      "start": 177.545,
+      "end": 180.535,
+      "words": [
+        {
+          "word": "calling",
+          "start": 177.545,
+          "end": 177.92
+        },
+        {
+          "word": "convention",
+          "start": 177.92,
+          "end": 178.5075
+        },
+        {
+          "word": "actually",
+          "start": 178.645,
+          "end": 178.9825
+        },
+        {
+          "word": "stays",
+          "start": 178.995,
+          "end": 179.3575
+        },
+        {
+          "word": "put",
+          "start": 179.3575,
+          "end": 179.7325
+        },
+        {
+          "word": "Put",
+          "start": 180.385,
+          "end": 180.535
+        }
+      ]
+    },
+    {
+      "text": "those three together and almost nobody",
+      "start": 180.535,
+      "end": 183.11,
+      "words": [
+        {
+          "word": "those",
+          "start": 180.535,
+          "end": 180.785
+        },
+        {
+          "word": "three",
+          "start": 180.785,
+          "end": 181.1975
+        },
+        {
+          "word": "together",
+          "start": 181.1975,
+          "end": 181.71
+        },
+        {
+          "word": "and",
+          "start": 181.985,
+          "end": 182.0975
+        },
+        {
+          "word": "almost",
+          "start": 182.26,
+          "end": 182.6225
+        },
+        {
+          "word": "nobody",
+          "start": 182.635,
+          "end": 183.11
+        }
+      ]
+    },
+    {
+      "text": "uses all of C++ Google's style",
+      "start": 183.1225,
+      "end": 186.26,
+      "words": [
+        {
+          "word": "uses",
+          "start": 183.1225,
+          "end": 183.51
+        },
+        {
+          "word": "all",
+          "start": 183.5225,
+          "end": 183.81
+        },
+        {
+          "word": "of",
+          "start": 183.8225,
+          "end": 183.8975
+        },
+        {
+          "word": "C++",
+          "start": 183.8975,
+          "end": 184.96
+        },
+        {
+          "word": "Google's",
+          "start": 185.3725,
+          "end": 185.6975
+        },
+        {
+          "word": "style",
+          "start": 185.71,
+          "end": 186.26
+        }
+      ]
+    },
+    {
+      "text": "guide bans exceptions Game studios swap",
+      "start": 186.36,
+      "end": 189.41,
+      "words": [
+        {
+          "word": "guide",
+          "start": 186.36,
+          "end": 186.7225
+        },
+        {
+          "word": "bans",
+          "start": 186.7225,
+          "end": 186.9975
+        },
+        {
+          "word": "exceptions",
+          "start": 186.9975,
+          "end": 187.785
+        },
+        {
+          "word": "Game",
+          "start": 188.1975,
+          "end": 188.4725
+        },
+        {
+          "word": "studios",
+          "start": 188.4725,
+          "end": 189.035
+        },
+        {
+          "word": "swap",
+          "start": 189.0475,
+          "end": 189.41
+        }
+      ]
+    },
+    {
+      "text": "out the standard library Embedded teams",
+      "start": 189.4225,
+      "end": 191.96,
+      "words": [
+        {
+          "word": "out",
+          "start": 189.4225,
+          "end": 189.535
+        },
+        {
+          "word": "the",
+          "start": 189.5475,
+          "end": 189.61
+        },
+        {
+          "word": "standard",
+          "start": 189.6225,
+          "end": 189.9975
+        },
+        {
+          "word": "library",
+          "start": 189.9975,
+          "end": 190.61
+        },
+        {
+          "word": "Embedded",
+          "start": 191.01,
+          "end": 191.3975
+        },
+        {
+          "word": "teams",
+          "start": 191.3975,
+          "end": 191.96
+        }
+      ]
+    },
+    {
+      "text": "turn off both exceptions and R",
+      "start": 192.035,
+      "end": 194.1475,
+      "words": [
+        {
+          "word": "turn",
+          "start": 192.035,
+          "end": 192.26
+        },
+        {
+          "word": "off",
+          "start": 192.26,
+          "end": 192.4725
+        },
+        {
+          "word": "both",
+          "start": 192.485,
+          "end": 192.6975
+        },
+        {
+          "word": "exceptions",
+          "start": 192.6975,
+          "end": 193.41
+        },
+        {
+          "word": "and",
+          "start": 193.6225,
+          "end": 193.8975
+        },
+        {
+          "word": "R",
+          "start": 194.01,
+          "end": 194.1475
+        }
+      ]
+    },
+    {
+      "text": "T T I Meanwhile the standard",
+      "start": 194.16,
+      "end": 196.9725,
+      "words": [
+        {
+          "word": "T",
+          "start": 194.16,
+          "end": 194.435
+        },
+        {
+          "word": "T",
+          "start": 194.435,
+          "end": 194.7475
+        },
+        {
+          "word": "I",
+          "start": 194.76,
+          "end": 195.085
+        },
+        {
+          "word": "Meanwhile",
+          "start": 195.485,
+          "end": 196.11
+        },
+        {
+          "word": "the",
+          "start": 196.36,
+          "end": 196.46
+        },
+        {
+          "word": "standard",
+          "start": 196.46,
+          "end": 196.9725
+        }
+      ]
+    },
+    {
+      "text": "keeps growing C plus plus twenty-six",
+      "start": 196.985,
+      "end": 199.8725,
+      "words": [
+        {
+          "word": "keeps",
+          "start": 196.985,
+          "end": 197.335
+        },
+        {
+          "word": "growing",
+          "start": 197.335,
+          "end": 197.835
+        },
+        {
+          "word": "C",
+          "start": 198.3475,
+          "end": 198.56
+        },
+        {
+          "word": "plus",
+          "start": 198.56,
+          "end": 198.835
+        },
+        {
+          "word": "plus",
+          "start": 198.8475,
+          "end": 199.16
+        },
+        {
+          "word": "twenty-six",
+          "start": 199.16,
+          "end": 199.8725
+        }
+      ]
+    },
+    {
+      "text": "adds reflection contracts and even more",
+      "start": 199.96,
+      "end": 202.7475,
+      "words": [
+        {
+          "word": "adds",
+          "start": 199.96,
+          "end": 200.2475
+        },
+        {
+          "word": "reflection",
+          "start": 200.26,
+          "end": 200.8975
+        },
+        {
+          "word": "contracts",
+          "start": 201.0975,
+          "end": 201.9225
+        },
+        {
+          "word": "and",
+          "start": 202.135,
+          "end": 202.2725
+        },
+        {
+          "word": "even",
+          "start": 202.36,
+          "end": 202.5475
+        },
+        {
+          "word": "more",
+          "start": 202.5475,
+          "end": 202.7475
+        }
+      ]
+    },
+    {
+      "text": "complexity on top of a two-thousand-page",
+      "start": 202.7475,
+      "end": 205.4725,
+      "words": [
+        {
+          "word": "complexity",
+          "start": 202.7475,
+          "end": 203.5225
+        },
+        {
+          "word": "on",
+          "start": 203.6475,
+          "end": 203.8225
+        },
+        {
+          "word": "top",
+          "start": 203.835,
+          "end": 204.26
+        },
+        {
+          "word": "of",
+          "start": 204.4475,
+          "end": 204.5225
+        },
+        {
+          "word": "a",
+          "start": 204.535,
+          "end": 204.5975
+        },
+        {
+          "word": "two-thousand-page",
+          "start": 204.5975,
+          "end": 205.4725
+        }
+      ]
+    },
+    {
+      "text": "specification Every company ends up",
+      "start": 205.4725,
+      "end": 207.9475,
+      "words": [
+        {
+          "word": "specification",
+          "start": 205.4725,
+          "end": 206.285
+        },
+        {
+          "word": "Every",
+          "start": 206.66,
+          "end": 206.8975
+        },
+        {
+          "word": "company",
+          "start": 206.8975,
+          "end": 207.4725
+        },
+        {
+          "word": "ends",
+          "start": 207.635,
+          "end": 207.835
+        },
+        {
+          "word": "up",
+          "start": 207.835,
+          "end": 207.9475
+        }
+      ]
+    },
+    {
+      "text": "maintaining its own private dialect of",
+      "start": 207.96,
+      "end": 210.2975,
+      "words": [
+        {
+          "word": "maintaining",
+          "start": 207.96,
+          "end": 208.5475
+        },
+        {
+          "word": "its",
+          "start": 208.5475,
+          "end": 208.71
+        },
+        {
+          "word": "own",
+          "start": 208.8475,
+          "end": 209.1475
+        },
+        {
+          "word": "private",
+          "start": 209.2225,
+          "end": 209.6975
+        },
+        {
+          "word": "dialect",
+          "start": 209.6975,
+          "end": 210.235
+        },
+        {
+          "word": "of",
+          "start": 210.235,
+          "end": 210.2975
+        }
+      ]
+    },
+    {
+      "text": "C++ while C stays one small",
+      "start": 210.31,
+      "end": 213.135,
+      "words": [
+        {
+          "word": "C++",
+          "start": 210.31,
+          "end": 211.485
+        },
+        {
+          "word": "while",
+          "start": 211.885,
+          "end": 212.035
+        },
+        {
+          "word": "C",
+          "start": 212.035,
+          "end": 212.185
+        },
+        {
+          "word": "stays",
+          "start": 212.1975,
+          "end": 212.5225
+        },
+        {
+          "word": "one",
+          "start": 212.5225,
+          "end": 212.835
+        },
+        {
+          "word": "small",
+          "start": 212.835,
+          "end": 213.135
+        }
+      ]
+    },
+    {
+      "text": "language a single engineer can still",
+      "start": 213.135,
+      "end": 215.1475,
+      "words": [
+        {
+          "word": "language",
+          "start": 213.135,
+          "end": 213.535
+        },
+        {
+          "word": "a",
+          "start": 213.61,
+          "end": 213.635
+        },
+        {
+          "word": "single",
+          "start": 213.6475,
+          "end": 214.0725
+        },
+        {
+          "word": "engineer",
+          "start": 214.0725,
+          "end": 214.6475
+        },
+        {
+          "word": "can",
+          "start": 214.7475,
+          "end": 214.8725
+        },
+        {
+          "word": "still",
+          "start": 214.8725,
+          "end": 215.1475
+        }
+      ]
+    },
+    {
+      "text": "hold in their head C++ is",
+      "start": 215.1475,
+      "end": 217.675,
+      "words": [
+        {
+          "word": "hold",
+          "start": 215.1475,
+          "end": 215.3725
+        },
+        {
+          "word": "in",
+          "start": 215.3725,
+          "end": 215.4225
+        },
+        {
+          "word": "their",
+          "start": 215.4225,
+          "end": 215.5475
+        },
+        {
+          "word": "head",
+          "start": 215.5475,
+          "end": 215.91
+        },
+        {
+          "word": "C++",
+          "start": 216.55,
+          "end": 217.4625
+        },
+        {
+          "word": "is",
+          "start": 217.5625,
+          "end": 217.675
+        }
+      ]
+    },
+    {
+      "text": "still a monster when you need",
+      "start": 217.675,
+      "end": 219.225,
+      "words": [
+        {
+          "word": "still",
+          "start": 217.675,
+          "end": 217.9125
+        },
+        {
+          "word": "a",
+          "start": 217.9125,
+          "end": 217.95
+        },
+        {
+          "word": "monster",
+          "start": 217.95,
+          "end": 218.5625
+        },
+        {
+          "word": "when",
+          "start": 218.5625,
+          "end": 218.6875
+        },
+        {
+          "word": "you",
+          "start": 218.6875,
+          "end": 218.8
+        },
+        {
+          "word": "need",
+          "start": 218.8,
+          "end": 219.225
+        }
+      ]
+    },
+    {
+      "text": "zero-cost abstractions browsers game engines",
+      "start": 219.35,
+      "end": 223.1375,
+      "words": [
+        {
+          "word": "zero-cost",
+          "start": 219.35,
+          "end": 220.2
+        },
+        {
+          "word": "abstractions",
+          "start": 220.2125,
+          "end": 221.1625
+        },
+        {
+          "word": "browsers",
+          "start": 221.3625,
+          "end": 222.125
+        },
+        {
+          "word": "game",
+          "start": 222.3125,
+          "end": 222.5625
+        },
+        {
+          "word": "engines",
+          "start": 222.5625,
+          "end": 223.1375
+        }
+      ]
+    },
+    {
+      "text": "and trading systems run on it",
+      "start": 223.3,
+      "end": 224.6375,
+      "words": [
+        {
+          "word": "and",
+          "start": 223.3,
+          "end": 223.4
+        },
+        {
+          "word": "trading",
+          "start": 223.4125,
+          "end": 223.775
+        },
+        {
+          "word": "systems",
+          "start": 223.7875,
+          "end": 224.175
+        },
+        {
+          "word": "run",
+          "start": 224.175,
+          "end": 224.4375
+        },
+        {
+          "word": "on",
+          "start": 224.4375,
+          "end": 224.5625
+        },
+        {
+          "word": "it",
+          "start": 224.5625,
+          "end": 224.6375
+        }
+      ]
+    },
+    {
+      "text": "for a reason It just stopped",
+      "start": 224.65,
+      "end": 226.225,
+      "words": [
+        {
+          "word": "for",
+          "start": 224.65,
+          "end": 224.8375
+        },
+        {
+          "word": "a",
+          "start": 224.85,
+          "end": 224.8875
+        },
+        {
+          "word": "reason",
+          "start": 224.9,
+          "end": 225.3
+        },
+        {
+          "word": "It",
+          "start": 225.7125,
+          "end": 225.7625
+        },
+        {
+          "word": "just",
+          "start": 225.7625,
+          "end": 225.9125
+        },
+        {
+          "word": "stopped",
+          "start": 225.925,
+          "end": 226.225
+        }
+      ]
+    },
+    {
+      "text": "being a better C a long",
+      "start": 226.225,
+      "end": 227.65,
+      "words": [
+        {
+          "word": "being",
+          "start": 226.225,
+          "end": 226.4125
+        },
+        {
+          "word": "a",
+          "start": 226.4125,
+          "end": 226.45
+        },
+        {
+          "word": "better",
+          "start": 226.45,
+          "end": 226.6875
+        },
+        {
+          "word": "C",
+          "start": 226.6875,
+          "end": 227.1875
+        },
+        {
+          "word": "a",
+          "start": 227.325,
+          "end": 227.35
+        },
+        {
+          "word": "long",
+          "start": 227.35,
+          "end": 227.65
+        }
+      ]
+    },
+    {
+      "text": "time ago Next watch how a",
+      "start": 227.6625,
+      "end": 229.8375,
+      "words": [
+        {
+          "word": "time",
+          "start": 227.6625,
+          "end": 227.925
+        },
+        {
+          "word": "ago",
+          "start": 227.9375,
+          "end": 228.3
+        },
+        {
+          "word": "Next",
+          "start": 228.6875,
+          "end": 229.1375
+        },
+        {
+          "word": "watch",
+          "start": 229.3875,
+          "end": 229.6375
+        },
+        {
+          "word": "how",
+          "start": 229.6375,
+          "end": 229.7875
+        },
+        {
+          "word": "a",
+          "start": 229.7875,
+          "end": 229.8375
+        }
+      ]
+    },
+    {
+      "text": "single twelve-character Python regex can",
+      "start": 229.8375,
+      "end": 232.3875,
+      "words": [
+        {
+          "word": "single",
+          "start": 229.8375,
+          "end": 230.275
+        },
+        {
+          "word": "twelve-character",
+          "start": 230.275,
+          "end": 230.95
+        },
+        {
+          "word": "Python",
+          "start": 230.95,
+          "end": 231.525
+        },
+        {
+          "word": "regex",
+          "start": 231.525,
+          "end": 232.05
+        },
+        {
+          "word": "can",
+          "start": 232.225,
+          "end": 232.3875
+        }
+      ]
+    },
+    {
+      "text": "freeze an entire production server in",
+      "start": 232.4,
+      "end": 234.7875,
+      "words": [
+        {
+          "word": "freeze",
+          "start": 232.4,
+          "end": 232.9625
+        },
+        {
+          "word": "an",
+          "start": 233.025,
+          "end": 233.1125
+        },
+        {
+          "word": "entire",
+          "start": 233.125,
+          "end": 233.625
+        },
+        {
+          "word": "production",
+          "start": 233.6375,
+          "end": 234.075
+        },
+        {
+          "word": "server",
+          "start": 234.075,
+          "end": 234.5
+        },
+        {
+          "word": "in",
+          "start": 234.7,
+          "end": 234.7875
+        }
+      ]
+    },
+    {
+      "text": "under a second",
+      "start": 234.8,
+      "end": 235.525,
+      "words": [
+        {
+          "word": "under",
+          "start": 234.8,
+          "end": 235.0125
+        },
+        {
+          "word": "a",
+          "start": 235.025,
+          "end": 235.0625
+        },
+        {
+          "word": "second",
+          "start": 235.075,
+          "end": 235.525
+        }
+      ]
+    }
+  ]
+}

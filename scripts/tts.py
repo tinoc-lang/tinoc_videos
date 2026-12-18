@@ -562,19 +562,42 @@ async def process_episode(
         hash_inputs.append(bg_music)
 
     cur_hash = hashlib.sha256(
-        f"sync-v3:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
+        f"sync-v4:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
     ).hexdigest()
 
     cache = load_cache()
-    if (
-        not force
-        and cache.get(slug) == cur_hash
-        and render_data_path.exists()
-        and public_mp3.exists()
-        and srt_path.exists()
-    ):
-        print(f"[tts] SKIP (cached): {slug} ({engine})")
-        return
+
+    # Reuse committed/pre-generated audio + word timings (e.g. generated on Termux)
+    # whenever BOTH files exist, script/meta hash matches, and MP3 duration is in exact sync!
+    if not force and render_data_path.exists() and public_mp3.exists() and public_mp3.stat().st_size > 1024:
+        try:
+            existing_rd = json.loads(render_data_path.read_text(encoding="utf-8"))
+            rd_hash = existing_rd.get("ttsHash")
+            rd_dur = float(existing_rd.get("totalDuration", 0.0))
+            actual_dur = wav_duration(public_mp3)
+            in_sync = rd_dur > 0.1 and abs(actual_dur - rd_dur) <= 0.18
+            hash_matches = (rd_hash == cur_hash) or (cache.get(slug) == cur_hash)
+            if hash_matches and in_sync:
+                # Ensure output/<slug>.srt is always present for CI upload
+                if not srt_path.exists() and existing_rd.get("captions"):
+                    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+                    srt_path.write_text(build_srt(existing_rd["captions"]), encoding="utf-8")
+                cache[slug] = cur_hash
+                save_cache(cache)
+                print(
+                    f"[tts] REUSE synced audio + word timings for {slug} "
+                    f"({actual_dur:.2f}s, 0 network calls)"
+                )
+                return
+            elif not hash_matches:
+                print(f"[tts] Script/meta changed for {slug}; regenerating synced voiceover...")
+            elif not in_sync:
+                print(
+                    f"[tts] Audio/timing drift detected for {slug} "
+                    f"(mp3={actual_dur:.2f}s vs data={rd_dur:.2f}s); regenerating..."
+                )
+        except Exception as exc:
+            print(f"[tts] Could not reuse existing render_data ({exc}); regenerating...")
 
     print(f"[tts] Generating audio ({engine}) for {slug}...")
     all_words: list[dict] = []
@@ -695,6 +718,7 @@ async def process_episode(
 
     render_data = {
         "slug": slug,
+        "ttsHash": cur_hash,
         "meta": meta,
         "audioSrc": f"/audio/{slug}.mp3",
         "totalDuration": round(total_dur, 4),

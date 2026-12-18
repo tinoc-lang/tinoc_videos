@@ -6,7 +6,3 @@ output/
 __pycache__/
 *.pyc
 .tinoc/
-
-# Generated TTS audio & word timings (CI builds Kokoro-82M locally on CPU — no manual MP3 uploads needed)
-public/audio/*.mp3
-episodes/*/generated/
