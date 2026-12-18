@@ -21,6 +21,7 @@ import type { EpisodeBeat, RenderData } from '../../shared/types';
 
 export interface SceneHooks {
   stageRef: ReturnType<typeof createRef<Layout>>;
+  titleRef: ReturnType<typeof createRef<Txt>>;
   showChapterTitle: (text: string, holdSec?: number) => Generator<any, void, any>;
   clearStage: (fadeDur?: number) => Generator<any, void, any>;
 }

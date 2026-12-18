@@ -2,57 +2,57 @@
   "beats": [
     {
       "id": "01_hook_assign",
-      "badge": "01 · THE 1-LINE ILLUSION",
+      "badge": "01 \u00b7 THE 1-LINE ILLUSION",
       "headline": "The 1-Line Illusion",
       "filename": "assign.cpp",
       "code": "a = b;",
       "narration": "Look at this single line of code: a equals b. In C, you know exactly what the CPU is about to do: copy a few bytes from b into a. Simple, predictable, zero surprises. In C++, that exact same line can allocate memory on the heap, lock a mutex, run a hundred lines of hidden logic, and throw an exception that crashes your program. Not a single clue in the syntax warns you. C++ was originally pitched as a better C. Yet forty years later, Linux, Git, SQLite, and Python still choose plain C. Here are the three architectural decisions that made it impossible for C++ to ever replace C.",
-      "pause_after": 0.25
+      "pause_after": 0.38
     },
     {
       "id": "02_hidden_control_flow",
-      "badge": "02 · REASON 1",
+      "badge": "02 \u00b7 REASON 1",
       "headline": "1. Hidden Control Flow",
       "filename": "hidden.cpp",
       "code": "void process(Buffer a, Buffer b) {\n  Buffer c = a + b;\n  send(c);\n}",
       "narration": "First: invisible work everywhere. In C, what you read on the screen is what executes. In C++, the compiler quietly inserts function calls you never wrote. Pass an object by value, and it fires a copy constructor that may hit the heap. Write an innocent plus sign, and an operator overload can allocate a brand-new buffer. Pass a slightly mismatched type, and a non-explicit constructor silently converts it behind your back. Even a closing curly brace triggers a destructor through RAII. For application code, automatic cleanup is awesome. It prevents whole classes of memory leaks. But in an OS kernel, a device driver, or hard real-time code, invisible execution means you can no longer trust what a single line costs just by reading it.",
-      "pause_after": 0.3
+      "pause_after": 0.45
     },
     {
       "id": "03_header_tax",
-      "badge": "03 · REASON 2",
+      "badge": "03 \u00b7 REASON 2",
       "headline": "2. The Header Copy-Paste Tax",
       "filename": "main.cpp",
       "code": "#include <vector>\n#include <string>\n#include <iostream>",
-      "narration": "Second: the header copy-paste tax. When you write include vector in C++, the preprocessor literally pastes tens of thousands of lines of template definitions straight into your file before the compiler even starts. Now multiply that by fifty .cpp files in a real project. Because C++ compiles each translation unit independently, the compiler parses those exact same headers from scratch, over and over again. A small codebase quietly expands into millions of preprocessed lines, turning quick rebuilds into coffee breaks. C++20 introduced Modules to finally fix this — yet years later, build systems and libraries still lag behind.",
-      "pause_after": 0.3
+      "narration": "Second: the header copy-paste tax. When you write include vector in C++, the preprocessor literally pastes tens of thousands of lines of template definitions straight into your file before the compiler even starts. Now multiply that by fifty .cpp files in a real project. Because C++ compiles each translation unit independently, the compiler parses those exact same headers from scratch, over and over again. A small codebase quietly expands into millions of preprocessed lines, turning quick rebuilds into coffee breaks. C++20 introduced Modules to finally fix this \u2014 yet years later, build systems and libraries still lag behind.",
+      "pause_after": 0.45
     },
     {
       "id": "04_no_stable_abi",
-      "badge": "04 · REASON 3",
+      "badge": "04 \u00b7 REASON 3",
       "headline": "3. No Stable ABI",
       "filename": "abi.cpp",
       "code": "extern \"C\" int add(int a, int b);",
       "narration": "Third: C++ has no universal, stable ABI. Because C++ supports function overloading and templates, compilers invent mangled symbol names to tell functions apart. A clean add function turns into _Z3addii on GCC and Clang, and a completely different mangled string on MSVC. Change your compiler, standard library, or even a build flag, and compiled binaries stop talking to each other. Want to call a C++ library from Python, Rust, Zig, or Go? You have to wrap it in extern C just to escape C++'s own ABI. C remains the universal bridge of computing because its calling convention actually stays put.",
-      "pause_after": 0.3
+      "pause_after": 0.45
     },
     {
       "id": "05_subsets_cpp26",
-      "badge": "05 · THE RESULT",
+      "badge": "05 \u00b7 THE RESULT",
       "headline": "A Language of Subsets",
       "filename": "subsets.txt",
       "code": "// Google: -fno-exceptions\n// Games: Custom STL\n// Embedded: -fno-rtti",
-      "narration": "Put those three together, and almost nobody uses all of C++. Google's style guide bans exceptions. Game studios swap out the standard library. Embedded teams turn off both exceptions and RTTI. Meanwhile, the standard keeps growing — C++26 adds reflection, contracts, and even more complexity on top of a two-thousand-page specification. Every company maintains its own private dialect of C++, while C stays one small language a single engineer can still hold in their head.",
-      "pause_after": 0.3
+      "narration": "Put those three together, and almost nobody uses all of C++. Google's style guide bans exceptions. Game studios swap out the standard library. Embedded teams turn off both exceptions and RTTI. Meanwhile, the standard keeps growing \u2014 C++26 adds reflection, contracts, and even more complexity on top of a two-thousand-page specification. Every company maintains its own private dialect of C++, while C stays one small language a single engineer can still hold in their head.",
+      "pause_after": 0.45
     },
     {
       "id": "06_outro_bridge",
-      "badge": "06 · UP NEXT",
+      "badge": "06 \u00b7 UP NEXT",
       "headline": "Up Next",
       "filename": "next.py",
       "code": "re.match(r'(a+)+$', 'a' * 30 + '!')",
-      "narration": "C++ is still a monster when you need zero-cost abstractions — browsers, game engines, and trading systems run on it for a reason. It just stopped being a better C a long time ago. Next, watch how a single twelve-character Python regex can freeze an entire production server in under a second.",
-      "pause_after": 0.45
+      "narration": "C++ is still a monster when you need zero-cost abstractions \u2014 browsers, game engines, and trading systems run on it for a reason. It just stopped being a better C a long time ago. Next, watch how a single twelve-character Python regex can freeze an entire production server in under a second.",
+      "pause_after": 0.6
     }
   ]
 }

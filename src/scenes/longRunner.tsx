@@ -95,7 +95,7 @@ export default makeScene2D('longRunner', function* (view) {
     stageRef().opacity(1);
   }
 
-  const hooks = { stageRef, showChapterTitle, clearStage };
+  const hooks = { stageRef, titleRef, showChapterTitle, clearStage };
 
   function* runSelectedEpisode() {
     if (key === 'cpp01WhyCppFailed' || key === 'cpp01-why-cpp-failed-better-c') {

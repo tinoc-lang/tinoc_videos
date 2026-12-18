@@ -26,7 +26,7 @@ import type { SceneHooks } from './cpp01WhyCppFailed';
  * Preserved verbatim from the original longRunner.tsx so existing episodes remain 100% intact.
  */
 export function* runLong01(data: RenderData, hooks: SceneHooks) {
-  const { stageRef, showChapterTitle, clearStage } = hooks;
+  const { stageRef, titleRef, showChapterTitle, clearStage } = hooks;
   const beats: EpisodeBeat[] = data.beats;
 
   // =========================================================================
