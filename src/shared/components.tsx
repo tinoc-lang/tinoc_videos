@@ -6,10 +6,18 @@ import { cppHighlighter } from './cppHighlighter';
 import { terminalHighlighter } from './terminalHighlighter';
 import type { EpisodeBeat } from './types';
 
-export const STAGE_BG = '#141418';
+export const STAGE_BG = '#16161A';
 export const CARD_BG = '#1B1E26';
 export const CARD_HEADER = '#222631';
 export const CARD_BORDER = '#2E3444';
+
+// Clean minimal rats159 palette (zero neon, zero fancy borders)
+export const MINIMAL_BG = '#16161A';
+export const MINIMAL_CODE_BG = '#2E2E30';
+export const MINIMAL_TEXT = '#F2F2F5';
+export const MINIMAL_SUBTEXT = '#D6D6DC';
+export const MINIMAL_MUTED = '#6E7075';
+export const MINIMAL_BLUE = '#5B8DEF';
 
 /**
  * Find the exact timestamp (in seconds) when a spoken word matching `pattern`
@@ -39,7 +47,62 @@ export function* waitUntil(targetSec: number) {
   }
 }
 
-/** Build a clean rats159-style floating code card (supports C/C++/ASM or Tinoc). */
+/**
+ * Pure minimal rats159-style code block:
+ * - Matte dark gray rounded rectangle (#2E2E30), soft drop shadow
+ * - NO filename header bar, NO 3 macOS dots, NO colored border
+ */
+export function createMinimalCodeBox(
+  code: string,
+  opts: {
+    lang?: 'cpp' | 'tinoc';
+    width?: number;
+    fontSize?: number;
+    x?: number;
+    y?: number;
+    opacity?: number;
+    codeRef?: ReturnType<typeof createRef<Code>>;
+    boxRef?: ReturnType<typeof createRef<Rect>>;
+  } = {}
+) {
+  const w = opts.width ?? 860;
+  const longestCode = Math.max(1, ...code.split('\n').map((l) => l.length));
+  const fs = Math.min(
+    opts.fontSize ?? 26,
+    Math.max(16, Math.floor(Math.max(240, w - 68) / (longestCode * 0.62)))
+  );
+  const highlighter = opts.lang === 'tinoc' ? tinocHighlighter : cppHighlighter;
+
+  return (
+    <Rect
+      ref={opts.boxRef}
+      x={opts.x ?? 0}
+      y={opts.y ?? 0}
+      width={w}
+      opacity={opts.opacity ?? 0}
+      radius={22}
+      fill={MINIMAL_CODE_BG}
+      shadowBlur={28}
+      shadowColor={'rgba(0, 0, 0, 0.48)'}
+      shadowOffsetY={8}
+      padding={[28, 34]}
+      alignItems={'start'}
+      justifyContent={'start'}
+      layout
+    >
+      <Code
+        ref={opts.codeRef}
+        highlighter={highlighter}
+        fontFamily={THEME.fontMono}
+        fontSize={fs}
+        lineHeight={Math.round(fs * 1.48)}
+        code={code}
+      />
+    </Rect>
+  );
+}
+
+/** Legacy floating code card (preserved for long01 compatibility). */
 export function createCodeCard(
   filename: string,
   code: string,
@@ -122,7 +185,7 @@ export function createCodeCard(
   );
 }
 
-/** Build a clean terminal / compiler output box. */
+/** Legacy terminal output box (preserved for long01 compatibility). */
 export function createTermCard(
   label: string,
   terminal: string,

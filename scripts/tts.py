@@ -40,10 +40,8 @@ SAMPLE_RATE = 48000
 
 # Studio vocal mastering filter (makes Kokoro & phone recordings sound like an SM7B)
 STUDIO_VOCAL_AF = (
-    "highpass=f=75,"
-    "equalizer=f=200:t=q:w=1:g=2,"
-    "equalizer=f=3500:t=q:w=1.5:g=1.5,"
-    "acompressor=threshold=-18dB:ratio=2.5:attack=10:release=120,"
+    "highpass=f=65,"
+    "equalizer=f=180:t=q:w=1:g=1.5,"
     "loudnorm=I=-14:TP=-1.5:LRA=11"
 )
 HUMAN_DENOISE_PREFIX = "afftdn=nf=-25,"
@@ -274,7 +272,7 @@ def synth_beat_kokoro(
 
     spoken = apply_spoken_fixes(text)
     chunks = []
-    for _, _, audio in pipeline(spoken, voice=voice, speed=speed, split_pattern=r"\n+"):
+    for _, _, audio in pipeline(spoken, voice=voice, speed=speed, split_pattern=r"(?<=[.!?])\s+"):
         if audio is not None and len(audio) > 0:
             chunks.append(np.asarray(audio, dtype=np.float32))
     if not chunks:
@@ -639,17 +637,30 @@ async def process_episode(
             raw_beat_words: list[list[dict]] = []
             beat_items: list[tuple[Path, float, float]] = []
 
+            fallback_voice = meta.get("fallbackVoice", "am_fenrir")
+            active_engine = "edge" if engine == "auto" else engine
+
             for idx, b in enumerate(beats_in):
                 narration = b["narration"]
                 gap = float(b.get("pause_after", 0.25))
-                if engine == "kokoro":
+                if active_engine == "kokoro":
                     out_file = tmp / f"raw_{idx:02d}.wav"
-                    words = synth_beat_kokoro(narration, voice, lang_code, speed, out_file)
+                    k_voice = fallback_voice if engine == "auto" else voice
+                    words = synth_beat_kokoro(narration, k_voice, lang_code, speed, out_file)
                     last_end = words[-1]["end"] if words else 0.0
                 else:
                     out_file = tmp / f"raw_{idx:02d}.mp3"
-                    words = await synth_beat_edge(narration, voice, rate, pitch, out_file)
-                    last_end = words[-1]["end"] if words else 0.0
+                    try:
+                        words = await synth_beat_edge(narration, voice, rate, pitch, out_file)
+                        last_end = words[-1]["end"] if words else 0.0
+                    except Exception as exc:
+                        if engine != "auto":
+                            raise
+                        print(f"[tts] edge-tts unavailable ({exc}); switching smoothly to Kokoro-82M ({fallback_voice})...")
+                        active_engine = "kokoro"
+                        out_file = tmp / f"raw_{idx:02d}.wav"
+                        words = synth_beat_kokoro(narration, fallback_voice, lang_code, speed, out_file)
+                        last_end = words[-1]["end"] if words else 0.0
 
                 raw_beat_words.append(words)
                 beat_items.append((out_file, last_end, gap))
