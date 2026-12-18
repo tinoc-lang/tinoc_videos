@@ -5,9 +5,13 @@ on:
     branches: [main]
     paths:
       - 'episodes/**'
+      - '!episodes/**/*.md'
+      - '!episodes/**/*.txt'
       - 'src/**'
       - 'scripts/tts.py'
       - 'scripts/render.mjs'
+      - 'scripts/detect_changed.py'
+      - '.github/workflows/render.yml'
       - 'package.json'
   workflow_dispatch:
     inputs:
@@ -48,8 +52,10 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Detect changed episodes (fast gate — skips heavy installs if nothing changed)
+      - name: Detect changed or unrendered episodes (fast gate)
         id: detect
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             TARGET="${{ inputs.episode }}"
@@ -62,9 +68,25 @@ jobs:
             fi
           else
             EPISODES=$(python3 scripts/detect_changed.py --git-diff --format space)
+            # If this commit only fixed CI/TTS/scripts after a failed run, auto-queue any episode
+            # whose .mp4 is still missing from the rolling `latest-renders` release.
+            if [ -z "$EPISODES" ]; then
+              PUBLISHED=$(gh release view latest-renders --json assets --jq '.assets[].name' 2>/dev/null || true)
+              MISSING=""
+              for ep in $(python3 scripts/detect_changed.py --all --format space); do
+                if ! echo "$PUBLISHED" | grep -qx "${ep}.mp4"; then
+                  MISSING="$MISSING $ep"
+                fi
+              done
+              EPISODES=$(echo "$MISSING" | xargs)
+            fi
           fi
           echo "episodes=$EPISODES" >> "$GITHUB_OUTPUT"
           echo "Episodes queued for render: ${EPISODES:-<none>}"
+          if [ -z "$EPISODES" ]; then
+            echo "### Render Skipped" >> "$GITHUB_STEP_SUMMARY"
+            echo "No new/changed episodes and all episodes already exist in the \`latest-renders\` release." >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Cache Node modules, Chromium, Kokoro/Whisper weights & render hashes
         if: steps.detect.outputs.episodes != ''
@@ -112,7 +134,7 @@ jobs:
         if: steps.detect.outputs.episodes != ''
         run: npx puppeteer browsers install chrome
 
-      - name: Generate voiceovers & render ONLY changed episodes
+      - name: Generate voiceovers & render ONLY queued episodes
         if: steps.detect.outputs.episodes != ''
         env:
           DISABLE_TELEMETRY: 'true'
@@ -128,7 +150,12 @@ jobs:
             echo "::group::Revideo Render for $ep"
             node scripts/render.mjs --only "$ep" $FORCE_FLAG --workers 3
             echo "::endgroup::"
+            if [ ! -s "output/${ep}.mp4" ]; then
+              echo "::error::Expected output/${ep}.mp4 was not generated!"
+              exit 1
+            fi
           done
+          ls -lh output/
 
       - name: Upload rendered MP4s & captions as Artifacts
         if: steps.detect.outputs.episodes != ''
@@ -138,6 +165,7 @@ jobs:
           path: |
             output/*.mp4
             output/*.srt
+          if-no-files-found: error
           retention-days: 30
 
       - name: Publish to rolling GitHub Release (easy phone download)
@@ -151,4 +179,11 @@ jobs:
           fi
           for f in output/*.mp4 output/*.srt; do
             [ -e "$f" ] && gh release upload "$TAG" "$f" --clobber
+          done
+
+          echo "### Rendered Videos Ready" >> "$GITHUB_STEP_SUMMARY"
+          echo "Download from **Releases -> [latest-renders](https://github.com/${{ github.repository }}/releases/tag/latest-renders)** or run \`./scripts/download_latest.sh\` in Termux." >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          for f in output/*.mp4 output/*.srt; do
+            [ -e "$f" ] && echo "- \`$(basename "$f")\` ($(du -h "$f" | cut -f1))" >> "$GITHUB_STEP_SUMMARY"
           done

@@ -90,7 +90,7 @@ def episode_hash(slug: str) -> str:
     ep_files = [
         p
         for p in ep_dir.rglob("*")
-        if p.is_file() and "generated" not in p.parts
+        if p.is_file() and "generated" not in p.parts and p.suffix.lower() not in (".md", ".txt")
     ]
     return hash_tree(ep_files + episode_src_files(slug))
 
@@ -127,8 +127,10 @@ def detect_via_git_diff() -> list[str]:
 
     for f in changed_files:
         parts = Path(f).parts
-        # 1. Changes inside episodes/<slug>/ ONLY trigger <slug>
+        # 1. Changes inside episodes/<slug>/ ONLY trigger <slug> (ignore docs like youtube_upload.md)
         if len(parts) >= 2 and parts[0] == "episodes" and parts[1] in eps:
+            if Path(f).suffix.lower() in (".md", ".txt"):
+                continue
             touched.add(parts[1])
             continue
 

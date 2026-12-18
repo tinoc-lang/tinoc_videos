@@ -35,7 +35,7 @@ function walkFiles(dir, skipGenerated = true) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       out.push(...walkFiles(full, skipGenerated));
-    } else {
+    } else if (!skipGenerated || (!entry.name.endsWith('.md') && !entry.name.endsWith('.txt'))) {
       out.push(full);
     }
   }
