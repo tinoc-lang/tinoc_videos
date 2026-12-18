@@ -16,7 +16,7 @@ export const MINIMAL_BG = '#16161A';
 export const MINIMAL_CODE_BG = '#2E2E30';
 export const MINIMAL_TEXT = '#F2F2F5';
 export const MINIMAL_SUBTEXT = '#D6D6DC';
-export const MINIMAL_MUTED = '#6E7075';
+export const MINIMAL_MUTED = '#9699A2';
 export const MINIMAL_BLUE = '#5B8DEF';
 
 /**

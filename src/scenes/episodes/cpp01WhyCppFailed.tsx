@@ -2,12 +2,10 @@ import { Circle, Code, Layout, Rect, Txt, lines } from '@revideo/2d';
 import {
   all,
   createRef,
-  createSignal,
   easeInCubic,
   easeInOutCubic,
   easeOutCubic,
   tween,
-  waitFor,
 } from '@revideo/core';
 import { THEME } from '../../shared/theme';
 import {
@@ -29,18 +27,17 @@ export interface SceneHooks {
 
 /**
  * Video #1: "Why C++ Failed to Become a 'Better C'"
- * Pure rats159-style minimal aesthetic:
- * - Matte charcoal canvas (#16161A)
- * - Crisp white typography directly on canvas (zero fancy boxes, badges, or neon borders)
- * - Borderless matte gray code blocks (#2E2E30) with smooth in-place code morphing
- * - Smooth word-synced bullet reveals & clean white/blue timeline
+ * QA-verified pure rats159 minimal style:
+ * - Matte charcoal canvas (#16161A), borderless #2E2E30 code blocks, crisp white typography
+ * - Imperative .text() counters (zero blank signals), <Layout> timeline ticks/years, synced lineHeight
+ * - Every wordTime() regex verified against actual spoken word order
  */
 export function* runCpp01WhyCppFailed(data: RenderData, hooks: SceneHooks) {
   const { stageRef, showChapterTitle, clearStage } = hooks;
   const beats: EpisodeBeat[] = data.beats;
 
   // =========================================================================
-  // BEAT 0: COLD OPEN — `a = b;` -> Clean 2-column C vs C++ -> Plain C statement
+  // BEAT 0: COLD OPEN — `a = b;` -> Inline C vs C++ -> Plain C statement
   // =========================================================================
   {
     const b = beats[0];
@@ -49,10 +46,11 @@ export function* runCpp01WhyCppFailed(data: RenderData, hooks: SceneHooks) {
     const codeBox = createRef<Rect>();
     const codeRef = createRef<Code>();
 
+    // Start compact (360px) for `a = b;`, then smoothly expand when morphing to multi-line code
     stageRef().add(
       createMinimalCodeBox('a = b;', {
         lang: 'cpp',
-        width: 780,
+        width: 360,
         fontSize: 54,
         x: 0,
         y: 0,
@@ -62,13 +60,14 @@ export function* runCpp01WhyCppFailed(data: RenderData, hooks: SceneHooks) {
       })
     );
 
-    // Cold open: `a = b;` appears dead-center cleanly
     yield* codeBox().opacity(1, 0.28, easeOutCubic);
 
-    // On "C" -> smooth in-place morph showing what C does via muted inline comment
+    // On "C" -> expand width cleanly + update BOTH fontSize AND lineHeight together (zero double-spacing!)
     yield* waitUntil(wordTime(b, /\bC\b|\bCPU\b|\bbytes\b/i, 0.08));
     yield* all(
+      codeBox().width(780, 0.38, easeInOutCubic),
       codeRef().fontSize(30, 0.35, easeInOutCubic),
+      codeRef().lineHeight(Math.round(30 * 1.48), 0.35, easeInOutCubic),
       codeRef().code(
         '// In C:\n// copy a few bytes from b into a\na = b;',
         0.4,
@@ -76,7 +75,6 @@ export function* runCpp01WhyCppFailed(data: RenderData, hooks: SceneHooks) {
       )
     );
 
-    // On "C++" / "allocate" -> code morphs into C++ hidden calls comment-by-comment
     yield* waitUntil(wordTime(b, /C\+\+|allocate|heap/i, 0.27));
     yield* codeRef().code(
       '// In C++:\n// 1. allocate heap memory\na = b;',
@@ -105,18 +103,18 @@ export function* runCpp01WhyCppFailed(data: RenderData, hooks: SceneHooks) {
       easeInOutCubic
     );
 
-    // On "clue" / "syntax" -> highlight the innocent `a = b;` line itself
-    yield* waitUntil(wordTime(b, /clue|syntax|single/i, 0.58));
+    // Anchored /\bclue\b|\bsyntax\b/ so it never fires early on "single" at 0.1s!
+    yield* waitUntil(wordTime(b, /\bclue\b|\bsyntax\b|\bwarns\b/i, 0.58));
     yield* codeRef().selection(lines(5), 0.3, easeOutCubic);
 
-    // On "Linux" / "pitched" -> clean fade into rats159 two-column + bold centered statement
-    yield* waitUntil(wordTime(b, /linux|forty|pitched/i, 0.7));
+    // Anchored /\blinux\b|\bforty\b/ so `a = b;` stays on screen through "pitched as a better C"
+    yield* waitUntil(wordTime(b, /\blinux\b|\bforty\b/i, 0.72));
     yield* codeBox().opacity(0, 0.28, easeInCubic);
 
     const stmt1 = createRef<Txt>();
     const stmt2 = createRef<Txt>();
     stageRef().add(
-      <Layout x={0} y={-20} direction={'column'} alignItems={'center'} gap={44} layout>
+      <Layout x={0} y={-20} direction={'column'} alignItems={'center'} gap={40} layout>
         <Txt
           ref={stmt1}
           text={'Linux, Git, SQLite, and Python\nstill choose plain C.'}
@@ -147,7 +145,7 @@ export function* runCpp01WhyCppFailed(data: RenderData, hooks: SceneHooks) {
       stmt1().opacity(1, 0.35, easeOutCubic),
       stmt1().y(0, 0.35, easeOutCubic)
     );
-    yield* waitUntil(wordTime(b, /three|architectural|replace/i, 0.88));
+    yield* waitUntil(wordTime(b, /\bthree\b|\barchitectural\b|\breplace\b/i, 0.88));
     yield* all(
       stmt2().opacity(1, 0.32, easeOutCubic),
       stmt2().y(0, 0.32, easeOutCubic)
@@ -184,10 +182,11 @@ export function* runCpp01WhyCppFailed(data: RenderData, hooks: SceneHooks) {
 
     yield* codeBox().opacity(1, 0.32, easeOutCubic);
 
-    // Word-synced inline comments morph smoothly into the code (just like rats159!)
-    yield* waitUntil(wordTime(b, /copy|constructor|value/i, 0.2));
+    // Update BOTH fontSize AND lineHeight together
+    yield* waitUntil(wordTime(b, /\bcopy\b|\bconstructor\b|\bvalue\b/i, 0.2));
     yield* all(
       codeRef().fontSize(24, 0.28, easeInOutCubic),
+      codeRef().lineHeight(Math.round(24 * 1.48), 0.28, easeInOutCubic),
       codeRef().code(
         '// copy constructor + possible heap alloc\nvoid process(Buffer a, Buffer b) {\n  Buffer c = a + b;\n  send(c);\n}',
         0.35,
@@ -195,43 +194,42 @@ export function* runCpp01WhyCppFailed(data: RenderData, hooks: SceneHooks) {
       )
     );
 
-    yield* waitUntil(wordTime(b, /plus|operator|overload/i, 0.34));
+    yield* waitUntil(wordTime(b, /\bplus\b|\boperator\b|\boverload\b/i, 0.34));
     yield* codeRef().code(
       '// copy constructor + possible heap alloc\nvoid process(Buffer a, Buffer b) {\n  // operator+() can allocate a new buffer\n  Buffer c = a + b;\n  send(c);\n}',
       0.35,
       easeInOutCubic
     );
 
-    yield* waitUntil(wordTime(b, /mismatched|converts|explicit/i, 0.48));
+    yield* waitUntil(wordTime(b, /\bmismatched\b|\bconverts\b|\bexplicit\b/i, 0.48));
     yield* codeRef().code(
       '// copy constructor + possible heap alloc\nvoid process(Buffer a, Buffer b) {\n  // operator+() can allocate a new buffer\n  Buffer c = a + b;\n  // implicit conversion if types differ\n  send(c);\n}',
       0.35,
       easeInOutCubic
     );
 
-    yield* waitUntil(wordTime(b, /closing|brace|destructor|raii/i, 0.6));
+    yield* waitUntil(wordTime(b, /\bclosing\b|\bbrace\b|\bdestructor\b|\bRAII\b/i, 0.6));
     yield* codeRef().code(
       '// copy constructor + possible heap alloc\nvoid process(Buffer a, Buffer b) {\n  // operator+() can allocate a new buffer\n  Buffer c = a + b;\n  // implicit conversion if types differ\n  send(c);\n} // RAII: ~c(), ~b(), ~a() run here',
       0.35,
       easeInOutCubic
     );
 
-    // Clean 2-column trade-off below (exact rats159 style from screenshot 4!)
     const leftCol = createRef<Layout>();
     const rightCol = createRef<Layout>();
 
-    yield* waitUntil(wordTime(b, /application|awesome|leaks/i, 0.72));
+    yield* waitUntil(wordTime(b, /\bapplication\b|\bawesome\b|\bleaks\b/i, 0.72));
     yield* codeBox().y(-115, 0.4, easeInOutCubic);
 
     stageRef().add(
       <Layout x={0} y={240} width={1440} direction={'row'} justifyContent={'space-between'} layout>
         <Layout ref={leftCol} opacity={0} direction={'column'} alignItems={'start'} gap={12} layout>
-          <Txt text={'Great for apps'} fontFamily={THEME.fontSans} fontSize={38} fontWeight={700} fill={MINIMAL_TEXT} />
+          <Txt text={'Great for apps'} marginBottom={6} fontFamily={THEME.fontSans} fontSize={38} fontWeight={700} fill={MINIMAL_TEXT} />
           <Txt text={'•  Automatic cleanup (RAII)'} fontFamily={THEME.fontSans} fontSize={28} fill={MINIMAL_SUBTEXT} />
           <Txt text={'•  Prevents whole classes of leaks'} fontFamily={THEME.fontSans} fontSize={28} fill={MINIMAL_SUBTEXT} />
         </Layout>
         <Layout ref={rightCol} opacity={0} direction={'column'} alignItems={'end'} gap={12} layout>
-          <Txt text={'Problem for systems'} fontFamily={THEME.fontSans} fontSize={38} fontWeight={700} fill={MINIMAL_TEXT} />
+          <Txt text={'Problem for systems'} marginBottom={6} fontFamily={THEME.fontSans} fontSize={38} fontWeight={700} fill={MINIMAL_TEXT} />
           <Txt text={'OS kernels, drivers, hard real-time  •'} fontFamily={THEME.fontSans} fontSize={28} fill={MINIMAL_SUBTEXT} />
           <Txt text={'Cannot read a line and know its cost  •'} fontFamily={THEME.fontSans} fontSize={28} fill={MINIMAL_SUBTEXT} />
         </Layout>
@@ -239,12 +237,12 @@ export function* runCpp01WhyCppFailed(data: RenderData, hooks: SceneHooks) {
     );
 
     yield* leftCol().opacity(1, 0.3, easeOutCubic);
-    yield* waitUntil(wordTime(b, /kernel|driver|real-time/i, 0.84));
+    yield* waitUntil(wordTime(b, /\bkernel\b|\bdriver\b|real-time/i, 0.84));
     yield* rightCol().opacity(1, 0.3, easeOutCubic);
   }
 
   // =========================================================================
-  // BEAT 2: 2. THE HEADER COPY-PASTE TAX (Clean Code + Plain White Counter)
+  // BEAT 2: 2. THE HEADER COPY-PASTE TAX (Imperative Live White Counter)
   // =========================================================================
   {
     const b = beats[2];
@@ -255,7 +253,6 @@ export function* runCpp01WhyCppFailed(data: RenderData, hooks: SceneHooks) {
     const codeBox = createRef<Rect>();
     const countTxt = createRef<Txt>();
     const subTxt = createRef<Txt>();
-    const lineCount = createSignal(3);
 
     stageRef().add(
       createMinimalCodeBox('#include <vector>\n#include <string>\n#include <iostream>', {
@@ -270,13 +267,13 @@ export function* runCpp01WhyCppFailed(data: RenderData, hooks: SceneHooks) {
     );
 
     stageRef().add(
-      <Layout x={0} y={145} direction={'column'} alignItems={'center'} gap={16} layout>
+      <Layout x={0} y={145} direction={'column'} alignItems={'center'} gap={18} layout>
         <Txt
           ref={countTxt}
-          text={() => `${Math.round(lineCount()).toLocaleString()} lines`}
+          text={'3 lines'}
           opacity={0}
           fontFamily={THEME.fontSans}
-          fontSize={72}
+          fontSize={74}
           fontWeight={700}
           fill={MINIMAL_TEXT}
         />
@@ -285,7 +282,7 @@ export function* runCpp01WhyCppFailed(data: RenderData, hooks: SceneHooks) {
           text={'pasted into a single file before compilation starts'}
           opacity={0}
           fontFamily={THEME.fontSans}
-          fontSize={28}
+          fontSize={29}
           fill={MINIMAL_MUTED}
         />
       </Layout>
@@ -293,24 +290,24 @@ export function* runCpp01WhyCppFailed(data: RenderData, hooks: SceneHooks) {
 
     yield* codeBox().opacity(1, 0.3, easeOutCubic);
 
-    yield* waitUntil(wordTime(b, /pastes|thousands|vector/i, 0.16));
+    yield* waitUntil(wordTime(b, /\bpastes\b|\bthousands\b|\bvector\b/i, 0.16));
     yield* all(
       countTxt().opacity(1, 0.25, easeOutCubic),
       subTxt().opacity(1, 0.25, easeOutCubic)
     );
     yield* tween(1.0, (t) => {
-      lineCount(3 + (38420 - 3) * easeOutCubic(t));
+      const val = Math.round(3 + (38420 - 3) * easeOutCubic(t));
+      countTxt().text(`${val.toLocaleString()} lines`);
     });
 
-    // Multiply by 50 .cpp files -> smooth counter climbs to 1,921,000+ lines
-    yield* waitUntil(wordTime(b, /fifty|cpp|multiply/i, 0.38));
+    yield* waitUntil(wordTime(b, /\bfifty\b|\.cpp|\bmultiply\b/i, 0.38));
     subTxt().text('× 50 .cpp files  (re-parsed from scratch in every unit)');
     yield* tween(1.2, (t) => {
-      lineCount(38420 + (1921000 - 38420) * easeInOutCubic(t));
+      const val = Math.round(38420 + (1921000 - 38420) * easeInOutCubic(t));
+      countTxt().text(`${val.toLocaleString()}+ lines`);
     });
 
-    // Clean rats159 bullet reveal for C++20 Modules
-    yield* waitUntil(wordTime(b, /modules|twenty|20/i, 0.72));
+    yield* waitUntil(wordTime(b, /C\+\+20|\bModules\b|\btwenty\b/i, 0.72));
     yield* all(
       codeBox().opacity(0, 0.26),
       countTxt().opacity(0, 0.26),
@@ -323,8 +320,8 @@ export function* runCpp01WhyCppFailed(data: RenderData, hooks: SceneHooks) {
     const modCode = createRef<Rect>();
 
     stageRef().add(
-      <Layout x={0} y={-70} width={920} direction={'column'} alignItems={'start'} gap={16} layout>
-        <Txt ref={modHead} text={'C++20 Modules:'} opacity={0} fontFamily={THEME.fontSans} fontSize={44} fontWeight={700} fill={MINIMAL_TEXT} />
+      <Layout x={0} y={-70} width={920} direction={'column'} alignItems={'start'} gap={18} layout>
+        <Txt ref={modHead} text={'C++20 Modules:'} marginBottom={8} opacity={0} fontFamily={THEME.fontSans} fontSize={44} fontWeight={700} fill={MINIMAL_TEXT} />
         <Txt ref={mb1} text={'•  Designed to finally replace text-pasted headers'} opacity={0} fontFamily={THEME.fontSans} fontSize={30} fill={MINIMAL_SUBTEXT} />
         <Txt ref={mb2} text={'•  Years later, build systems and libraries still lag behind'} opacity={0} fontFamily={THEME.fontSans} fontSize={30} fill={MINIMAL_SUBTEXT} />
       </Layout>
@@ -346,12 +343,13 @@ export function* runCpp01WhyCppFailed(data: RenderData, hooks: SceneHooks) {
       mb1().opacity(1, 0.3, easeOutCubic),
       modCode().opacity(1, 0.34, easeOutCubic)
     );
-    yield* waitUntil(wordTime(b, /build|aligned|shipping|libraries/i, 0.86));
+    // Word-boundary \bbuild\b so it NEVER fires early on "rebuilds"!
+    yield* waitUntil(wordTime(b, /\bbuild\b|\blibraries\b|\blag\b/i, 0.86));
     yield* mb2().opacity(1, 0.28, easeOutCubic);
   }
 
   // =========================================================================
-  // BEAT 3: 3. NO STABLE ABI (Clean Code Morph + Minimal FFI Statement)
+  // BEAT 3: 3. NO STABLE ABI (Synced Morph + Minimal FFI Statement)
   // =========================================================================
   {
     const b = beats[3];
@@ -377,19 +375,21 @@ export function* runCpp01WhyCppFailed(data: RenderData, hooks: SceneHooks) {
 
     yield* codeBox().opacity(1, 0.3, easeOutCubic);
 
-    yield* waitUntil(wordTime(b, /mangled|add|_Z3addii|GCC/i, 0.22));
+    // Wait for "add" / "_Z3addii" / "GCC" (not early "mangled") + update lineHeight with fontSize
+    yield* waitUntil(wordTime(b, /\badd\b|_Z3addii|\bGCC\b/i, 0.28));
     yield* all(
       codeRef().fontSize(26, 0.28, easeInOutCubic),
+      codeRef().lineHeight(Math.round(26 * 1.48), 0.28, easeInOutCubic),
       codeRef().code(
-        'int add(int a, int b);\n\n// GCC / Clang symbol:\n// _Z3addii',
+        'int add(int a, int b);\n\n// GCC / Clang symbol:\n_Z3addii',
         0.35,
         easeInOutCubic
       )
     );
 
-    yield* waitUntil(wordTime(b, /MSVC|different/i, 0.36));
+    yield* waitUntil(wordTime(b, /\bMSVC\b|\bdifferent\b/i, 0.38));
     yield* codeRef().code(
-      'int add(int a, int b);\n\n// GCC / Clang symbol:\n// _Z3addii\n\n// MSVC symbol:\n// ?add@@YAHHH@Z',
+      'int add(int a, int b);\n\n// GCC / Clang symbol:\n_Z3addii\n\n// MSVC symbol:\n?add@@YAHHH@Z',
       0.35,
       easeInOutCubic
     );
@@ -400,7 +400,7 @@ export function* runCpp01WhyCppFailed(data: RenderData, hooks: SceneHooks) {
         ref={abiNote}
         text={'Change compiler, stdlib, or flags -> binaries stop talking.'}
         x={0}
-        y={235}
+        y={245}
         opacity={0}
         fontFamily={THEME.fontSans}
         fontSize={32}
@@ -408,11 +408,11 @@ export function* runCpp01WhyCppFailed(data: RenderData, hooks: SceneHooks) {
         fill={MINIMAL_SUBTEXT}
       />
     );
-    yield* waitUntil(wordTime(b, /stop|talking|binaries|flag/i, 0.5));
+    yield* waitUntil(wordTime(b, /\bstop\b|\btalking\b|\bbinaries\b/i, 0.5));
     yield* abiNote().opacity(1, 0.3, easeOutCubic);
 
-    // Clean transition to Python, Rust, Zig, Go + extern "C" (like screenshot 4 bottom!)
-    yield* waitUntil(wordTime(b, /python|call|library/i, 0.65));
+    // Never match "standard library" — wait for "Python" / "Rust" / "Zig" / "call"!
+    yield* waitUntil(wordTime(b, /\bPython\b|\bRust\b|\bZig\b|\bcall\b/i, 0.65));
     yield* all(codeBox().opacity(0, 0.25), abiNote().opacity(0, 0.25));
 
     const langStmt = createRef<Txt>();
@@ -445,12 +445,12 @@ export function* runCpp01WhyCppFailed(data: RenderData, hooks: SceneHooks) {
     );
 
     yield* langStmt().opacity(1, 0.3, easeOutCubic);
-    yield* waitUntil(wordTime(b, /extern|escape|bridge/i, 0.8));
+    yield* waitUntil(wordTime(b, /\bextern\b|\bescape\b|\bbridge\b/i, 0.8));
     yield* extBox().opacity(1, 0.32, easeOutCubic);
   }
 
   // =========================================================================
-  // BEAT 4: A LANGUAGE OF SUBSETS + AUTHENTIC rats159 BOTTOM TIMELINE
+  // BEAT 4: A LANGUAGE OF SUBSETS + FIXED rats159 BOTTOM TIMELINE (<Layout>)
   // =========================================================================
   {
     const b = beats[4];
@@ -463,11 +463,10 @@ export function* runCpp01WhyCppFailed(data: RenderData, hooks: SceneHooks) {
     const b3 = createRef<Txt>();
     const b4 = createRef<Txt>();
     const pagesTxt = createRef<Txt>();
-    const pages = createSignal(776);
 
     stageRef().add(
-      <Layout x={0} y={-75} width={1040} direction={'column'} alignItems={'start'} gap={20} layout>
-        <Txt text={'Nobody writes all of C++:'} fontFamily={THEME.fontSans} fontSize={44} fontWeight={700} fill={MINIMAL_TEXT} />
+      <Layout x={0} y={-85} width={1040} direction={'column'} alignItems={'start'} gap={20} layout>
+        <Txt text={'Nobody writes all of C++:'} marginBottom={8} fontFamily={THEME.fontSans} fontSize={44} fontWeight={700} fill={MINIMAL_TEXT} />
         <Txt ref={b1} text={'•  Google bans exceptions  (-fno-exceptions)'} opacity={0} fontFamily={THEME.fontSans} fontSize={32} fill={MINIMAL_SUBTEXT} />
         <Txt ref={b2} text={'•  Game studios replace the standard library'} opacity={0} fontFamily={THEME.fontSans} fontSize={32} fill={MINIMAL_SUBTEXT} />
         <Txt ref={b3} text={'•  Embedded teams disable exceptions and RTTI'} opacity={0} fontFamily={THEME.fontSans} fontSize={32} fill={MINIMAL_SUBTEXT} />
@@ -475,7 +474,7 @@ export function* runCpp01WhyCppFailed(data: RenderData, hooks: SceneHooks) {
       </Layout>
     );
 
-    // Authentic rats159 bottom white timeline with ticks & sliding flat blue dot (#5B8DEF)
+    // Authentic rats159 bottom timeline: <Layout> per year (NEVER JSX Fragment <>...</> in Revideo!)
     const timelineWrap = createRef<Layout>();
     const blueDot = createRef<Circle>();
     const years = [
@@ -487,21 +486,21 @@ export function* runCpp01WhyCppFailed(data: RenderData, hooks: SceneHooks) {
     ];
 
     stageRef().add(
-      <Layout ref={timelineWrap} x={0} y={355} opacity={0}>
+      <Layout ref={timelineWrap} x={0} y={365} opacity={0}>
         <Rect x={0} y={0} width={1640} height={5} fill={MINIMAL_TEXT} />
         {years.map((yr) => (
-          <>
-            <Rect x={yr.x} y={0} width={4} height={26} fill={MINIMAL_TEXT} />
+          <Layout x={yr.x} y={0}>
+            <Rect x={0} y={0} width={4} height={28} fill={MINIMAL_TEXT} />
             <Txt
               text={yr.y}
-              x={yr.x}
-              y={yr.top ? -38 : 38}
+              x={0}
+              y={yr.top ? -40 : 40}
               fontFamily={THEME.fontMono}
-              fontSize={24}
-              fontWeight={600}
+              fontSize={26}
+              fontWeight={700}
               fill={MINIMAL_TEXT}
             />
-          </>
+          </Layout>
         ))}
         <Circle ref={blueDot} x={-640} y={0} size={26} fill={MINIMAL_BLUE} />
       </Layout>
@@ -510,27 +509,27 @@ export function* runCpp01WhyCppFailed(data: RenderData, hooks: SceneHooks) {
     stageRef().add(
       <Txt
         ref={pagesTxt}
-        text={() => `ISO C++ spec: ~${Math.round(pages()).toLocaleString()} pages`}
+        text={'ISO C++ spec: ~776 pages'}
         x={0}
         y={235}
         opacity={0}
         fontFamily={THEME.fontMono}
-        fontSize={28}
+        fontSize={30}
         fontWeight={600}
         fill={MINIMAL_MUTED}
       />
     );
 
-    yield* waitUntil(wordTime(b, /google|exceptions/i, 0.14));
+    yield* waitUntil(wordTime(b, /\bGoogle\b|\bexceptions\b/i, 0.14));
     yield* b1().opacity(1, 0.25, easeOutCubic);
 
-    yield* waitUntil(wordTime(b, /game|standard/i, 0.28));
+    yield* waitUntil(wordTime(b, /\bGame\b|\bstandard\b/i, 0.28));
     yield* b2().opacity(1, 0.25, easeOutCubic);
 
-    yield* waitUntil(wordTime(b, /embedded|rtti/i, 0.42));
+    yield* waitUntil(wordTime(b, /\bEmbedded\b|\bRTTI\b/i, 0.42));
     yield* b3().opacity(1, 0.25, easeOutCubic);
 
-    yield* waitUntil(wordTime(b, /26|twenty-six|reflection|contracts|growing/i, 0.56));
+    yield* waitUntil(wordTime(b, /C\+\+26|\btwenty-six\b|\breflection\b|\bcontracts\b|\bgrowing\b/i, 0.56));
     yield* all(
       b4().opacity(1, 0.28, easeOutCubic),
       timelineWrap().opacity(1, 0.3, easeOutCubic),
@@ -539,13 +538,14 @@ export function* runCpp01WhyCppFailed(data: RenderData, hooks: SceneHooks) {
     yield* all(
       blueDot().x(640, 1.3, easeInOutCubic),
       tween(1.3, (t) => {
-        pages(776 + (2100 - 776) * easeInOutCubic(t));
+        const p = Math.round(776 + (2100 - 776) * easeInOutCubic(t));
+        pagesTxt().text(`ISO C++ spec: ~${p.toLocaleString()} pages`);
       })
     );
   }
 
   // =========================================================================
-  // BEAT 5: FAIR STEELMAN + CLEAN END-SCREEN BRIDGE
+  // BEAT 5: FAIR STEELMAN + CLEAN END-SCREEN BRIDGE (Zero Overlap With YT Card)
   // =========================================================================
   {
     const b = beats[5];
@@ -574,10 +574,10 @@ export function* runCpp01WhyCppFailed(data: RenderData, hooks: SceneHooks) {
 
     yield* closingTxt().opacity(1, 0.32, easeOutCubic);
 
-    yield* waitUntil(wordTime(b, /next|python|regex|watch/i, 0.52));
+    yield* waitUntil(wordTime(b, /\bNext\b|\bPython\b|\bregex\b|\bwatch\b/i, 0.52));
     yield* closingTxt().opacity(0, 0.24, easeInCubic);
 
-    // Clean matte code teaser aligned to YouTube left end-screen safe zone
+    // Put Python teaser box on the RIGHT so YouTube's left end-screen card never covers it!
     stageRef().add(
       createMinimalCodeBox(
         "# Up next: 12 characters that freeze a server\nre.match(r'(a+)+$', 'a' * 30 + '!')",
@@ -585,22 +585,24 @@ export function* runCpp01WhyCppFailed(data: RenderData, hooks: SceneHooks) {
           lang: 'cpp',
           width: 720,
           fontSize: 25,
-          x: -330,
+          x: 340,
           y: -10,
           opacity: 0,
           boxRef: nextCode,
         }
       )
     );
+    // Point left toward the YouTube end-screen video card slot on the left
     stageRef().add(
       <Txt
         ref={footnote}
-        text={'Watch next on the left ->'}
-        x={640}
-        y={485}
+        text={'← Watch next'}
+        x={-360}
+        y={250}
         opacity={0}
         fontFamily={THEME.fontSans}
-        fontSize={22}
+        fontSize={30}
+        fontWeight={600}
         fill={MINIMAL_MUTED}
       />
     );

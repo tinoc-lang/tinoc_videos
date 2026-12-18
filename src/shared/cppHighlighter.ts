@@ -1,12 +1,12 @@
 import type { CodeHighlighter, HighlightResult } from '@revideo/2d';
 
-// Understated, low-saturation rats159-style syntax palette (zero neon)
-const COL_TEXT = '#D8D8DC';
-const COL_COMMENT = '#6E7073';
-const COL_KEYWORD = '#C98468'; // muted warm terracotta
-const COL_FUNC = '#639CD9';    // muted soft blue
-const COL_STRING = '#7FAE7B';  // muted sage green
-const COL_NUMBER = '#639CD9';  // muted soft blue
+// Understated, high-contrast rats159-style syntax palette (zero neon, WCAG AA readable)
+const COL_TEXT = '#E0E0E5';
+const COL_COMMENT = '#9A9CA3'; // crisp muted gray (~4.7:1 on #2E2E30)
+const COL_KEYWORD = '#D68E72'; // muted warm terracotta
+const COL_FUNC = '#6EA8E5';    // muted soft blue
+const COL_STRING = '#86B882';  // muted sage green
+const COL_NUMBER = '#6EA8E5';  // muted soft blue
 
 const KEYWORDS = new Set([
   'alignas', 'alignof', 'auto', 'break', 'case', 'catch', 'class', 'const',
@@ -28,8 +28,9 @@ interface TokenSpan {
   color: string;
 }
 
+// Note: `# ` followed by space is treated as a Python comment; `#include`/`#define` stays preprocessor keyword
 const TOKEN_RE =
-  /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*")|('(?:\\.|[^'\\])*')|(^\s*#\s*[a-z_]+)|(<[a-zA-Z0-9_./+-]+>)|(\b0[xXbB][0-9a-fA-F']+\b|\b\d+(?:\.\d+)?[uUlLfF]*\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b)(?=\s*\()|(\b[A-Za-z_][A-Za-z0-9_]*\b)/gm;
+  /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|^\s*#\s+[^\n]*)|("(?:\\.|[^"\\])*")|('(?:\\.|[^'\\])*')|(^\s*#[a-z_]+)|(<[a-zA-Z0-9_./+-]+>)|(\b0[xXbB][0-9a-fA-F']+\b|\b\d+(?:\.\d+)?[uUlLfF]*\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b)(?=\s*\()|(\b[A-Za-z_][A-Za-z0-9_]*\b)/gm;
 
 function lexCpp(code: string): TokenSpan[] {
   const spans: TokenSpan[] = [];

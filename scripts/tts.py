@@ -53,7 +53,8 @@ SPOKEN_REPLACEMENTS = [
     (r"\bC\+\+26\b", "C plus plus twenty-six"),
     (r"\bC\+\+23\b", "C plus plus twenty-three"),
     (r"\bC\+\+20\b", "C plus plus twenty"),
-    (r"\bC\+\+\b", "C plus plus"),
+    (r"\bC\+\+'s(?=\W|$)", "C plus plus's"),
+    (r"\bC\+\+(?=\W|$)", "C plus plus"),
     (r"\bstd::regex\b", "standard regex"),
     (r"\bstd::vector\b", "standard vector"),
     (r"\bstd::string_view\b", "standard string view"),
@@ -83,8 +84,11 @@ SPOKEN_REPLACEMENTS = [
     (r"\balignas\b", "align as"),
     (r"\bextern \"C\"", "extern C"),
     (r"\bMOV\b", "move"),
-    (r"\b\.cpp\b", "dot C P P"),
-    (r"\b\.o\b", "dot O"),
+    (r"(?<!\w)\.cpp\b", "dot C P P"),
+    (r"(?<!\w)\.o\b", "dot O"),
+    (r"\bSQLite\b", "S Q Lite"),
+    (r"\ba equals b\b", "Ay equals B"),
+    (r"\bfrom b into a\b", "from B into Ay"),
     # Tinoc legacy terms
     (r"\bTinoc's\b", "Tinawk's"),
     (r"\btinoc's\b", "tinawk's"),
@@ -148,6 +152,21 @@ def save_cache(data: dict[str, str]) -> None:
 def wav_duration(wav_path: Path) -> float:
     with wave.open(str(wav_path), "rb") as wf:
         return wf.getnframes() / float(wf.getframerate())
+
+
+def audio_duration(audio_path: Path) -> float:
+    if audio_path.suffix.lower() == ".wav":
+        return wav_duration(audio_path)
+    out = subprocess.check_output(
+        [
+            "ffprobe", "-v", "error",
+            "-show_entries", "format=duration",
+            "-of", "default=noprint_wrappers=1:nokey=1",
+            str(audio_path),
+        ],
+        text=True,
+    ).strip()
+    return float(out)
 
 
 def fmt_srt_time(sec: float) -> str:
@@ -345,30 +364,86 @@ async def synth_beat_edge(
     raise RuntimeError(f"edge-tts failed after retries: {last_err}")
 
 
+CAPTION_PHRASES: list[tuple[tuple[str, ...], str]] = [
+    (("underscore", "z", "three", "add", "i", "i"), "_Z3addii"),
+    (("c", "plus", "plus", "twenty", "six"), "C++26"),
+    (("c", "plus", "plus", "twenty-six"), "C++26"),
+    (("c", "plus", "plus", "twenty", "three"), "C++23"),
+    (("c", "plus", "plus", "twenty-three"), "C++23"),
+    (("c", "plus", "plus", "twenty"), "C++20"),
+    (("c", "plus", "plus", "s"), "C++'s"),
+    (("c", "plus", "plus's"), "C++'s"),
+    (("c", "plus", "plus"), "C++"),
+    (("r", "a", "i", "i"), "RAII"),
+    (("r", "t", "t", "i"), "RTTI"),
+    (("l", "l", "v", "m"), "LLVM"),
+    (("m", "s", "v", "c"), "MSVC"),
+    (("from", "b", "into", "ay"), "from b into a"),
+    (("from", "b", "into", "a"), "from b into a"),
+    (("ay", "equals", "b"), "a = b"),
+    (("a", "equals", "b"), "a = b"),
+    (("a", "b", "i"), "ABI"),
+    (("f", "f", "i"), "FFI"),
+    (("s", "t", "l"), "STL"),
+    (("g", "c", "c"), "GCC"),
+    (("dot", "c", "p", "p"), ".cpp"),
+    (("s", "q", "lite"), "SQLite"),
+    (("dash", "o", "two"), "-O2"),
+    (("dash", "o", "three"), "-O3"),
+    (("dot", "o"), ".o"),
+    (("c", "eleven"), "C11"),
+    (("dash", "q"), "-q"),
+]
+
+
+def _clean_tok(tok: str) -> tuple[str, str, str]:
+    m = re.match(r"^([^A-Za-z0-9]*)([A-Za-z0-9'-]+)([^A-Za-z0-9]*)$", tok)
+    if not m:
+        return "", tok.lower(), ""
+    lead, core, trail = m.groups()
+    return lead, core.lower(), trail
+
+
 def normalize_caption_words(words: list[dict]) -> list[dict]:
     out: list[dict] = []
     i = 0
-    while i < len(words):
-        if (
-            i + 1 < len(words)
-            and words[i]["word"] == "C"
-            and words[i + 1]["word"].lower().rstrip(".,!?") == "eleven"
-        ):
-            punct = words[i + 1]["word"][len("eleven"):]
-            out.append({"word": "C11" + punct, "start": words[i]["start"], "end": words[i + 1]["end"]})
-            i += 2
-            continue
-        if (
-            i + 1 < len(words)
-            and words[i]["word"].lower() == "dash"
-            and words[i + 1]["word"].lower().rstrip(".,!?") == "q"
-        ):
-            punct = words[i + 1]["word"][1:]
-            out.append({"word": "-q" + punct, "start": words[i]["start"], "end": words[i + 1]["end"]})
-            i += 2
-            continue
-        out.append(words[i])
-        i += 1
+    n = len(words)
+    while i < n:
+        matched = False
+        for seq, replacement in CAPTION_PHRASES:
+            k = len(seq)
+            if i + k > n:
+                continue
+            ok = True
+            lead0 = ""
+            trail_last = ""
+            for j, expected in enumerate(seq):
+                lead, core, trail = _clean_tok(words[i + j]["word"])
+                if j == 0:
+                    lead0 = lead
+                if j == k - 1:
+                    trail_last = trail
+                elif trail:
+                    # Punctuation in the middle of a phrase breaks the match
+                    ok = False
+                    break
+                if core != expected:
+                    ok = False
+                    break
+            if ok:
+                out.append(
+                    {
+                        "word": f"{lead0}{replacement}{trail_last}",
+                        "start": words[i]["start"],
+                        "end": words[i + k - 1]["end"],
+                    }
+                )
+                i += k
+                matched = True
+                break
+        if not matched:
+            out.append(words[i])
+            i += 1
     return out
 
 
@@ -562,7 +637,7 @@ async def process_episode(
         hash_inputs.append(bg_music)
 
     cur_hash = hashlib.sha256(
-        f"sync-v4:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
+        f"sync-v5:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
     ).hexdigest()
 
     cache = load_cache()
@@ -574,7 +649,7 @@ async def process_episode(
             existing_rd = json.loads(render_data_path.read_text(encoding="utf-8"))
             rd_hash = existing_rd.get("ttsHash")
             rd_dur = float(existing_rd.get("totalDuration", 0.0))
-            actual_dur = wav_duration(public_mp3)
+            actual_dur = audio_duration(public_mp3)
             in_sync = rd_dur > 0.1 and abs(actual_dur - rd_dur) <= 0.18
             hash_matches = (rd_hash == cur_hash) or (cache.get(slug) == cur_hash)
             if hash_matches and in_sync:
@@ -698,10 +773,10 @@ async def process_episode(
 
             for idx, (b, words, (start_sec, speech_dur)) in enumerate(zip(beats_in, raw_beat_words, offsets)):
                 gap = float(b.get("pause_after", 0.25))
-                shifted = [
+                shifted = normalize_caption_words([
                     {"word": w["word"], "start": round(w["start"] + start_sec, 4), "end": round(w["end"] + start_sec, 4)}
                     for w in words
-                ]
+                ])
                 all_words.extend(shifted)
                 beats_out.append(
                     {
