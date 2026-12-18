@@ -10,7 +10,7 @@
   "pitch": "+0Hz",
   "title": "Why C++ Failed to Become a 'Better C'",
   "youtubeTitle": "Why C++ Failed to Become a 'Better C'",
-  "youtubeDescription": "One line of code: `a = b;`. In C, it is a simple copy. In C++, it can allocate heap memory, lock a mutex, and throw an exception.\n\nIn under 4 minutes, we look at the three architectural reasons C++ never replaced C:\n00:00 The 1-Line Illusion (`a = b;`)\n00:45 1. Hidden Control Flow\n01:36 2. The Header Copy-Paste Tax\n02:16 3. No Stable ABI\n02:57 A Language of Subsets\n03:28 Up Next",
+  "youtubeDescription": "One line of code: `a = b;`.\nIn C, it copies a few bytes.\nIn C++, it can allocate heap memory, lock a mutex, run hidden logic, and throw an exception.\n\nIn under 4 minutes, we break down the three architectural decisions that kept C++ from ever replacing C as a simple systems language:\n\n00:00 The 1-Line Illusion (`a = b;`)\n00:40 1. Hidden Control Flow\n01:29 2. The Header Copy-Paste Tax\n02:12 3. No Stable ABI\n02:57 A Language of Subsets (C++26)\n03:31 Up Next\n\nIf you write C, C++, Rust, or Zig, which C++ feature does your team ban first? Drop it below.",
   "tags": [
     "c++",
     "c programming",

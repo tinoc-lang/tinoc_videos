@@ -47,12 +47,12 @@ export function* runCpp01WhyCppFailed(data: RenderData, hooks: SceneHooks) {
     const codeBox = createRef<Rect>();
     const codeRef = createRef<Code>();
 
-    // Start compact (360px) for `a = b;`, then smoothly expand when morphing to multi-line code
+    // Start bold & phone-readable (460px, 72pt) for `a = b;`, then smoothly expand on morph
     stageRef().add(
       createMinimalCodeBox('a = b;', {
         lang: 'cpp',
-        width: 360,
-        fontSize: 54,
+        width: 460,
+        fontSize: 72,
         x: 0,
         y: 0,
         opacity: 0,
@@ -376,6 +376,15 @@ export function* runCpp01WhyCppFailed(data: RenderData, hooks: SceneHooks) {
 
     yield* codeBox().opacity(1, 0.3, easeOutCubic);
 
+    // Mid-beat micro-progression so `int add(int a, int b);` never sits frozen for 9s
+    yield* waitUntil(wordTime(b, /overload|template|mangle/i, 0.14));
+    yield* codeRef().code(
+      'int add(int a, int b);
+// What symbol name does the compiler emit?',
+      0.32,
+      easeInOutCubic
+    );
+
     // Wait for "add" / "_Z3addii" / "GCC" (not early "mangled") + update lineHeight with fontSize
     yield* waitUntil(wordTime(b, /\badd\b|_Z3addii|\bGCC\b/i, 0.28));
     yield* all(
@@ -445,9 +454,26 @@ export function* runCpp01WhyCppFailed(data: RenderData, hooks: SceneHooks) {
       })
     );
 
+    const bridgeNote = createRef<Txt>();
+    stageRef().add(
+      <Txt
+        ref={bridgeNote}
+        text={'C stays the universal bridge between languages.'}
+        x={0}
+        y={255}
+        opacity={0}
+        fontFamily={THEME.fontSans}
+        fontSize={30}
+        fontWeight={500}
+        fill={MINIMAL_MUTED}
+      />
+    );
+
     yield* langStmt().opacity(1, 0.3, easeOutCubic);
-    yield* waitUntil(wordTime(b, /\bextern\b|\bescape\b|\bbridge\b/i, 0.8));
+    yield* waitUntil(wordTime(b, /\bextern\b|\bescape\b|\bbridge\b/i, 0.78));
     yield* extBox().opacity(1, 0.32, easeOutCubic);
+    yield* waitUntil(wordTime(b, /\buniversal\b|\bstays\b|\bput\b/i, 0.9));
+    yield* bridgeNote().opacity(1, 0.28, easeOutCubic);
   }
 
   // =========================================================================
@@ -553,30 +579,53 @@ export function* runCpp01WhyCppFailed(data: RenderData, hooks: SceneHooks) {
     yield* waitUntil(b.start);
     yield* clearStage(0.24);
 
-    const closingTxt = createRef<Txt>();
+    const closingLine1 = createRef<Txt>();
+    const closingLine2 = createRef<Txt>();
     const nextCode = createRef<Rect>();
     const footnote = createRef<Txt>();
 
     stageRef().add(
-      <Txt
-        ref={closingTxt}
-        text={'C++ still powers browsers, game engines, and trading systems.\nIt just stopped being a "better C" a long time ago.'}
-        textAlign={'center'}
-        x={0}
-        y={-20}
-        opacity={0}
-        fontFamily={THEME.fontSans}
-        fontSize={42}
-        lineHeight={60}
-        fontWeight={700}
-        fill={MINIMAL_TEXT}
-      />
+      <Layout x={0} y={-20} direction={'column'} alignItems={'center'} gap={24} layout>
+        <Txt
+          ref={closingLine1}
+          text={'C++ still powers browsers, game engines, and trading systems.'}
+          textAlign={'center'}
+          opacity={0}
+          y={12}
+          fontFamily={THEME.fontSans}
+          fontSize={42}
+          fontWeight={700}
+          fill={MINIMAL_TEXT}
+        />
+        <Txt
+          ref={closingLine2}
+          text={'It just stopped being a "better C" a long time ago.'}
+          textAlign={'center'}
+          opacity={0}
+          y={12}
+          fontFamily={THEME.fontSans}
+          fontSize={40}
+          fontWeight={600}
+          fill={MINIMAL_SUBTEXT}
+        />
+      </Layout>
     );
 
-    yield* closingTxt().opacity(1, 0.32, easeOutCubic);
+    yield* all(
+      closingLine1().opacity(1, 0.32, easeOutCubic),
+      closingLine1().y(0, 0.32, easeOutCubic)
+    );
+    yield* waitUntil(wordTime(b, /\bstopped\b|\bbetter\b|\blong\b/i, 0.28));
+    yield* all(
+      closingLine2().opacity(1, 0.32, easeOutCubic),
+      closingLine2().y(0, 0.32, easeOutCubic)
+    );
 
     yield* waitUntil(wordTime(b, /\bNext\b|\bPython\b|\bregex\b|\bwatch\b/i, 0.52));
-    yield* closingTxt().opacity(0, 0.24, easeInCubic);
+    yield* all(
+      closingLine1().opacity(0, 0.24, easeInCubic),
+      closingLine2().opacity(0, 0.24, easeInCubic)
+    );
 
     // Put Python teaser box on the RIGHT so YouTube's left end-screen card never covers it!
     stageRef().add(
