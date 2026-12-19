@@ -27,7 +27,7 @@ In under 4 minutes, we break down the three architectural decisions that kept C+
 00:00 The 1-Line Illusion (`a = b;`)
 00:42 1. Hidden Control Flow
 01:30 2. The Header Copy-Paste Tax
-02:12 3. No Stable ABI
+02:14 3. No Stable ABI
 02:58 A Language of Subsets (C++26)
 03:31 Why C++ Still Wins
 

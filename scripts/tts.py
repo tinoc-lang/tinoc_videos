@@ -64,10 +64,10 @@ SPOKEN_REPLACEMENTS = [
     (r"\bnullptr\b", "null pointer"),
     (r"\bchar\*", "char pointer"),
     (r"\bvoid\*", "void pointer"),
-    (r"\bRAII\b", "R-A-I-I"),
+    (r"\bRAII\b", "are ay eye eye"),
     (r"\bABI\b", "A B I"),
     (r"\bFFI\b", "F F I"),
-    (r"\bRTTI\b", "R-T-T-I"),
+    (r"\bRTTI\b", "are tee tee eye"),
     (r"\bSTL\b", "S T L"),
     (r"\bUB\b", "U B"),
     (r"\bLLVM\b", "L L V M"),
@@ -378,8 +378,11 @@ CAPTION_PHRASES: list[tuple[tuple[str, ...], str]] = [
     (("c", "plus", "plus"), "C++"),
     (("r", "a", "i", "i"), "RAII"),
     (("r-a-i-i",), "RAII"),
+    (("are", "ay", "eye", "eye"), "RAII"),
+    (("are", "a", "eye", "eye"), "RAII"),
     (("r", "t", "t", "i"), "RTTI"),
     (("r-t-t-i",), "RTTI"),
+    (("are", "tee", "tee", "eye"), "RTTI"),
     (("real", "time"), "real-time"),
     (("code", "base"), "codebase"),
     (("l", "l", "v", "m"), "LLVM"),
@@ -459,7 +462,8 @@ def group_captions(words: list[dict], max_words: int = 4, max_chars: int = 32) -
     buf: list[dict] = []
     for w in words:
         cand_len = len(" ".join(x["word"] for x in buf + [w]))
-        if buf and (len(buf) >= max_words or cand_len > max_chars):
+        gap_break = bool(buf and (w["start"] - buf[-1]["end"]) > 0.35)
+        if buf and (gap_break or len(buf) >= max_words or cand_len > max_chars):
             chunks.append(
                 {"text": " ".join(x["word"] for x in buf), "start": buf[0]["start"], "end": buf[-1]["end"], "words": buf}
             )
@@ -643,7 +647,7 @@ async def process_episode(
         hash_inputs.append(bg_music)
 
     cur_hash = hashlib.sha256(
-        f"sync-v6:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
+        f"sync-v7:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
     ).hexdigest()
 
     cache = load_cache()
@@ -795,7 +799,7 @@ async def process_episode(
                 )
 
     is_wide = meta.get("format", "short") == "wide"
-    captions = group_captions(all_words, max_words=6 if is_wide else 3, max_chars=44 if is_wide else 24)
+    captions = group_captions(all_words, max_words=6 if is_wide else 3, max_chars=40 if is_wide else 24)
 
     render_data = {
         "slug": slug,
