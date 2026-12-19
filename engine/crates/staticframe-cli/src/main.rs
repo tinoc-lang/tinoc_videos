@@ -1,11 +1,13 @@
 mod demo;
 mod episode_scene;
+mod morph_demo;
 mod sheet;
 
 use anyhow::{anyhow, Result};
 use clap::{Parser, Subcommand};
 use demo::DemoScene;
 use episode_scene::EpisodeScene;
+use morph_demo::MorphDemo;
 use sheet::{parse_grid, render_contact_sheet};
 use staticframe_core::{Canvas, FrameClock, RenderData, TextEngine, TinySkiaBackend};
 use staticframe_ffmpeg::{verify_video, EncodeProfile, FfmpegPipe};
@@ -95,6 +97,28 @@ enum Commands {
         width: Option<u32>,
         #[arg(long)]
         height: Option<u32>,
+    },
+    /// Render Phase 3 Patience-diff 2D sliding C++ code morph showcase (MP4 or contact sheet)
+    Morph {
+        #[arg(long, default_value = "morph.mp4")]
+        out: PathBuf,
+        #[arg(long, default_value = "youtube")]
+        profile: String,
+        #[arg(long, default_value_t = 1920)]
+        width: u32,
+        #[arg(long, default_value_t = 1080)]
+        height: u32,
+        #[arg(long, default_value_t = 60)]
+        fps: u32,
+        #[arg(long, default_value_t = 6.0)]
+        duration: f64,
+        /// Optional PNG contact sheet path instead of MP4 (e.g. morph_sheet.png)
+        #[arg(long)]
+        sheet: Option<PathBuf>,
+        #[arg(long, default_value = "3x2")]
+        grid: String,
+        #[arg(long)]
+        qa: bool,
     },
     /// Run automated ffprobe BT.709 tag check + #16161A signalstats uniformity check
     Qa {
@@ -384,6 +408,69 @@ fn main() -> Result<()> {
                     issues.len(),
                     text.missing_glyphs
                 ));
+            }
+        }
+        Commands::Morph {
+            out,
+            profile,
+            width,
+            height,
+            fps,
+            duration,
+            sheet,
+            grid,
+            qa,
+        } => {
+            let mut text = TextEngine::new();
+            let demo = MorphDemo::new(&mut text, width, height);
+            if let Some(sheet_path) = sheet {
+                let start = Instant::now();
+                let (cols, rows) = parse_grid(&grid)?;
+                render_contact_sheet(&sheet_path, width, height, duration, cols, rows, &mut text, |fb, te, t| {
+                    demo.render(fb, te, t as f32);
+                    Ok(())
+                })?;
+                println!(
+                    "[staticframe] morph sheet {} ({}x{}, {:.1} ms, missing_glyphs={})",
+                    sheet_path.display(),
+                    cols,
+                    rows,
+                    start.elapsed().as_secs_f64() * 1000.0,
+                    text.missing_glyphs
+                );
+                return Ok(());
+            }
+
+            let profile = EncodeProfile::parse(&profile)?;
+            let clock = FrameClock::new(width, height, fps, duration);
+            let mut backend = TinySkiaBackend::new(width, height)?;
+            let args = profile.build_ffmpeg_args(width, height, fps, None, &out);
+            let mut pipe = FfmpegPipe::spawn(&args, clock.frame_bytes())?;
+            let start = Instant::now();
+            for i in 0..clock.total_frames {
+                let t = clock.time_at(i) as f32;
+                demo.render(&mut backend, &mut text, t);
+                if let Err(e) = pipe.write_frame(backend.rgba_bytes()) {
+                    if e.kind() == ErrorKind::BrokenPipe {
+                        break;
+                    }
+                    return Err(e.into());
+                }
+            }
+            pipe.finish()?;
+            let elapsed = start.elapsed().as_secs_f64();
+            println!(
+                "[staticframe] morph DONE {} ({}x{}@{}fps, {:.2}s, {:.1} fps, missing_glyphs={})",
+                out.display(),
+                width,
+                height,
+                fps,
+                duration,
+                clock.total_frames as f64 / elapsed.max(1e-6),
+                text.missing_glyphs
+            );
+            if qa {
+                run_qa_report(&out, profile)?;
             }
         }
         Commands::Qa { input, profile } => {

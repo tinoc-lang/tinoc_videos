@@ -2,6 +2,7 @@
 //! The exact same scene definition adapts automatically to BOTH `1920x1080` (16:9)
 //! and `1080x1920` (9:16 YouTube Shorts) inside their respective `SafeArea` boxes.
 
+use staticframe_code::{CodeSnapshot, SyntaxHighlighter};
 use staticframe_core::{
     draw_circle, draw_rounded_rect, draw_stroke_rounded_rect, ease_in_out_cubic, ease_out_cubic,
     interpolate, palette, Canvas, EpisodeBeat, RenderData, TextAlign, TextEngine, TextStyle,
@@ -210,13 +211,16 @@ impl<'a> EpisodeScene<'a> {
                 let cy = r.y + card_slide;
                 draw_rounded_rect(pm, r.x, cy, r.w, r.h, 20.0, palette::CODE_BG);
                 draw_stroke_rounded_rect(pm, r.x, cy, r.w, r.h, 20.0, 1.0, palette::CODE_STROKE);
-                text.draw_text(
+                let hl = SyntaxHighlighter::new();
+                let snap = CodeSnapshot::build(&hl, text, &beat.code, "cpp", code_style.size, 1.48);
+                snap.draw(
                     pm,
-                    &beat.code,
+                    text,
                     r.x + pad_x,
                     cy + pad_y,
-                    code_style,
-                    Some((r.w - pad_x * 2.0).max(160.0)),
+                    code_style.size,
+                    beat.highlight_lines.as_deref(),
+                    (r.w - pad_x * 1.2).max(160.0),
                 );
             }
             if let Some(r) = find_rect(&rects, "caption") {

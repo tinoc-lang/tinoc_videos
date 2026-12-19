@@ -12,6 +12,7 @@ path = "src/main.rs"
 [dependencies]
 staticframe-core = { path = "../staticframe-core" }
 staticframe-layout = { path = "../staticframe-layout" }
+staticframe-code = { path = "../staticframe-code" }
 staticframe-ffmpeg = { path = "../staticframe-ffmpeg" }
 clap.workspace = true
 anyhow.workspace = true
