@@ -321,7 +321,7 @@ export function* runCpp01WhyCppFailed(data: RenderData, hooks: SceneHooks) {
     const modCode = createRef<Rect>();
 
     stageRef().add(
-      <Layout x={0} y={-70} width={920} direction={'column'} alignItems={'start'} gap={18} layout>
+      <Layout x={0} y={-70} direction={'column'} alignItems={'start'} gap={18} layout>
         <Txt ref={modHead} text={'C++20 Modules:'} marginBottom={8} opacity={0} fontFamily={THEME.fontSans} fontSize={44} fontWeight={700} fill={MINIMAL_TEXT} />
         <Txt ref={mb1} text={'•  Designed to finally replace text-pasted headers'} opacity={0} fontFamily={THEME.fontSans} fontSize={30} fill={MINIMAL_SUBTEXT} />
         <Txt ref={mb2} text={'•  Years later, build systems and libraries still lag behind'} opacity={0} fontFamily={THEME.fontSans} fontSize={30} fill={MINIMAL_SUBTEXT} />
@@ -491,7 +491,7 @@ export function* runCpp01WhyCppFailed(data: RenderData, hooks: SceneHooks) {
     const pagesTxt = createRef<Txt>();
 
     stageRef().add(
-      <Layout x={0} y={-85} width={1040} direction={'column'} alignItems={'start'} gap={20} layout>
+      <Layout x={0} y={-85} direction={'column'} alignItems={'start'} gap={20} layout>
         <Txt text={'Nobody writes all of C++:'} marginBottom={8} fontFamily={THEME.fontSans} fontSize={44} fontWeight={700} fill={MINIMAL_TEXT} />
         <Txt ref={b1} text={'•  Google bans exceptions  (-fno-exceptions)'} opacity={0} fontFamily={THEME.fontSans} fontSize={32} fill={MINIMAL_SUBTEXT} />
         <Txt ref={b2} text={'•  Game studios replace the standard library'} opacity={0} fontFamily={THEME.fontSans} fontSize={32} fill={MINIMAL_SUBTEXT} />

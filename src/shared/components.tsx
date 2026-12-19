@@ -82,9 +82,8 @@ export function createMinimalCodeBox(
       opacity={opts.opacity ?? 0}
       radius={22}
       fill={MINIMAL_CODE_BG}
-      shadowBlur={28}
-      shadowColor={'rgba(0, 0, 0, 0.48)'}
-      shadowOffsetY={8}
+      stroke={'#3A3A3E'}
+      lineWidth={1}
       padding={[28, 34]}
       alignItems={'start'}
       justifyContent={'start'}

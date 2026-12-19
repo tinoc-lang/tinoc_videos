@@ -64,10 +64,10 @@ SPOKEN_REPLACEMENTS = [
     (r"\bnullptr\b", "null pointer"),
     (r"\bchar\*", "char pointer"),
     (r"\bvoid\*", "void pointer"),
-    (r"\bRAII\b", "are ay eye eye"),
+    (r"\bRAII\b", "resource acquisition is initialization"),
     (r"\bABI\b", "A B I"),
     (r"\bFFI\b", "F F I"),
-    (r"\bRTTI\b", "are tee tee eye"),
+    (r"\bRTTI\b", "runtime type information"),
     (r"\bSTL\b", "S T L"),
     (r"\bUB\b", "U B"),
     (r"\bLLVM\b", "L L V M"),
@@ -75,7 +75,7 @@ SPOKEN_REPLACEMENTS = [
     (r"\bGCC\b", "G C C"),
     (r"\b-O2\b", "dash O two"),
     (r"\b-O3\b", "dash O three"),
-    (r"\b_Z3addii\b", "underscore Z three add i i"),
+    (r"\b_Z3addii\b", "underscore Z 3 add eye eye"),
     (r"\boperator=\b", "operator equals"),
     (r"#include\b", "hash include"),
     (r"\bmalloc\b", "mal-lock"),
@@ -368,6 +368,7 @@ async def synth_beat_edge(
 
 CAPTION_PHRASES: list[tuple[tuple[str, ...], str]] = [
     (("underscore", "z", "three", "add", "i", "i"), "_Z3addii"),
+    (("underscore", "z", "3", "add", "eye", "eye"), "_Z3addii"),
     (("c", "plus", "plus", "twenty", "six"), "C++26"),
     (("c", "plus", "plus", "twenty-six"), "C++26"),
     (("c", "plus", "plus", "twenty", "three"), "C++23"),
@@ -380,9 +381,11 @@ CAPTION_PHRASES: list[tuple[tuple[str, ...], str]] = [
     (("r-a-i-i",), "RAII"),
     (("are", "ay", "eye", "eye"), "RAII"),
     (("are", "a", "eye", "eye"), "RAII"),
+    (("resource", "acquisition", "is", "initialization"), "RAII"),
     (("r", "t", "t", "i"), "RTTI"),
     (("r-t-t-i",), "RTTI"),
     (("are", "tee", "tee", "eye"), "RTTI"),
+    (("runtime", "type", "information"), "RTTI"),
     (("real", "time"), "real-time"),
     (("code", "base"), "codebase"),
     (("l", "l", "v", "m"), "LLVM"),
@@ -647,7 +650,7 @@ async def process_episode(
         hash_inputs.append(bg_music)
 
     cur_hash = hashlib.sha256(
-        f"sync-v7:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
+        f"sync-v8:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
     ).hexdigest()
 
     cache = load_cache()
