@@ -1,0 +1,12 @@
+[package]
+name = "staticframe-layout"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Pure-Rust Flexbox layout powered by taffy with cosmic-text measurement, SafeArea presets, and overflow/overlap validation."
+
+[dependencies]
+staticframe-core = { path = "../staticframe-core" }
+tiny-skia.workspace = true
+taffy.workspace = true
+anyhow.workspace = true

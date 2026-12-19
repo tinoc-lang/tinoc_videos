@@ -11,7 +11,9 @@ path = "src/main.rs"
 
 [dependencies]
 staticframe-core = { path = "../staticframe-core" }
+staticframe-layout = { path = "../staticframe-layout" }
 staticframe-ffmpeg = { path = "../staticframe-ffmpeg" }
 clap.workspace = true
 anyhow.workspace = true
 serde_json.workspace = true
+png.workspace = true

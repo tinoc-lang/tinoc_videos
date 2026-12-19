@@ -559,9 +559,11 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "clap",
+ "png",
  "serde_json",
  "staticframe-core",
  "staticframe-ffmpeg",
+ "staticframe-layout",
 ]
 
 [[package]]
@@ -583,6 +585,16 @@ dependencies = [
  "anyhow",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "staticframe-layout"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "staticframe-core",
+ "taffy",
+ "tiny-skia",
 ]
 
 [[package]]
@@ -637,6 +649,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8eab9a99a024a169fe8a903cf9d4a3b3601109bcc13bd9e3c6fff259138626c4"
 dependencies = [
  "libc",
+]
+
+[[package]]
+name = "taffy"
+version = "0.17.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "53d148f24fdaab91dc43a46c92c0f7e5723ed36d5a6b1f3c7bda93203420a574"
+dependencies = [
+ "rustc-hash",
+ "serde",
+ "slotmap",
 ]
 
 [[package]]

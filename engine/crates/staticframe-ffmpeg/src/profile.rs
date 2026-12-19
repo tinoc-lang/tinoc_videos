@@ -70,7 +70,7 @@ impl EncodeProfile {
             Self::Draft => {
                 args.extend([
                     "-vf".into(),
-                    "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p".into(),
+                    "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv".into(),
                     "-c:v".into(),
                     "libx264".into(),
                     "-preset".into(),
@@ -87,6 +87,10 @@ impl EncodeProfile {
                     "bt709".into(),
                     "-color_range".into(),
                     "tv".into(),
+                    "-x264-params".into(),
+                    "colorprim=bt709:transfer=bt709:colormatrix=bt709:fullrange=off".into(),
+                    "-bsf:v".into(),
+                    "h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1:video_full_range_flag=0:chroma_sample_loc_type=0".into(),
                 ]);
                 if audio_path.is_some() {
                     args.extend([
@@ -109,7 +113,7 @@ impl EncodeProfile {
                     "-sws_dither".into(),
                     "ed".into(),
                     "-vf".into(),
-                    "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p".into(),
+                    "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv".into(),
                     "-c:v".into(),
                     "libx264".into(),
                     "-profile:v".into(),
@@ -137,9 +141,9 @@ impl EncodeProfile {
                     "-color_range".into(),
                     "tv".into(),
                     "-x264-params".into(),
-                    "aq-mode=3:no-fast-pskip=1:open-gop=0".into(),
+                    "aq-mode=3:no-fast-pskip=1:open-gop=0:colorprim=bt709:transfer=bt709:colormatrix=bt709:fullrange=off".into(),
                     "-bsf:v".into(),
-                    "h264_metadata=chroma_sample_loc_type=0".into(),
+                    "h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1:video_full_range_flag=0:chroma_sample_loc_type=0".into(),
                 ]);
                 if audio_path.is_some() {
                     args.extend([
@@ -162,7 +166,7 @@ impl EncodeProfile {
                     "-sws_dither".into(),
                     "ed".into(),
                     "-vf".into(),
-                    "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p10le".into(),
+                    "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv10le".into(),
                     "-c:v".into(),
                     "libx265".into(),
                     "-preset".into(),
@@ -180,7 +184,7 @@ impl EncodeProfile {
                     "-color_range".into(),
                     "tv".into(),
                     "-x265-params".into(),
-                    format!("aq-mode=3:keyint={gop}:min-keyint={gop}:open-gop=0"),
+                    format!("aq-mode=3:keyint={gop}:min-keyint={gop}:open-gop=0:colorprim=bt709:transfer=bt709:colormatrix=bt709:range=limited"),
                     "-tag:v".into(),
                     "hvc1".into(),
                 ]);
