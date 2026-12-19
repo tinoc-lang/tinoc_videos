@@ -64,10 +64,10 @@ SPOKEN_REPLACEMENTS = [
     (r"\bnullptr\b", "null pointer"),
     (r"\bchar\*", "char pointer"),
     (r"\bvoid\*", "void pointer"),
-    (r"\bRAII\b", "R A I I"),
+    (r"\bRAII\b", "R-A-I-I"),
     (r"\bABI\b", "A B I"),
     (r"\bFFI\b", "F F I"),
-    (r"\bRTTI\b", "R T T I"),
+    (r"\bRTTI\b", "R-T-T-I"),
     (r"\bSTL\b", "S T L"),
     (r"\bUB\b", "U B"),
     (r"\bLLVM\b", "L L V M"),
@@ -87,8 +87,10 @@ SPOKEN_REPLACEMENTS = [
     (r"(?<!\w)\.cpp\b", "dot C P P"),
     (r"(?<!\w)\.o\b", "dot O"),
     (r"\bSQLite\b", "S Q Lite"),
-    (r"\ba equals b\b", "Ay equals B"),
-    (r"\bfrom b into a\b", "from B into Ay"),
+    (r"\ba equals b\b", "A equals B"),
+    (r"\bfrom b into a\b", "from B into A"),
+    (r"\breal-time\b", "real time"),
+    (r"\bcodebase\b", "code base"),
     # Tinoc legacy terms
     (r"\bTinoc's\b", "Tinawk's"),
     (r"\btinoc's\b", "tinawk's"),
@@ -375,7 +377,11 @@ CAPTION_PHRASES: list[tuple[tuple[str, ...], str]] = [
     (("c", "plus", "plus's"), "C++'s"),
     (("c", "plus", "plus"), "C++"),
     (("r", "a", "i", "i"), "RAII"),
+    (("r-a-i-i",), "RAII"),
     (("r", "t", "t", "i"), "RTTI"),
+    (("r-t-t-i",), "RTTI"),
+    (("real", "time"), "real-time"),
+    (("code", "base"), "codebase"),
     (("l", "l", "v", "m"), "LLVM"),
     (("m", "s", "v", "c"), "MSVC"),
     (("from", "b", "into", "ay"), "from b into a"),
@@ -637,7 +643,7 @@ async def process_episode(
         hash_inputs.append(bg_music)
 
     cur_hash = hashlib.sha256(
-        f"sync-v5:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
+        f"sync-v6:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
     ).hexdigest()
 
     cache = load_cache()

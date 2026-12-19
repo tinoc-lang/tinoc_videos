@@ -51,7 +51,7 @@
       "headline": "Up Next",
       "filename": "next.py",
       "code": "re.match(r'(a+)+$', 'a' * 30 + '!')",
-      "narration": "C++ is still a monster when you need zero-cost abstractions \u2014 browsers, game engines, and trading systems run on it for a reason. It just stopped being a better C a long time ago. Next, watch how a single twelve-character Python regex can freeze an entire production server in under a second.",
+      "narration": "C++ is still a monster when you need zero-cost abstractions \u2014 browsers, game engines, and trading systems run on it for a reason. It just stopped being a better C, a long time ago. Next, watch how a single twelve-character Python regex can freeze an entire production server in under a second.",
       "pause_after": 0.6
     }
   ]
