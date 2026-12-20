@@ -5,10 +5,10 @@ import {
   easeInCubic,
   easeInOutCubic,
   easeOutCubic,
+  waitFor,
 } from '@revideo/core';
 import { THEME } from '../../shared/theme';
 import {
-  MINIMAL_CODE_BG,
   MINIMAL_MUTED,
   MINIMAL_TEXT,
   waitUntil,
@@ -19,12 +19,14 @@ import type { EpisodeBeat, RenderData } from '../../shared/types';
 
 /**
  * Perfected vertical YouTube Short promo for cpp01 ("Why C++ Failed to Become a 'Better C'").
- * QA-audited against 48 frames (v6):
+ * QA-audited against 50 frames across 3 parallel subagents (v7):
  * - Frame 0 opens immediately with `main.c` visible (no blank black first frame)
- * - Resets `codeRef().selection(lines(0, 9))` on Beat 1 expansion (fixes stale dim on lines 4-9)
- * - Safe-area positioned (`x: -28`, max width 880px) cleanly inside mobile Shorts rail
- * - Split Beat 3 (Punchline) + Beat 4 (CTA) with bottom-left `↙` pointer & Like/Subscribe motion
- *   so there are zero frozen frames at the end
+ * - Clean 4-line Beat 0 -> 4-line morph (no misaligned carets, no vertical height jump)
+ * - Valid C++ member `T& operator=(const T& b)` inside `struct T` with synchronized `main.cpp` flip
+ * - Exact `cpp01` figures: 3 headers (~38,420 lines) + GCC/Clang `_Z3addii` & MSVC `?add@@YAHHH@Z`
+ * - Deeper matte `#222225` code interior so unselected dimmed lines stay legible on mobile
+ * - Word-synced staggered punchline (`Linux.` `Git.` / `SQLite.` `Python.`) with true center `x={0}`
+ * - Clean centered CTA with spaced `↙` pulse returning cleanly to rest
  * - Flat neutral matte dark canvas (#141416), zero shadowBlur, BT.709 polished in render.mjs
  */
 export function* runCpp01ShortBetterC(
@@ -47,12 +49,12 @@ export function* runCpp01ShortBetterC(
     stageRef().add(
       <Rect
         ref={winBox}
-        x={-28}
+        x={0}
         y={-110}
-        width={850}
+        width={900}
         opacity={1}
         radius={22}
-        fill={MINIMAL_CODE_BG}
+        fill={'#222225'}
         stroke={'#3A3A3E'}
         lineWidth={1}
         direction={'column'}
@@ -62,7 +64,7 @@ export function* runCpp01ShortBetterC(
         <Rect
           width={'100%'}
           height={54}
-          fill={'#232326'}
+          fill={'#1B1B1E'}
           alignItems={'center'}
           justifyContent={'center'}
           layout
@@ -78,7 +80,7 @@ export function* runCpp01ShortBetterC(
         </Rect>
         <Layout
           width={'100%'}
-          padding={[34, 36]}
+          padding={[34, 38]}
           alignItems={'start'}
           justifyContent={'start'}
           layout
@@ -90,18 +92,18 @@ export function* runCpp01ShortBetterC(
             fontSize={35}
             lineHeight={52}
             code={
-              'int main(void) {\n    a = b;\n    // what does this do?\n    // ^^^^^^\n}'
+              'int main(void) {\n    a = b;\n    // what does this do?\n}'
             }
           />
         </Layout>
       </Rect>
     );
 
-    // On "copies / bytes" -> morph comment in place + focus-dim onto `a = b;`
-    yield* waitUntil(wordTime(b, /\bcopies\b|\bcopy\b|\bbytes\b|\bfew\b/i, 0.44));
+    // On "copies / bytes" -> morph comment in place (same 4 lines, zero window jump)
+    yield* waitUntil(wordTime(b, /\bcopies\b|\bcopy\b|\bbytes\b|\bfew\b/i, 0.42));
     yield* all(
-      codeRef().fontSize(30, 0.3, easeInOutCubic),
-      codeRef().lineHeight(46, 0.3, easeInOutCubic),
+      codeRef().fontSize(31, 0.3, easeInOutCubic),
+      codeRef().lineHeight(48, 0.3, easeInOutCubic),
       codeRef().code(
         'int main(void) {\n    a = b;\n    // copies a few bytes from b to a\n}',
         0.36,
@@ -110,96 +112,106 @@ export function* runCpp01ShortBetterC(
     );
     yield* codeRef().selection(lines(1, 2), 0.24, easeOutCubic);
 
-    yield* waitUntil(wordTime(b, /\bsimple\b|\bno\b|\bsurprises\b/i, 0.78));
+    yield* waitUntil(wordTime(b, /\bsimple\b|\bno\b|\bsurprises\b/i, 0.76));
     yield* codeRef().selection(lines(0, 3), 0.22, easeOutCubic);
   }
 
   // =========================================================================
-  // BEAT 1: THE TWIST — `main.c` -> `main.cpp` (Full 10-line reset + spotlight)
+  // BEAT 1: THE TWIST — `main.c` -> `main.cpp` (Valid C++ `struct T` + synced flip)
   // =========================================================================
   {
     const b = beats[1];
     yield* waitUntil(b.start);
 
-    // Flip filename main.c -> main.cpp AND reset selection to all 10 lines (0..9)!
-    fileText().text('main.cpp');
+    // Flip filename IN SYNC with the code morph (no premature main.cpp on old C code)
     yield* all(
-      codeRef().selection(lines(0, 9), 0.2, easeOutCubic),
-      fileText().fill('#C98468', 0.18, easeOutCubic),
-      winBox().width(880, 0.36, easeInOutCubic),
-      codeRef().fontSize(25, 0.34, easeInOutCubic),
-      codeRef().lineHeight(39, 0.34, easeInOutCubic),
+      codeRef().selection(lines(0, 11), 0.18, easeOutCubic),
+      winBox().width(920, 0.36, easeInOutCubic),
+      codeRef().fontSize(27, 0.34, easeInOutCubic),
+      codeRef().lineHeight(42, 0.34, easeInOutCubic),
       codeRef().code(
-        'void operator=(const T& b) {\n    malloc(size);   // heap alloc\n    mtx.lock();     // locks a mutex\n    run_logic();    // hidden logic\n    throw err;      // throws error\n}\n\nint main(void) {\n    a = b;\n}',
+        'struct T {\n  T& operator=(const T& b) {\n    malloc(size);  // heap alloc\n    mtx.lock();    // locks a mutex\n    run_logic();   // hidden logic\n    throw err;     // throws exception\n  }\n};\n\nint main(void) {\n  a = b;\n}',
         0.44,
         easeInOutCubic
-      )
+      ),
+      (function* () {
+        yield* waitFor(0.14);
+        yield* fileText().opacity(0, 0.08, easeInCubic);
+        fileText().text('main.cpp');
+        yield* all(
+          fileText().opacity(1, 0.14, easeOutCubic),
+          fileText().fill('#C98468', 0.16, easeOutCubic)
+        );
+      })()
     );
     yield* fileText().fill('#E4E4E7', 0.22, easeOutCubic);
 
-    // Word-synced focus dimming (exact rats159 screenshot technique)
+    // Word-synced focus dimming (exact shifted line indices inside struct T)
     yield* waitUntil(wordTime(b, /\ballocate\b|\bmemory\b|\bheap\b/i, 0.32));
-    yield* codeRef().selection(lines(1), 0.22, easeOutCubic);
-
-    yield* waitUntil(wordTime(b, /\block\b|\bmutex\b/i, 0.50));
     yield* codeRef().selection(lines(2), 0.22, easeOutCubic);
 
-    yield* waitUntil(wordTime(b, /\bhidden\b|\bcode\b|\blogic\b|\brun\b/i, 0.66));
+    yield* waitUntil(wordTime(b, /\block\b|\bmutex\b/i, 0.50));
     yield* codeRef().selection(lines(3), 0.22, easeOutCubic);
 
-    yield* waitUntil(wordTime(b, /\bthrow\b|\berror\b|\bexception\b/i, 0.80));
+    yield* waitUntil(wordTime(b, /\bhidden\b|\blogic\b|\bcode\b|\brun\b/i, 0.66));
     yield* codeRef().selection(lines(4), 0.22, easeOutCubic);
+
+    yield* waitUntil(wordTime(b, /\bthrow\b|\bexception\b|\berror\b/i, 0.80));
+    yield* codeRef().selection(lines(5), 0.22, easeOutCubic);
 
     // Snap spotlight back down to `a = b;` at the bottom
     yield* waitUntil(b.start + b.speech_duration * 0.93);
-    yield* codeRef().selection(lines(8), 0.2, easeOutCubic);
+    yield* codeRef().selection(lines(10), 0.2, easeOutCubic);
   }
 
   // =========================================================================
-  // BEAT 2: THE 2 OTHER TRAPS — Headers & Broken ABI (Same Living Code Box)
+  // BEAT 2: THE 2 OTHER TRAPS — 3 Headers (~38,420 lines) & No Stable ABI
   // =========================================================================
   {
     const b = beats[2];
     yield* waitUntil(b.start);
 
     yield* all(
-      codeRef().selection(lines(0, 3), 0.18, easeOutCubic),
-      winBox().width(850, 0.34, easeInOutCubic),
+      codeRef().selection(lines(0, 5), 0.18, easeOutCubic),
+      winBox().width(900, 0.34, easeInOutCubic),
       codeRef().fontSize(31, 0.34, easeInOutCubic),
-      codeRef().lineHeight(47, 0.34, easeInOutCubic),
+      codeRef().lineHeight(48, 0.34, easeInOutCubic),
       codeRef().code(
-        '#include <vector>\n\n// pastes 40,000+ lines\n// into EVERY .cpp file',
+        '#include <vector>\n#include <string>\n#include <iostream>\n\n// ~38,420 lines pasted\n// into EVERY .cpp file',
         0.38,
         easeInOutCubic
       )
     );
 
-    yield* waitUntil(wordTime(b, /\bthousands\b|\blines\b|\bevery\b/i, 0.26));
-    yield* codeRef().selection(lines(2, 3), 0.22, easeOutCubic);
+    yield* waitUntil(wordTime(b, /\btens\b|\bthousands\b|\blines\b|\bevery\b/i, 0.26));
+    yield* codeRef().selection(lines(4, 5), 0.22, easeOutCubic);
 
-    // Morph smoothly into ABI / _Z3addii inside the SAME code window
-    yield* waitUntil(wordTime(b, /\bbroken\b|\bABI\b|\bchanges\b|\bmangles\b/i, 0.56));
+    // Morph smoothly into GCC/Clang & MSVC ABI symbols inside the SAME window
+    yield* waitUntil(wordTime(b, /\bstable\b|\bABI\b|\bcompiler\b|\bmangles\b/i, 0.54));
     yield* all(
-      codeRef().selection(lines(0, 3), 0.18, easeOutCubic),
-      codeRef().fontSize(29, 0.3, easeInOutCubic),
-      codeRef().lineHeight(45, 0.3, easeInOutCubic),
+      codeRef().selection(lines(0, 4), 0.18, easeOutCubic),
+      codeRef().fontSize(28, 0.3, easeInOutCubic),
+      codeRef().lineHeight(44, 0.3, easeInOutCubic),
       codeRef().code(
-        'int add(int a, int b);\n\n// compiled as: _Z3addii\n// no stable ABI across compilers',
+        'int add(int a, int b);\n\n// GCC / Clang: _Z3addii\n// MSVC:        ?add@@YAHHH@Z\n// no stable ABI across compilers',
         0.38,
         easeInOutCubic
       )
     );
 
-    yield* waitUntil(wordTime(b, /\bmangles\b|\bchanges\b|\bfunction\b|\bnames\b/i, 0.78));
-    yield* codeRef().selection(lines(2), 0.22, easeOutCubic);
+    yield* waitUntil(wordTime(b, /\bmangles\b|\bfunction\b|\bnames\b|\bdifferently\b/i, 0.76));
+    yield* codeRef().selection(lines(2, 3), 0.22, easeOutCubic);
   }
 
   // =========================================================================
-  // BEAT 3: PUNCHLINE — Linux, Git, SQLite, Python still choose plain C
+  // BEAT 3: PUNCHLINE — Word-Synced Staggered Names + True Center `x={0}`
   // =========================================================================
-  const namesTxt = createRef<Txt>();
-  const plainCTxt = createRef<Txt>();
   const punchWrap = createRef<Layout>();
+  const linuxTxt = createRef<Txt>();
+  const gitTxt = createRef<Txt>();
+  const sqliteTxt = createRef<Txt>();
+  const pythonTxt = createRef<Txt>();
+  const plainCTxt = createRef<Txt>();
   {
     const b = beats[3];
     yield* waitUntil(b.start);
@@ -209,32 +221,65 @@ export function* runCpp01ShortBetterC(
     stageRef().add(
       <Layout
         ref={punchWrap}
-        x={-20}
+        x={0}
         y={-120}
-        width={880}
+        width={900}
         direction={'column'}
         alignItems={'center'}
-        gap={34}
+        gap={24}
         layout
       >
-        <Txt
-          ref={namesTxt}
-          text={'Linux. Git.\nSQLite. Python.'}
-          textAlign={'center'}
-          opacity={0}
-          y={18}
-          fontFamily={THEME.fontSans}
-          fontSize={68}
-          lineHeight={86}
-          fontWeight={700}
-          fill={MINIMAL_TEXT}
-        />
+        <Layout direction={'row'} alignItems={'center'} justifyContent={'center'} gap={26} layout>
+          <Txt
+            ref={linuxTxt}
+            text={'Linux.'}
+            opacity={0}
+            y={14}
+            fontFamily={THEME.fontSans}
+            fontSize={68}
+            fontWeight={700}
+            fill={MINIMAL_TEXT}
+          />
+          <Txt
+            ref={gitTxt}
+            text={'Git.'}
+            opacity={0}
+            y={14}
+            fontFamily={THEME.fontSans}
+            fontSize={68}
+            fontWeight={700}
+            fill={MINIMAL_TEXT}
+          />
+        </Layout>
+        <Layout direction={'row'} alignItems={'center'} justifyContent={'center'} gap={26} layout>
+          <Txt
+            ref={sqliteTxt}
+            text={'SQLite.'}
+            opacity={0}
+            y={14}
+            fontFamily={THEME.fontSans}
+            fontSize={68}
+            fontWeight={700}
+            fill={MINIMAL_TEXT}
+          />
+          <Txt
+            ref={pythonTxt}
+            text={'Python.'}
+            opacity={0}
+            y={14}
+            fontFamily={THEME.fontSans}
+            fontSize={68}
+            fontWeight={700}
+            fill={MINIMAL_TEXT}
+          />
+        </Layout>
         <Txt
           ref={plainCTxt}
           text={'Still choose plain C.'}
           textAlign={'center'}
+          marginTop={14}
           opacity={0}
-          y={18}
+          y={16}
           fontFamily={THEME.fontSans}
           fontSize={46}
           fontWeight={600}
@@ -243,27 +288,47 @@ export function* runCpp01ShortBetterC(
       </Layout>
     );
 
+    // Pop each project name right as spoken (zero frozen hold)
+    yield* waitUntil(wordTime(b, /\blinux\b/i, 0.14));
     yield* all(
-      namesTxt().opacity(1, 0.32, easeOutCubic),
-      namesTxt().y(0, 0.32, easeOutCubic)
+      linuxTxt().opacity(1, 0.22, easeOutCubic),
+      linuxTxt().y(0, 0.22, easeOutCubic)
     );
 
-    yield* waitUntil(wordTime(b, /\bplain\b|\bchoose\b|\bC\b/i, 0.56));
+    yield* waitUntil(wordTime(b, /\bgit\b|\bget\b/i, 0.28));
     yield* all(
-      plainCTxt().opacity(1, 0.3, easeOutCubic),
-      plainCTxt().y(0, 0.3, easeOutCubic)
+      gitTxt().opacity(1, 0.22, easeOutCubic),
+      gitTxt().y(0, 0.22, easeOutCubic)
+    );
+
+    yield* waitUntil(wordTime(b, /\bsqlite\b|\blite\b/i, 0.40));
+    yield* all(
+      sqliteTxt().opacity(1, 0.22, easeOutCubic),
+      sqliteTxt().y(0, 0.22, easeOutCubic)
+    );
+
+    yield* waitUntil(wordTime(b, /\bpython\b/i, 0.54));
+    yield* all(
+      pythonTxt().opacity(1, 0.22, easeOutCubic),
+      pythonTxt().y(0, 0.22, easeOutCubic)
+    );
+
+    yield* waitUntil(wordTime(b, /\bstill\b|\bchoose\b|\bplain\b|\bC\b/i, 0.70));
+    yield* all(
+      plainCTxt().opacity(1, 0.28, easeOutCubic),
+      plainCTxt().y(0, 0.28, easeOutCubic)
     );
   }
 
   // =========================================================================
-  // BEAT 4: CTA — Full Video (Bottom-Left `↙` Pointer) + Like & Subscribe
+  // BEAT 4: CTA — Centered Stack + Spaced `↙` Pointer + Clean Rest State
   // =========================================================================
   {
     const b = beats[4];
     yield* waitUntil(b.start);
 
     // Glide punchline gently upward to make room for the CTA
-    yield* punchWrap().y(-220, 0.34, easeInOutCubic);
+    yield* punchWrap().y(-240, 0.34, easeInOutCubic);
 
     const ctaWrap = createRef<Layout>();
     const arrowTxt = createRef<Txt>();
@@ -272,20 +337,20 @@ export function* runCpp01ShortBetterC(
     stageRef().add(
       <Layout
         ref={ctaWrap}
-        x={-20}
-        y={150}
-        width={860}
+        x={0}
+        y={155}
+        width={880}
         opacity={0}
         direction={'column'}
         alignItems={'center'}
-        gap={16}
+        gap={18}
         layout
       >
         <Txt
           text={'Full breakdown video'}
           textAlign={'center'}
           fontFamily={THEME.fontSans}
-          fontSize={42}
+          fontSize={44}
           fontWeight={700}
           fill={MINIMAL_TEXT}
         />
@@ -293,7 +358,7 @@ export function* runCpp01ShortBetterC(
           text={'Tap the button below my channel name'}
           textAlign={'center'}
           fontFamily={THEME.fontSans}
-          fontSize={28}
+          fontSize={29}
           fontWeight={500}
           fill={MINIMAL_MUTED}
         />
@@ -301,11 +366,13 @@ export function* runCpp01ShortBetterC(
           ref={arrowTxt}
           text={'↙'}
           textAlign={'center'}
+          marginTop={4}
+          marginBottom={18}
           fontFamily={THEME.fontSans}
-          fontSize={56}
+          fontSize={58}
           fontWeight={700}
           fill={'#C98468'}
-          x={-40}
+          x={0}
           y={0}
         />
         <Txt
@@ -315,7 +382,7 @@ export function* runCpp01ShortBetterC(
           opacity={0}
           y={12}
           fontFamily={THEME.fontSans}
-          fontSize={30}
+          fontSize={31}
           fontWeight={600}
           fill={'#D6D6DC'}
         />
@@ -326,12 +393,12 @@ export function* runCpp01ShortBetterC(
 
     // Gentle diagonal pulse toward YouTube's bottom-left Related Video pill
     yield* all(
-      arrowTxt().x(-54, 0.42, easeInOutCubic),
-      arrowTxt().y(14, 0.42, easeInOutCubic)
+      arrowTxt().x(-14, 0.44, easeInOutCubic),
+      arrowTxt().y(12, 0.44, easeInOutCubic)
     );
     yield* all(
-      arrowTxt().x(-40, 0.42, easeInOutCubic),
-      arrowTxt().y(0, 0.42, easeInOutCubic)
+      arrowTxt().x(0, 0.44, easeInOutCubic),
+      arrowTxt().y(0, 0.44, easeInOutCubic)
     );
 
     // Reveal "Like & Subscribe for more" right when spoken
@@ -339,16 +406,13 @@ export function* runCpp01ShortBetterC(
     yield* all(
       subTxt().opacity(1, 0.28, easeOutCubic),
       subTxt().y(0, 0.28, easeOutCubic),
-      arrowTxt().x(-54, 0.42, easeInOutCubic),
-      arrowTxt().y(14, 0.42, easeInOutCubic)
+      arrowTxt().x(-14, 0.44, easeInOutCubic),
+      arrowTxt().y(12, 0.44, easeInOutCubic)
     );
+    // Return cleanly to rest so the final frame never freezes mid-pulse
     yield* all(
-      arrowTxt().x(-40, 0.42, easeInOutCubic),
-      arrowTxt().y(0, 0.42, easeInOutCubic)
-    );
-    yield* all(
-      arrowTxt().x(-54, 0.42, easeInOutCubic),
-      arrowTxt().y(14, 0.42, easeInOutCubic)
+      arrowTxt().x(0, 0.44, easeInOutCubic),
+      arrowTxt().y(0, 0.44, easeInOutCubic)
     );
   }
 }

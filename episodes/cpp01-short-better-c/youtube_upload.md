@@ -2,14 +2,14 @@
 
 ## Title
 ```text
-Why C++ Failed to Replace C in 30 Seconds #coding #cpp #c
+Why C++ Failed to Replace C #coding #cpp #c
 ```
 
 ## Description
 ```text
 One line of code — `a = b;` — explains why Linux, Git, SQLite, and Python still choose plain C over C++.
 
-Watch the full 3-minute breakdown: https://youtu.be/V6e6QYV5Nvg
+Watch the full 4-minute breakdown: https://youtu.be/V6e6QYV5Nvg
 
 #coding #cpp #cprogramming #systemsprogramming #programming #lowlevel
 ```
@@ -20,7 +20,7 @@ Watch the full 3-minute breakdown: https://youtu.be/V6e6QYV5Nvg
 
 ## Pinned Comment
 ```text
-Full 3-minute deep dive (hidden control flow, header tax & ABI mangling): https://youtu.be/V6e6QYV5Nvg
+Full 4-minute breakdown (hidden control flow, header tax & ABI mangling): https://youtu.be/V6e6QYV5Nvg
 
 Which C++ feature does your team ban first?
 ```

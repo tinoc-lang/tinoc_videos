@@ -25,6 +25,7 @@ Studio mastering chain (applied to kokoro & audio):
 from __future__ import annotations
 
 import argparse
+import difflib
 import asyncio
 import hashlib
 import inspect
@@ -512,36 +513,153 @@ def _split_pocket_sentences(text: str) -> list[tuple[str, float]]:
     return chunks
 
 
+_ASR_EQUIV = {
+    "get": "git",
+    "c++": "c plus plus",
+    "cpp": "c p p",
+    "sqlite": "s q lite",
+    "abi": "a b i",
+}
+
+
+def _verify_sentence_coverage(
+    expected_spoken: str, wav_path: Path
+) -> tuple[float, list[str], float] | None:
+    """Verify Pocket TTS sentence audio with faster-whisper to catch word skips or slurs.
+    Returns (coverage_0_to_1, missing_keywords, clip_dur_sec), or None if Whisper is unavailable.
+    """
+    dur = wav_duration(wav_path)
+    try:
+        model = get_whisper_model()
+        segments, _ = model.transcribe(
+            str(wav_path),
+            language="en",
+            word_timestamps=False,
+            vad_filter=False,
+        )
+        hyp_raw = " ".join((s.text or "").strip() for s in segments)
+    except Exception:
+        return None
+
+    def norm_words(s: str) -> list[str]:
+        toks = re.findall(r"[a-z0-9']+", s.lower())
+        out: list[str] = []
+        for t in toks:
+            out.extend(_ASR_EQUIV.get(t, t).split())
+        return out
+
+    exp_w = norm_words(expected_spoken)
+    hyp_w = norm_words(hyp_raw)
+    if not exp_w:
+        return 1.0, [], dur
+
+    sm = difflib.SequenceMatcher(None, exp_w, hyp_w, autojunk=False)
+    matched = sum(blk.size for blk in sm.get_matching_blocks())
+    cov = matched / float(len(exp_w))
+
+    hyp_set = set(hyp_w)
+    key_terms = [
+        w for w in exp_w if len(w) >= 4 or w in {"c", "b", "a", "git", "abi", "cpp"}
+    ]
+    missing = [w for w in key_terms if w not in hyp_set]
+    return cov, missing, dur
+
+
 def synth_beat_pocket(
     text: str, ep_dir: Path, meta: dict, out_wav: Path
 ) -> list[dict]:
     import numpy as np
     import scipy.io.wavfile as wavfile
+    import torch
 
     model, voice_state, _ = get_pocket_model_and_state(ep_dir, meta)
     sr = int(model.sample_rate)
     spoken = apply_spoken_fixes(text)
     sent_chunks = _split_pocket_sentences(spoken)
 
+    orig_temp = getattr(model, "temp", None)
+    orig_eos = getattr(model, "eos_threshold", None)
+    max_attempts = max(1, int(meta.get("pocketMaxRetries", 3)) + 1)
+
     pcm_parts: list[np.ndarray] = []
-    for sent, pause_sec in sent_chunks:
-        # Ensure clean sentence-ending punctuation so EOS triggers cleanly
-        s_in = sent if sent[-1] in ".!?" else f"{sent}."
-        audio_tensor = model.generate_audio(voice_state, s_in, copy_state=True)
-        audio_np = audio_tensor.detach().cpu().numpy().astype(np.float32)
-        if audio_np.ndim > 1:
-            audio_np = audio_np.squeeze()
-        # Trim dead silence at very start/end of each sentence (threshold -48 dB) while keeping 40ms breath margin
-        abs_a = np.abs(audio_np)
-        nz = np.where(abs_a > 0.004)[0]
-        if len(nz) > 0:
-            pad = int(sr * 0.06)
-            lo = max(0, int(nz[0]) - pad)
-            hi = min(len(audio_np), int(nz[-1]) + int(sr * 0.12))
-            audio_np = audio_np[lo:hi]
-        pcm_parts.append(audio_np)
-        if pause_sec > 0.0:
-            pcm_parts.append(np.zeros(int(round(pause_sec * sr)), dtype=np.float32))
+    with tempfile.TemporaryDirectory() as qa_tmp:
+        qa_dir = Path(qa_tmp)
+        for sent_idx, (sent, pause_sec) in enumerate(sent_chunks):
+            # Ensure clean sentence-ending punctuation so EOS triggers cleanly
+            s_in = sent if sent[-1] in ".!?" else f"{sent}."
+            n_words = max(1, len(re.findall(r"[A-Za-z0-9']+", s_in)))
+
+            best_score: tuple | None = None
+            best_audio: np.ndarray | None = None
+
+            try:
+                for attempt in range(max_attempts):
+                    seed = 100 + sent_idx * 17 + attempt * 31
+                    torch.manual_seed(seed)
+
+                    if isinstance(orig_temp, (int, float)):
+                        try:
+                            model.temp = max(0.30, float(orig_temp) - 0.05 * attempt)
+                        except Exception:
+                            pass
+                    if isinstance(orig_eos, (int, float)):
+                        try:
+                            model.eos_threshold = float(orig_eos) - 0.5 * attempt
+                        except Exception:
+                            pass
+
+                    audio_tensor = model.generate_audio(voice_state, s_in, copy_state=True)
+                    audio_np = audio_tensor.detach().cpu().numpy().astype(np.float32)
+                    if audio_np.ndim > 1:
+                        audio_np = audio_np.squeeze()
+
+                    # Trim dead silence at start/end while preserving natural breath margin
+                    abs_a = np.abs(audio_np)
+                    nz = np.where(abs_a > 0.004)[0]
+                    if len(nz) > 0:
+                        lo = max(0, int(nz[0]) - int(sr * 0.06))
+                        hi = min(len(audio_np), int(nz[-1]) + int(sr * 0.14))
+                        audio_np = audio_np[lo:hi]
+
+                    cand_wav = qa_dir / f"s{sent_idx:02d}_a{attempt}.wav"
+                    cand_i16 = np.clip(audio_np * 32767.0, -32768, 32767).astype(np.int16)
+                    wavfile.write(str(cand_wav), sr, cand_i16)
+
+                    qa = _verify_sentence_coverage(s_in, cand_wav)
+                    if qa is None:
+                        best_audio = audio_np
+                        break
+
+                    cov, missing, dur = qa
+                    dur_ok = (0.16 * n_words) <= dur <= (1.25 * n_words)
+                    passed = dur_ok and cov >= 0.92 and not missing
+                    score = (int(dur_ok), int(passed), round(cov, 4), -len(missing))
+                    print(
+                        f"[tts] pocket QA sent {sent_idx + 1}/{len(sent_chunks)} "
+                        f"attempt {attempt + 1}/{max_attempts}: cov={cov * 100:.0f}% "
+                        f"missing={missing} dur={dur:.2f}s"
+                    )
+                    if best_score is None or score > best_score:
+                        best_score = score
+                        best_audio = audio_np
+                    if passed:
+                        break
+            finally:
+                if isinstance(orig_temp, (int, float)):
+                    try:
+                        model.temp = orig_temp
+                    except Exception:
+                        pass
+                if isinstance(orig_eos, (int, float)):
+                    try:
+                        model.eos_threshold = orig_eos
+                    except Exception:
+                        pass
+
+            if best_audio is not None:
+                pcm_parts.append(best_audio)
+            if pause_sec > 0.0:
+                pcm_parts.append(np.zeros(int(round(pause_sec * sr)), dtype=np.float32))
 
     full_audio = np.concatenate(pcm_parts) if pcm_parts else np.zeros(int(sr * 0.2), dtype=np.float32)
     audio_int16 = np.clip(full_audio * 32767.0, -32768, 32767).astype(np.int16)
@@ -700,6 +818,8 @@ CAPTION_PHRASES: list[tuple[tuple[str, ...], str]] = [
     (("s", "t", "l"), "STL"),
     (("g", "c", "c"), "GCC"),
     (("dot", "c", "p", "p"), ".cpp"),
+    (("linux", "get", "sqlite"), "Linux, Git, SQLite"),
+    (("linux", "get"), "Linux, Git"),
     (("s", "q", "lite"), "SQLite"),
     (("dash", "o", "two"), "-O2"),
     (("dash", "o", "three"), "-O3"),
@@ -868,7 +988,7 @@ def concat_audio_sample_accurate(
                 "-ar", str(SAMPLE_RATE), "-ac", "1", "-c:a", "pcm_s16le",
             ]
             if last_word_end > 0.0:
-                cmd += ["-t", f"{last_word_end + 0.10:.4f}"]
+                cmd += ["-t", f"{last_word_end + 0.18:.4f}"]
             cmd.append(str(wav_path))
             subprocess.run(cmd, check=True)
 
@@ -958,7 +1078,7 @@ async def process_episode(
         hash_inputs.append(bg_music)
 
     cur_hash = hashlib.sha256(
-        f"sync-v12:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
+        f"sync-v13:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
     ).hexdigest()
 
     cache = load_cache()

@@ -5,8 +5,8 @@
       "badge": "01 · HOOK",
       "headline": "The 1-Line Illusion",
       "filename": "main.c",
-      "code": "int main(void) {\n    a = b;\n    // what does this do?\n    // ^^^^^^\n}",
-      "narration": "You know what this line of C does, right? It just copies a few bytes from b into a. Simple, and no surprises.",
+      "code": "int main(void) {\n    a = b;\n    // what does this do?\n}",
+      "narration": "You know what this line of C does, right? It copies a few bytes from b into a. Simple, with no surprises.",
       "pause_after": 0.42
     },
     {
@@ -14,18 +14,18 @@
       "badge": "02 · THE TWIST",
       "headline": "main.cpp",
       "filename": "main.cpp",
-      "code": "void operator=(const T& b) {\n    malloc(size);\n    mtx.lock();\n    run_logic();\n    throw err;\n}",
-      "narration": "Now change the file to .cpp. That exact same line can allocate memory, lock a mutex, run hidden code, and even throw an error.",
-      "pause_after": 0.45
+      "code": "struct T {\n  T& operator=(const T& b) {\n    malloc(size);\n    mtx.lock();\n    run_logic();\n    throw err;\n  }\n};",
+      "narration": "Now change the file to .cpp. That exact same line can allocate memory, lock a mutex, run hidden logic, and throw an exception.",
+      "pause_after": 0.48
     },
     {
       "id": "03_headers_abi",
       "badge": "03 · HEADERS & ABI",
       "headline": "Headers & ABI",
       "filename": "main.cpp",
-      "code": "#include <vector>\nint add(int a, int b); // _Z3addii",
-      "narration": "On top of that, headers paste thousands of lines into every file. And C++ has a broken ABI that mangles your function names.",
-      "pause_after": 0.48
+      "code": "#include <vector>\n#include <string>\n#include <iostream>\nint add(int a, int b); // _Z3addii",
+      "narration": "Headers also paste tens of thousands of lines into every file. And with no stable ABI, every compiler mangles your function names differently.",
+      "pause_after": 0.52
     },
     {
       "id": "04_punchline",
@@ -34,7 +34,7 @@
       "filename": "main.c",
       "code": "// Linux, Git, SQLite, Python",
       "narration": "So that is why Linux, Git, SQLite, and Python still choose plain C.",
-      "pause_after": 0.50
+      "pause_after": 0.56
     },
     {
       "id": "05_cta",
@@ -43,7 +43,7 @@
       "filename": "main.c",
       "code": "// Tap below channel name",
       "narration": "I made a full video explaining all of this. To watch it, tap the button below my channel name, and like and subscribe for more.",
-      "pause_after": 0.55
+      "pause_after": 0.62
     }
   ]
 }
