@@ -7,6 +7,7 @@
   "engine": "pocket",
   "voice": "marius",
   "pocketVoice": "marius",
+  "pocketSpeed": 0.88,
   "pocketTemp": 0.5,
   "pocketDecodeSteps": 5,
   "pocketNoiseClamp": 2.0,

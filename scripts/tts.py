@@ -251,7 +251,7 @@ def get_whisper_model():
     if _WHISPER_MODEL is None:
         from faster_whisper import WhisperModel
 
-        _WHISPER_MODEL = WhisperModel("tiny.en", device="cpu", compute_type="int8")
+        _WHISPER_MODEL = WhisperModel("base.en", device="cpu", compute_type="int8")
     return _WHISPER_MODEL
 
 
@@ -502,10 +502,10 @@ def _split_pocket_sentences(text: str) -> list[tuple[str, float]]:
         if " — " in sent and len(sent.split()) > 22:
             parts = [p.strip() for p in sent.split(" — ") if p.strip()]
             for pi, part in enumerate(parts):
-                pause = 0.14 if pi < len(parts) - 1 else 0.20
+                pause = 0.24 if pi < len(parts) - 1 else 0.38
                 chunks.append((part, pause))
         else:
-            chunks.append((sent, 0.20))
+            chunks.append((sent, 0.38))
     if chunks:
         # No extra trailing pause after the final sentence (beat pause_after handles it)
         chunks[-1] = (chunks[-1][0], 0.0)
@@ -535,9 +535,9 @@ def synth_beat_pocket(
         abs_a = np.abs(audio_np)
         nz = np.where(abs_a > 0.004)[0]
         if len(nz) > 0:
-            pad = int(sr * 0.04)
+            pad = int(sr * 0.06)
             lo = max(0, int(nz[0]) - pad)
-            hi = min(len(audio_np), int(nz[-1]) + int(sr * 0.08))
+            hi = min(len(audio_np), int(nz[-1]) + int(sr * 0.12))
             audio_np = audio_np[lo:hi]
         pcm_parts.append(audio_np)
         if pause_sec > 0.0:
@@ -549,15 +549,12 @@ def synth_beat_pocket(
     raw_24k = out_wav.with_suffix(".24k.wav")
     wavfile.write(str(raw_24k), sr, audio_int16)
 
-    subprocess.run(
-        [
-            "ffmpeg", "-y", "-v", "error",
-            "-i", str(raw_24k),
-            "-ar", str(SAMPLE_RATE), "-ac", "1", "-c:a", "pcm_s16le",
-            str(out_wav),
-        ],
-        check=True,
-    )
+    pocket_speed = max(0.75, min(1.25, float(meta.get("pocketSpeed", 0.90))))
+    ff_cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(raw_24k)]
+    if abs(pocket_speed - 1.0) > 0.005:
+        ff_cmd += ["-af", f"atempo={pocket_speed:.3f}"]
+    ff_cmd += ["-ar", str(SAMPLE_RATE), "-ac", "1", "-c:a", "pcm_s16le", str(out_wav)]
+    subprocess.run(ff_cmd, check=True)
     raw_24k.unlink(missing_ok=True)
     return align_words_whisper(out_wav, text)
 
@@ -871,7 +868,7 @@ def concat_audio_sample_accurate(
                 "-ar", str(SAMPLE_RATE), "-ac", "1", "-c:a", "pcm_s16le",
             ]
             if last_word_end > 0.0:
-                cmd += ["-t", f"{last_word_end + 0.22:.4f}"]
+                cmd += ["-t", f"{last_word_end + 0.10:.4f}"]
             cmd.append(str(wav_path))
             subprocess.run(cmd, check=True)
 
@@ -961,7 +958,7 @@ async def process_episode(
         hash_inputs.append(bg_music)
 
     cur_hash = hashlib.sha256(
-        f"sync-v11:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
+        f"sync-v12:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
     ).hexdigest()
 
     cache = load_cache()
