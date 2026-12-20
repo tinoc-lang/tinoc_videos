@@ -22,9 +22,9 @@
     "software engineering"
   ],
   "pocketVoice": "marius",
-  "pocketTemp": 0.55,
+  "pocketTemp": 0.5,
   "pocketDecodeSteps": 5,
   "pocketNoiseClamp": 2.0,
-  "pocketEosThreshold": -4.0,
+  "pocketEosThreshold": -5.5,
   "pocketDenoise": false
 }

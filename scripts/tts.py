@@ -86,14 +86,23 @@ SPOKEN_REPLACEMENTS = [
     (r"\bGCC\b", "G C C"),
     (r"\b-O2\b", "dash O two"),
     (r"\b-O3\b", "dash O three"),
-    (r"\b_Z3addii\b", "underscore Z 3 add eye eye"),
+    (r"\b_Z3addii\b", "underscore Z three, add, eye, eye"),
+    (r"\bpreprocessor\b", "pre-processor"),
+    (r"\bpreprocessed\b", "pre-processed"),
+    (r"\bextern \"C\"", "ex-tern C"),
+    (r"\bextern C\b", "ex-tern C"),
+    (r"\bZig\b", "Zigg"),
+    (r"\bnon-explicit\b", "non explicit"),
+    (r"\bzero-cost\b", "zero cost"),
+    (r"\bbrand-new\b", "brand new"),
+    (r"\btwo-thousand-page\b", "two thousand page"),
+    (r"\btwelve-character\b", "twelve character"),
     (r"\boperator=\b", "operator equals"),
     (r"#include\b", "hash include"),
     (r"\bmalloc\b", "mal-lock"),
     (r"\bsizeof\b", "size of"),
     (r"\bstrlen\b", "string length"),
     (r"\balignas\b", "align as"),
-    (r"\bextern \"C\"", "extern C"),
     (r"\bMOV\b", "move"),
     (r"(?<!\w)\.cpp\b", "dot C P P"),
     (r"(?<!\w)\.o\b", "dot O"),
@@ -123,6 +132,10 @@ CAPTION_RESTORE = {
     "mute": "mut",
     "ter-mucks": "Termux",
     "mal-lock": "malloc",
+    "zigg": "Zig",
+    "ex-tern": "extern",
+    "pre-processor": "preprocessor",
+    "pre-processed": "preprocessed",
     "s-t-r": "str",
     "at-bit-cast": "@bit_cast",
     "at-size-of": "@size_of",
@@ -402,9 +415,9 @@ def get_pocket_model_and_state(ep_dir: Path, meta: dict):
     global _POCKET_MODEL
     from pocket_tts import TTSModel, export_model_state
 
-    temp = float(meta.get("pocketTemp", 0.55))
+    temp = float(meta.get("pocketTemp", 0.50))
     decode_steps = int(meta.get("pocketDecodeSteps", 5))
-    eos_threshold = float(meta.get("pocketEosThreshold", -4.0))
+    eos_threshold = float(meta.get("pocketEosThreshold", -5.5))
     noise_clamp = meta.get("pocketNoiseClamp", 2.0)
     denoise_ref = bool(meta.get("pocketDenoise", False))
 
@@ -476,6 +489,29 @@ def get_pocket_model_and_state(ep_dir: Path, meta: dict):
     return _POCKET_MODEL, state, cache_key
 
 
+def _split_pocket_sentences(text: str) -> list[tuple[str, float]]:
+    """Split a long beat into crisp sentence chunks with natural inter-sentence pauses.
+    Prevents 100M-parameter autoregressive drift, clause skipping, and fast-speech slurring.
+    """
+    # Normalize em-dashes into clean clause pauses
+    clean = re.sub(r"\s*[—–]\s*", " — ", text.strip())
+    raw_sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", clean) if s.strip()]
+    chunks: list[tuple[str, float]] = []
+    for sent in raw_sents:
+        # Further split very long sentences (>26 words) at em-dash if present
+        if " — " in sent and len(sent.split()) > 22:
+            parts = [p.strip() for p in sent.split(" — ") if p.strip()]
+            for pi, part in enumerate(parts):
+                pause = 0.14 if pi < len(parts) - 1 else 0.20
+                chunks.append((part, pause))
+        else:
+            chunks.append((sent, 0.20))
+    if chunks:
+        # No extra trailing pause after the final sentence (beat pause_after handles it)
+        chunks[-1] = (chunks[-1][0], 0.0)
+    return chunks
+
+
 def synth_beat_pocket(
     text: str, ep_dir: Path, meta: dict, out_wav: Path
 ) -> list[dict]:
@@ -483,15 +519,35 @@ def synth_beat_pocket(
     import scipy.io.wavfile as wavfile
 
     model, voice_state, _ = get_pocket_model_and_state(ep_dir, meta)
+    sr = int(model.sample_rate)
     spoken = apply_spoken_fixes(text)
-    audio_tensor = model.generate_audio(voice_state, spoken, copy_state=True)
-    audio_np = audio_tensor.detach().cpu().numpy().astype(np.float32)
-    if audio_np.ndim > 1:
-        audio_np = audio_np.squeeze()
-    audio_int16 = np.clip(audio_np * 32767.0, -32768, 32767).astype(np.int16)
+    sent_chunks = _split_pocket_sentences(spoken)
+
+    pcm_parts: list[np.ndarray] = []
+    for sent, pause_sec in sent_chunks:
+        # Ensure clean sentence-ending punctuation so EOS triggers cleanly
+        s_in = sent if sent[-1] in ".!?" else f"{sent}."
+        audio_tensor = model.generate_audio(voice_state, s_in, copy_state=True)
+        audio_np = audio_tensor.detach().cpu().numpy().astype(np.float32)
+        if audio_np.ndim > 1:
+            audio_np = audio_np.squeeze()
+        # Trim dead silence at very start/end of each sentence (threshold -48 dB) while keeping 40ms breath margin
+        abs_a = np.abs(audio_np)
+        nz = np.where(abs_a > 0.004)[0]
+        if len(nz) > 0:
+            pad = int(sr * 0.04)
+            lo = max(0, int(nz[0]) - pad)
+            hi = min(len(audio_np), int(nz[-1]) + int(sr * 0.08))
+            audio_np = audio_np[lo:hi]
+        pcm_parts.append(audio_np)
+        if pause_sec > 0.0:
+            pcm_parts.append(np.zeros(int(round(pause_sec * sr)), dtype=np.float32))
+
+    full_audio = np.concatenate(pcm_parts) if pcm_parts else np.zeros(int(sr * 0.2), dtype=np.float32)
+    audio_int16 = np.clip(full_audio * 32767.0, -32768, 32767).astype(np.int16)
 
     raw_24k = out_wav.with_suffix(".24k.wav")
-    wavfile.write(str(raw_24k), int(model.sample_rate), audio_int16)
+    wavfile.write(str(raw_24k), sr, audio_int16)
 
     subprocess.run(
         [
@@ -618,6 +674,10 @@ CAPTION_PHRASES: list[tuple[tuple[str, ...], str]] = [
     (("c", "plus", "plus", "twenty", "three"), "C++23"),
     (("c", "plus", "plus", "twenty-three"), "C++23"),
     (("c", "plus", "plus", "twenty"), "C++20"),
+    (("c++", "26"), "C++26"),
+    (("c++", "23"), "C++23"),
+    (("c++", "20"), "C++20"),
+    (("c++", "plus"), "C++"),
     (("c", "plus", "plus", "s"), "C++'s"),
     (("c", "plus", "plus's"), "C++'s"),
     (("c", "plus", "plus"), "C++"),
@@ -811,7 +871,7 @@ def concat_audio_sample_accurate(
                 "-ar", str(SAMPLE_RATE), "-ac", "1", "-c:a", "pcm_s16le",
             ]
             if last_word_end > 0.0:
-                cmd += ["-t", f"{last_word_end + 0.14:.4f}"]
+                cmd += ["-t", f"{last_word_end + 0.22:.4f}"]
             cmd.append(str(wav_path))
             subprocess.run(cmd, check=True)
 
@@ -901,7 +961,7 @@ async def process_episode(
         hash_inputs.append(bg_music)
 
     cur_hash = hashlib.sha256(
-        f"sync-v10:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
+        f"sync-v11:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
     ).hexdigest()
 
     cache = load_cache()
