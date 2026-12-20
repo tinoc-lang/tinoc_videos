@@ -27,8 +27,9 @@
     "abi",
     "compilers"
   ],
-  "qwenModel": "Qwen/Qwen3-TTS-12Hz-0.6B-Base",
+  "qwenModel": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
   "qwenLanguage": "English",
   "qwenSpeed": 1.0,
-  "qwenMaxRetries": 2
+  "qwenMaxRetries": 2,
+  "qwenBackend": "kaggle"
 }

@@ -12,6 +12,7 @@ on:
       - '!voices/**/*.txt'
       - 'src/**'
       - 'scripts/tts.py'
+      - 'scripts/kaggle_tts_bridge.py'
       - 'scripts/render.mjs'
       - 'scripts/detect_changed.py'
       - '.github/workflows/render.yml'
@@ -153,8 +154,13 @@ jobs:
             python3 -m pip install --quiet numpy scipy soundfile faster-whisper
           fi
           if echo "$ENGINES" | grep -Eq '\bqwen3\b'; then
-            python3 -m pip install --quiet qwen-tts --extra-index-url https://download.pytorch.org/whl/cpu
-            python3 -c "import torch, torchaudio, qwen_tts; print('Qwen3 CPU OK:', torch.__version__, torchaudio.__version__)"
+            python3 -m pip install --quiet kaggle six
+            if [ -z "${{ secrets.KAGGLE_KEY }}" ] && [ -z "${{ secrets.KAGGLE_API_TOKEN }}" ]; then
+              python3 -m pip install --quiet qwen-tts --extra-index-url https://download.pytorch.org/whl/cpu
+              python3 -c "import torch, torchaudio, qwen_tts; print('Qwen3 CPU OK:', torch.__version__, torchaudio.__version__)"
+            else
+              echo "Kaggle GPU secrets detected — using Kaggle T4x2 GPU for Qwen3-TTS 1.7B!"
+            fi
           fi
           if echo "$ENGINES" | grep -Eq '\bpocket\b'; then
             python3 -m pip install --quiet pocket-tts --extra-index-url https://download.pytorch.org/whl/cpu
@@ -178,6 +184,9 @@ jobs:
         env:
           DISABLE_TELEMETRY: 'true'
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           FORCE_FLAG=""
           if [ "${{ inputs.force }}" = "true" ]; then

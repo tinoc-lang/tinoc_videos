@@ -1275,7 +1275,7 @@ async def process_episode(
         hash_inputs.append(bg_music)
 
     cur_hash = hashlib.sha256(
-        f"sync-v14:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
+        f"sync-v15:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
     ).hexdigest()
 
     cache = load_cache()
@@ -1376,10 +1376,73 @@ async def process_episode(
             fallback_voice = meta.get("fallbackVoice", "am_fenrir")
             active_engine = "edge" if engine == "auto" else engine
 
+            kaggle_wavs: list[Path] | None = None
+            has_kaggle_creds = bool(
+                os.environ.get("KAGGLE_USERNAME")
+                and (os.environ.get("KAGGLE_API_TOKEN") or os.environ.get("KAGGLE_KEY"))
+            )
+            use_kaggle_qwen = (
+                active_engine == "qwen3"
+                and meta.get("qwenBackend", "auto") != "cpu"
+                and has_kaggle_creds
+            )
+            if use_kaggle_qwen:
+                try:
+                    sys.path.insert(0, str(ROOT / "scripts"))
+                    from kaggle_tts_bridge import run_kaggle_qwen3_batch
+
+                    vp = resolve_voice_prompt(ep_dir, meta)
+                    if vp is None or vp.suffix.lower() == ".safetensors":
+                        for vn in ("my_voice.wav", "my_voice.mp3", "my_voice.m4a", "my_voice.flac"):
+                            cand = ROOT / "voices" / vn
+                            if cand.exists():
+                                vp = cand
+                                break
+                    if vp is None:
+                        raise FileNotFoundError("Missing voices/my_voice.wav for Kaggle Qwen3-TTS.")
+
+                    ref_text = (meta.get("voicePromptText") or "").strip()
+                    if not ref_text and vp.with_suffix(".txt").exists():
+                        ref_text = vp.with_suffix(".txt").read_text(encoding="utf-8").strip()
+                    if not ref_text:
+                        cache_txt = ROOT / ".cache" / f"qwen3_{vp.stem}_{sha256_files([vp])[:12]}.ref_text.txt"
+                        ref_text = _transcribe_ref_audio(vp, cache_txt)
+
+                    beats_spec = []
+                    for idx, b in enumerate(beats_in):
+                        spoken = apply_spoken_fixes(b["narration"])
+                        sents = _split_pocket_sentences(spoken)
+                        beats_spec.append({
+                            "id": b.get("id", f"beat_{idx:02d}"),
+                            "sentences": [
+                                {"text": (s if s[-1] in ".!?" else f"{s}."), "pause": float(p)}
+                                for s, p in sents
+                            ],
+                        })
+
+                    kaggle_wavs = run_kaggle_qwen3_batch(
+                        beats_spec=beats_spec,
+                        ref_wav=vp,
+                        ref_text=ref_text,
+                        meta=meta,
+                        out_dir=tmp / "kaggle_out",
+                        root_dir=ROOT,
+                    )
+                    print(f"[tts] Kaggle T4 GPU rendered {len(kaggle_wavs)} beats with {meta.get('qwenModel', 'Qwen3-TTS-1.7B')}!")
+                except Exception as exc:
+                    print(f"[tts] Kaggle GPU unavailable ({exc}); falling back to local CPU Qwen3-TTS 0.6B...")
+                    kaggle_wavs = None
+                    if meta.get("qwenModel", "").endswith("1.7B-Base"):
+                        meta = {**meta, "qwenModel": "Qwen/Qwen3-TTS-12Hz-0.6B-Base"}
+
             for idx, b in enumerate(beats_in):
                 narration = b["narration"]
                 gap = float(b.get("pause_after", 0.25))
-                if active_engine == "qwen3":
+                if active_engine == "qwen3" and kaggle_wavs is not None:
+                    out_file = kaggle_wavs[idx]
+                    words = align_words_whisper(out_file, narration)
+                    last_end = words[-1]["end"] if words else 0.0
+                elif active_engine == "qwen3":
                     out_file = tmp / f"raw_{idx:02d}.wav"
                     words = synth_beat_qwen3(narration, ep_dir, meta, out_file)
                     last_end = words[-1]["end"] if words else 0.0
