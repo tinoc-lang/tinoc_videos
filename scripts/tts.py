@@ -3,7 +3,11 @@
 Multi-engine YouTube voiceover + zero-drift word-level sync pipeline.
 
 Supported engines (set "engine" in meta.json or pass --engine):
-  1. "kokoro" (DEFAULT for new episodes)
+  0. "pocket" (TOP PICK — Kyutai Pocket TTS CPU voice cloning, <1% WER, zero GPU)
+     - Clones your voice from voices/my_voice.(safetensors|wav|mp3|m4a|flac)
+     - Auto-cleans reference audio & caches .safetensors in .cache/
+     - Word-level timestamps via faster-whisper + studio -14 LUFS mastering
+  1. "kokoro" (CPU-ready preset voices)
      - Kokoro-82M (Apache 2.0, CPU-ready on GitHub Actions, ~4.7 MOS)
      - Inline IPA phoneme overrides + C/C++ spoken pronunciation map
      - Word-level timestamps via faster-whisper (with proportional fallback)
@@ -260,6 +264,135 @@ def align_words_whisper(wav_path: Path, fallback_text: str) -> list[dict]:
     except Exception as exc:
         print(f"[tts] Whisper alignment unavailable ({exc}); using proportional word timing.")
     return estimate_word_timings(fallback_text, dur)
+
+
+# =============================================================================
+# Engine 0: Kyutai Pocket TTS (CPU-only voice cloning, <1% WER, zero GPU needed)
+# =============================================================================
+_POCKET_MODEL = None
+_POCKET_VOICE_CACHE: dict[str, object] = {}
+
+
+def resolve_voice_prompt(ep_dir: Path, meta: dict) -> Path | None:
+    """Find user's voice clone reference (.safetensors or audio) in priority order."""
+    if meta.get("voicePrompt"):
+        vp = Path(meta["voicePrompt"])
+        cand = vp if vp.is_absolute() else (ROOT / vp)
+        if cand.exists():
+            return cand
+        cand_ep = ep_dir / vp
+        if cand_ep.exists():
+            return cand_ep
+    voices_dir = ROOT / "voices"
+    for name in ("my_voice.safetensors", "my_voice.wav", "my_voice.mp3", "my_voice.m4a", "my_voice.flac"):
+        cand = voices_dir / name
+        if cand.exists():
+            return cand
+    return None
+
+
+def _clean_reference_wav(src_audio: Path, out_wav: Path) -> Path:
+    """Clean & normalize a reference clip (highpass + mild denoise + 24kHz mono PCM) for cloning."""
+    subprocess.run(
+        [
+            "ffmpeg", "-y", "-v", "error",
+            "-i", str(src_audio),
+            "-af", "highpass=f=70,afftdn=nf=-25,loudnorm=I=-16:TP=-1.5:LRA=11",
+            "-ar", "24000", "-ac", "1", "-c:a", "pcm_s16le",
+            str(out_wav),
+        ],
+        check=True,
+    )
+    return out_wav
+
+
+def get_pocket_model_and_state(ep_dir: Path, meta: dict):
+    global _POCKET_MODEL
+    from pocket_tts import TTSModel, export_model_state
+
+    if _POCKET_MODEL is None:
+        try:
+            lang = meta.get("pocketLanguage")
+            if lang:
+                _POCKET_MODEL = TTSModel.load_model(language=lang)
+            else:
+                _POCKET_MODEL = TTSModel.load_model()
+        except Exception as exc:
+            msg = str(exc)
+            if any(k in msg.lower() for k in ("401", "403", "gated", "token", "unauthorized", "access")):
+                raise RuntimeError(
+                    "Pocket TTS download blocked by Hugging Face auth. "
+                    "1) Accept terms at https://huggingface.co/kyutai/pocket-tts  "
+                    "2) Add your free read-only token as GitHub repo secret HF_TOKEN."
+                ) from exc
+            raise
+
+    prompt_path = resolve_voice_prompt(ep_dir, meta)
+    fallback_preset = meta.get("pocketVoice") or meta.get("voice") or "marius"
+    if fallback_preset.startswith("en-") or fallback_preset.startswith(("am_", "af_", "bm_", "bf_")):
+        fallback_preset = "marius"
+
+    cache_key = str(prompt_path.resolve()) if prompt_path else f"preset:{fallback_preset}"
+    if cache_key in _POCKET_VOICE_CACHE:
+        return _POCKET_MODEL, _POCKET_VOICE_CACHE[cache_key], cache_key
+
+    if prompt_path is not None:
+        if prompt_path.suffix.lower() == ".safetensors":
+            print(f"[tts] Pocket TTS loading pre-exported voice state: {prompt_path.relative_to(ROOT)}")
+            state = _POCKET_MODEL.get_state_for_audio_prompt(str(prompt_path))
+        else:
+            voice_hash = sha256_files([prompt_path])[:12]
+            cached_st = ROOT / ".cache" / f"{prompt_path.stem}_{voice_hash}.safetensors"
+            if cached_st.exists():
+                print(f"[tts] Pocket TTS loading cached voice clone: {cached_st.relative_to(ROOT)}")
+                state = _POCKET_MODEL.get_state_for_audio_prompt(str(cached_st))
+            else:
+                print(f"[tts] Pocket TTS cloning voice from {prompt_path.relative_to(ROOT)}...")
+                with tempfile.TemporaryDirectory() as tmpd:
+                    clean_wav = _clean_reference_wav(prompt_path, Path(tmpd) / "clean_ref.wav")
+                    state = _POCKET_MODEL.get_state_for_audio_prompt(str(clean_wav))
+                cached_st.parent.mkdir(parents=True, exist_ok=True)
+                try:
+                    export_model_state(state, str(cached_st))
+                    print(f"[tts] Saved reusable voice clone state -> {cached_st.relative_to(ROOT)}")
+                except Exception as exc:
+                    print(f"[tts] Note: could not cache safetensors ({exc}); continuing in-memory.")
+    else:
+        print(f"[tts] No voices/my_voice.* found; using Pocket TTS preset voice '{fallback_preset}'.")
+        state = _POCKET_MODEL.get_state_for_audio_prompt(fallback_preset)
+
+    _POCKET_VOICE_CACHE[cache_key] = state
+    return _POCKET_MODEL, state, cache_key
+
+
+def synth_beat_pocket(
+    text: str, ep_dir: Path, meta: dict, out_wav: Path
+) -> list[dict]:
+    import numpy as np
+    import scipy.io.wavfile as wavfile
+
+    model, voice_state, _ = get_pocket_model_and_state(ep_dir, meta)
+    spoken = apply_spoken_fixes(text)
+    audio_tensor = model.generate_audio(voice_state, spoken, copy_state=True)
+    audio_np = audio_tensor.detach().cpu().numpy().astype(np.float32)
+    if audio_np.ndim > 1:
+        audio_np = audio_np.squeeze()
+    audio_int16 = np.clip(audio_np * 32767.0, -32768, 32767).astype(np.int16)
+
+    raw_24k = out_wav.with_suffix(".24k.wav")
+    wavfile.write(str(raw_24k), int(model.sample_rate), audio_int16)
+
+    subprocess.run(
+        [
+            "ffmpeg", "-y", "-v", "error",
+            "-i", str(raw_24k),
+            "-ar", str(SAMPLE_RATE), "-ac", "1", "-c:a", "pcm_s16le",
+            str(out_wav),
+        ],
+        check=True,
+    )
+    raw_24k.unlink(missing_ok=True)
+    return align_words_whisper(out_wav, text)
 
 
 # =============================================================================
@@ -646,11 +779,15 @@ async def process_episode(
     hash_inputs = [meta_path, script_path]
     if custom_audio and custom_audio.exists():
         hash_inputs.append(custom_audio)
+    if engine == "pocket":
+        voice_prompt = resolve_voice_prompt(ep_dir, meta)
+        if voice_prompt and voice_prompt.exists():
+            hash_inputs.append(voice_prompt)
     if bg_music and bg_music.exists():
         hash_inputs.append(bg_music)
 
     cur_hash = hashlib.sha256(
-        f"sync-v8:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
+        f"sync-v9:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
     ).hexdigest()
 
     cache = load_cache()
@@ -754,7 +891,11 @@ async def process_episode(
             for idx, b in enumerate(beats_in):
                 narration = b["narration"]
                 gap = float(b.get("pause_after", 0.25))
-                if active_engine == "kokoro":
+                if active_engine == "pocket":
+                    out_file = tmp / f"raw_{idx:02d}.wav"
+                    words = synth_beat_pocket(narration, ep_dir, meta, out_file)
+                    last_end = words[-1]["end"] if words else 0.0
+                elif active_engine == "kokoro":
                     out_file = tmp / f"raw_{idx:02d}.wav"
                     k_voice = fallback_voice if engine == "auto" else voice
                     words = synth_beat_kokoro(narration, k_voice, lang_code, speed, out_file)
@@ -779,7 +920,7 @@ async def process_episode(
             offsets, total_dur = concat_audio_sample_accurate(
                 beat_items,
                 public_mp3,
-                apply_studio_eq=(engine == "kokoro"),
+                apply_studio_eq=(engine in ("pocket", "kokoro")),
                 bg_music=bg_music,
                 bg_db=bg_db,
             )
@@ -829,7 +970,7 @@ async def main() -> None:
     parser = argparse.ArgumentParser(description="Multi-engine TTS & audio sync for tinoc_videos")
     parser.add_argument("episode", help="Path to episode directory (e.g. episodes/cpp01-why-cpp-failed-better-c)")
     parser.add_argument("--force", action="store_true", help="Force regeneration even if cached")
-    parser.add_argument("--engine", choices=["kokoro", "audio", "edge"], default=None, help="Override meta.json engine")
+    parser.add_argument("--engine", choices=["pocket", "kokoro", "audio", "edge"], default=None, help="Override meta.json engine")
     parser.add_argument("--audio", default=None, help="Path to custom .wav/.m4a/.mp3 voiceover (implies --engine audio)")
     args = parser.parse_args()
 

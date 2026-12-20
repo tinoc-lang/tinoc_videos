@@ -1,10 +1,10 @@
 {
   "slug": "cpp01-why-cpp-failed-better-c",
-  "episodeBadge": "EP 01 \u00b7 SYSTEMS",
+  "episodeBadge": "EP 01 · SYSTEMS",
   "format": "wide",
   "scene": "cpp01WhyCppFailed",
   "fps": 60,
-  "engine": "edge",
+  "engine": "pocket",
   "voice": "en-US-AndrewNeural",
   "rate": "-6%",
   "pitch": "+0Hz",
@@ -20,5 +20,6 @@
     "cpp26",
     "low level programming",
     "software engineering"
-  ]
+  ],
+  "pocketVoice": "marius"
 }

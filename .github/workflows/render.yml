@@ -1,4 +1,4 @@
-name: Render Videos (Incremental + Kokoro-82M)
+name: Render Videos (Pocket TTS Voice Clone + Revideo)
 
 on:
   push:
@@ -7,6 +7,9 @@ on:
       - 'episodes/**'
       - '!episodes/**/*.md'
       - '!episodes/**/*.txt'
+      - 'voices/**'
+      - '!voices/**/*.md'
+      - '!voices/**/*.txt'
       - 'src/**'
       - 'scripts/tts.py'
       - 'scripts/render.mjs'
@@ -18,11 +21,19 @@ on:
       episode:
         description: 'Episode slug (e.g. cpp01-why-cpp-failed-better-c), "changed", or "all"'
         required: true
-        default: 'changed'
+        default: 'cpp01-why-cpp-failed-better-c'
       force:
         description: 'Force re-render even if cached hash matches'
         type: boolean
         default: false
+      voice_only:
+        description: 'Generate ONLY the cloned voiceover MP3 + SRT (~1-2 min, skips Chromium render)'
+        type: boolean
+        default: false
+      engine_override:
+        description: 'Optional TTS engine override (leave blank to use meta.json, or set pocket/kokoro/edge)'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -43,6 +54,7 @@ jobs:
           fetch-depth: 2
 
       - name: Set up Node.js 22
+        if: ${{ inputs.voice_only != true }}
         uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -68,8 +80,6 @@ jobs:
             fi
           else
             EPISODES=$(python3 scripts/detect_changed.py --git-diff --format space)
-            # If this commit only fixed CI/TTS/scripts after a failed run, auto-queue any episode
-            # whose .mp4 is still missing from the rolling `latest-renders` release.
             if [ -z "$EPISODES" ]; then
               PUBLISHED=$(gh release view latest-renders --json assets --jq '.assets[].name' 2>/dev/null || true)
               MISSING=""
@@ -88,7 +98,7 @@ jobs:
             echo "No new/changed episodes and all episodes already exist in the \`latest-renders\` release." >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      - name: Cache Node modules, Chromium, Kokoro/Whisper weights & render hashes
+      - name: Cache Node modules, Chromium, Pocket TTS / Whisper weights & render hashes
         if: steps.detect.outputs.episodes != ''
         uses: actions/cache@v4
         with:
@@ -99,81 +109,107 @@ jobs:
             ~/.cache/pip
             ~/.cache/huggingface
             .cache
-          key: videos-v5-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          key: videos-v6-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
           restore-keys: |
-            videos-v5-${{ runner.os }}-
+            videos-v6-${{ runner.os }}-
 
-      - name: Install system deps (FFmpeg, espeak-ng, Chromium libs & fonts)
+      - name: Install system deps (FFmpeg + Chromium libs when rendering video)
         if: steps.detect.outputs.episodes != ''
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq \
-            ffmpeg espeak-ng \
-            fonts-cascadia-code fonts-jetbrains-mono fonts-inter fonts-liberation fonts-noto-color-emoji \
-            ca-certificates libasound2t64 libatk-bridge2.0-0 libatk1.0-0 \
-            libcairo2 libcups2 libdbus-1-3 libdrm2 libgbm1 libglib2.0-0 \
-            libgtk-3-0t64 libnspr4 libnss3 libpango-1.0-0 libpangocairo-1.0-0 \
-            libx11-6 libxcb1 libxcomposite1 libxdamage1 libxext6 libxfixes3 \
-            libxkbcommon0 libxrandr2
+          if [ "${{ inputs.voice_only }}" = "true" ]; then
+            sudo apt-get install -y -qq ffmpeg espeak-ng
+          else
+            sudo apt-get install -y -qq \
+              ffmpeg espeak-ng \
+              fonts-cascadia-code fonts-jetbrains-mono fonts-inter fonts-liberation fonts-noto-color-emoji \
+              ca-certificates libasound2t64 libatk-bridge2.0-0 libatk1.0-0 \
+              libcairo2 libcups2 libdbus-1-3 libdrm2 libgbm1 libglib2.0-0 \
+              libgtk-3-0t64 libnspr4 libnss3 libpango-1.0-0 libpangocairo-1.0-0 \
+              libx11-6 libxcb1 libxcomposite1 libxdamage1 libxext6 libxfixes3 \
+              libxkbcommon0 libxrandr2
+          fi
 
-      - name: Install Python TTS deps (fast edge-tts; Kokoro/Whisper only if requested)
+      - name: Install Python TTS deps (Pocket TTS CPU + faster-whisper / Kokoro / edge-tts)
         if: steps.detect.outputs.episodes != ''
         run: |
           python3 -m pip install --quiet --upgrade pip
           python3 -m pip install --quiet edge-tts
-          NEED_HEAVY=$(python3 -c '
+          OVERRIDE="${{ inputs.engine_override }}"
+          ENGINES=$(python3 -c '
           import json, sys
           from pathlib import Path
-          for ep in sys.argv[1:]:
+          override = sys.argv[1].strip()
+          engs = set()
+          for ep in sys.argv[2:]:
               m = json.loads(Path("episodes", ep, "meta.json").read_text())
-              if m.get("engine") in ("kokoro", "audio", "auto"):
-                  print("yes"); break
-          ' ${{ steps.detect.outputs.episodes }})
-          if [ "$NEED_HEAVY" = "yes" ]; then
+              engs.add(override or m.get("engine", "edge"))
+          print(" ".join(sorted(engs)))
+          ' "$OVERRIDE" ${{ steps.detect.outputs.episodes }})
+          echo "Detected TTS engines: $ENGINES"
+
+          if echo "$ENGINES" | grep -Eq '\b(pocket|kokoro|audio|auto)\b'; then
             python3 -m pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
-            python3 -m pip install --quiet "kokoro>=0.9.4" soundfile numpy faster-whisper
+            python3 -m pip install --quiet numpy scipy soundfile faster-whisper
+          fi
+          if echo "$ENGINES" | grep -Eq '\bpocket\b'; then
+            python3 -m pip install --quiet pocket-tts --extra-index-url https://download.pytorch.org/whl/cpu
+          fi
+          if echo "$ENGINES" | grep -Eq '\b(kokoro|auto)\b'; then
+            python3 -m pip install --quiet "kokoro>=0.9.4"
             python3 -m pip uninstall -y spacy-curated-transformers curated-transformers >/dev/null 2>&1 || true
             python3 -m spacy download en_core_web_sm --quiet || true
           fi
 
       - name: Install Node dependencies
-        if: steps.detect.outputs.episodes != ''
+        if: steps.detect.outputs.episodes != '' && inputs.voice_only != true
         run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
 
       - name: Ensure Puppeteer Chrome browser is installed
-        if: steps.detect.outputs.episodes != ''
+        if: steps.detect.outputs.episodes != '' && inputs.voice_only != true
         run: npx puppeteer browsers install chrome
 
       - name: Generate voiceovers & render ONLY queued episodes
         if: steps.detect.outputs.episodes != ''
         env:
           DISABLE_TELEMETRY: 'true'
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           FORCE_FLAG=""
           if [ "${{ inputs.force }}" = "true" ]; then
             FORCE_FLAG="--force"
           fi
+          ENGINE_FLAG=""
+          if [ -n "${{ inputs.engine_override }}" ]; then
+            ENGINE_FLAG="--engine ${{ inputs.engine_override }}"
+          fi
+          mkdir -p output
           for ep in ${{ steps.detect.outputs.episodes }}; do
             echo "::group::Voiceover + Word Timings for $ep"
-            python3 scripts/tts.py "episodes/$ep" $FORCE_FLAG
+            python3 scripts/tts.py "episodes/$ep" $FORCE_FLAG $ENGINE_FLAG
+            cp "public/audio/${ep}.mp3" "output/${ep}.mp3"
             echo "::endgroup::"
-            echo "::group::Revideo Render for $ep"
-            node scripts/render.mjs --only "$ep" $FORCE_FLAG --workers 3
-            echo "::endgroup::"
-            if [ ! -s "output/${ep}.mp4" ]; then
-              echo "::error::Expected output/${ep}.mp4 was not generated!"
-              exit 1
+
+            if [ "${{ inputs.voice_only }}" != "true" ]; then
+              echo "::group::Revideo Render for $ep"
+              node scripts/render.mjs --only "$ep" $FORCE_FLAG --workers 3
+              echo "::endgroup::"
+              if [ ! -s "output/${ep}.mp4" ]; then
+                echo "::error::Expected output/${ep}.mp4 was not generated!"
+                exit 1
+              fi
             fi
           done
           ls -lh output/
 
-      - name: Upload rendered MP4s & captions as Artifacts
+      - name: Upload rendered MP4s, voiceover MP3s & SRT captions as Artifacts
         if: steps.detect.outputs.episodes != ''
         uses: actions/upload-artifact@v4
         with:
           name: rendered-videos-${{ github.run_number }}
           path: |
             output/*.mp4
+            output/*.mp3
             output/*.srt
           if-no-files-found: error
           retention-days: 30
@@ -185,15 +221,15 @@ jobs:
         run: |
           TAG="latest-renders"
           if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --title "Latest Rendered Videos" --notes "Auto-rendered 1080p60 videos & SRT captions."
+            gh release create "$TAG" --title "Latest Rendered Videos" --notes "Auto-rendered 1080p60 videos, voiceover MP3s & SRT captions."
           fi
-          for f in output/*.mp4 output/*.srt; do
+          for f in output/*.mp4 output/*.mp3 output/*.srt; do
             [ -e "$f" ] && gh release upload "$TAG" "$f" --clobber
           done
 
-          echo "### Rendered Videos Ready" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Rendered Output Ready" >> "$GITHUB_STEP_SUMMARY"
           echo "Download from **Releases -> [latest-renders](https://github.com/${{ github.repository }}/releases/tag/latest-renders)** or run \`./scripts/download_latest.sh\` in Termux." >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
-          for f in output/*.mp4 output/*.srt; do
+          for f in output/*.mp4 output/*.mp3 output/*.srt; do
             [ -e "$f" ] && echo "- \`$(basename "$f")\` ($(du -h "$f" | cut -f1))" >> "$GITHUB_STEP_SUMMARY"
           done

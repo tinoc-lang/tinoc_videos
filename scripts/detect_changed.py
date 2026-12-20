@@ -38,6 +38,15 @@ def all_episodes() -> list[str]:
     )
 
 
+def episode_engine(slug: str) -> str:
+    meta_path = EPISODES_DIR / slug / "meta.json"
+    try:
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        return str(meta.get("engine", "edge"))
+    except Exception:
+        return "edge"
+
+
 def episode_format(slug: str) -> str:
     meta_path = EPISODES_DIR / slug / "meta.json"
     try:
@@ -92,7 +101,15 @@ def episode_hash(slug: str) -> str:
         for p in ep_dir.rglob("*")
         if p.is_file() and "generated" not in p.parts and p.suffix.lower() not in (".md", ".txt")
     ]
-    return hash_tree(ep_files + episode_src_files(slug))
+    voice_files: list[Path] = []
+    if episode_engine(slug) == "pocket":
+        voices_dir = ROOT / "voices"
+        if voices_dir.exists():
+            voice_files = [
+                p for p in voices_dir.rglob("*")
+                if p.is_file() and p.suffix.lower() not in (".md", ".txt")
+            ]
+    return hash_tree(ep_files + episode_src_files(slug) + voice_files)
 
 
 def load_cache() -> dict[str, str]:
@@ -125,8 +142,14 @@ def detect_via_git_diff() -> list[str]:
     rebuild_wide = False
     rebuild_all = False
 
+    rebuild_pocket = False
     for f in changed_files:
         parts = Path(f).parts
+        # 0. Changes inside voices/ (excluding docs) trigger ONLY episodes using engine="pocket"
+        if len(parts) >= 2 and parts[0] == "voices":
+            if Path(f).suffix.lower() not in (".md", ".txt"):
+                rebuild_pocket = True
+            continue
         # 1. Changes inside episodes/<slug>/ ONLY trigger <slug> (ignore docs like youtube_upload.md)
         if len(parts) >= 2 and parts[0] == "episodes" and parts[1] in eps:
             if Path(f).suffix.lower() in (".md", ".txt"):
@@ -171,6 +194,8 @@ def detect_via_git_diff() -> list[str]:
         if fmt == "wide" and rebuild_wide:
             touched.add(slug)
         elif fmt != "wide" and rebuild_short:
+            touched.add(slug)
+        if rebuild_pocket and episode_engine(slug) == "pocket":
             touched.add(slug)
 
     return sorted(touched)
