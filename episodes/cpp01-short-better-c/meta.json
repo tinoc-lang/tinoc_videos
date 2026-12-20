@@ -29,6 +29,6 @@
   ],
   "qwenModel": "Qwen/Qwen3-TTS-12Hz-0.6B-Base",
   "qwenLanguage": "English",
-  "qwenSpeed": 0.94,
+  "qwenSpeed": 1.0,
   "qwenMaxRetries": 2
 }
