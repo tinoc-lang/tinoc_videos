@@ -1338,7 +1338,7 @@ async def process_episode(
         hash_inputs.append(bg_music)
 
     cur_hash = hashlib.sha256(
-        f"sync-v17:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
+        f"sync-v18:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
     ).hexdigest()
 
     cache = load_cache()
@@ -1385,45 +1385,99 @@ async def process_episode(
                 f"Engine 'audio' selected for {slug}, but no voice.wav/m4a/mp3 found. "
                 f"Drop your .wav at {ep_dir / 'voice.wav'} or pass --audio <path>."
             )
+        pre_mastered = bool(meta.get("audioPreMastered", False))
+        beat_starts = meta.get("audioBeatStarts")
         with tempfile.TemporaryDirectory() as tmpdir:
-            pcm_wav = Path(tmpdir) / "voice_48k.wav"
+            tmp_p = Path(tmpdir)
+            pcm_wav = tmp_p / "voice_48k.wav"
             subprocess.run(
                 ["ffmpeg", "-y", "-v", "error", "-i", str(custom_audio), "-ar", str(SAMPLE_RATE), "-ac", "1", "-c:a", "pcm_s16le", str(pcm_wav)],
                 check=True,
             )
             total_dur = wav_duration(pcm_wav)
-            master_final_mp3(pcm_wav, public_mp3, apply_studio_eq=True, denoise=True, bg_music=bg_music, bg_db=bg_db)
-            full_text = " ".join(b.get("narration", "") for b in beats_in)
-            all_words = align_words_whisper(pcm_wav, full_text)
-
-        # Partition global word timings across beats proportionally by narration word count
-        counts = [max(1, len(b.get("narration", "").split())) for b in beats_in]
-        total_counts = sum(counts)
-        w_cursor = 0
-        t_cursor = 0.0
-        for idx, (b, cnt) in enumerate(zip(beats_in, counts)):
-            if idx == len(beats_in) - 1:
-                b_words = all_words[w_cursor:]
+            if pre_mastered and custom_audio.suffix.lower() == ".mp3" and not (bg_music and bg_music.exists()):
+                public_mp3.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(custom_audio, public_mp3)
+                print(f"[tts] Using pre-mastered locked voiceover {custom_audio.name} ({total_dur:.2f}s, untouched)")
             else:
-                take = max(1, int(round(len(all_words) * (cnt / total_counts))))
-                b_words = all_words[w_cursor : w_cursor + take]
-                w_cursor += take
-            b_start = b_words[0]["start"] if b_words else t_cursor
-            b_end = (
-                total_dur
-                if idx == len(beats_in) - 1
-                else (b_words[-1]["end"] if b_words else b_start + total_dur * (cnt / total_counts))
-            )
-            t_cursor = b_end
-            beats_out.append(
-                {
-                    **b,
-                    "start": round(b_start, 4),
-                    "speech_duration": round(max(0.1, b_end - b_start), 4),
-                    "duration": round(max(0.1, b_end - b_start), 4),
-                    "words": b_words,
-                }
-            )
+                master_final_mp3(
+                    pcm_wav,
+                    public_mp3,
+                    apply_studio_eq=(not pre_mastered),
+                    denoise=(not pre_mastered),
+                    bg_music=bg_music,
+                    bg_db=bg_db,
+                    voice_clone=pre_mastered,
+                )
+
+            if isinstance(beat_starts, list) and len(beat_starts) == len(beats_in):
+                # Exact per-beat alignment at known beat boundaries
+                for idx, b in enumerate(beats_in):
+                    b_start = float(beat_starts[idx])
+                    b_end = float(beat_starts[idx + 1]) if idx + 1 < len(beats_in) else total_dur
+                    seg_wav = tmp_p / f"seg_{idx:02d}.wav"
+                    subprocess.run(
+                        [
+                            "ffmpeg", "-y", "-v", "error",
+                            "-ss", f"{b_start:.4f}", "-to", f"{b_end:.4f}",
+                            "-i", str(pcm_wav),
+                            "-ar", str(SAMPLE_RATE), "-ac", "1", "-c:a", "pcm_s16le",
+                            str(seg_wav),
+                        ],
+                        check=True,
+                    )
+                    seg_words = align_words_whisper(seg_wav, b.get("narration", ""))
+                    shifted = normalize_caption_words([
+                        {
+                            "word": w["word"],
+                            "start": round(w["start"] + b_start, 4),
+                            "end": round(min(b_end, w["end"] + b_start), 4),
+                        }
+                        for w in seg_words
+                    ])
+                    all_words.extend(shifted)
+                    gap = float(b.get("pause_after", 0.25))
+                    dur_seg = max(0.1, b_end - b_start)
+                    speech_dur = max(0.1, dur_seg - gap) if idx + 1 < len(beats_in) else dur_seg
+                    beats_out.append(
+                        {
+                            **b,
+                            "start": round(b_start, 4),
+                            "speech_duration": round(speech_dur, 4),
+                            "duration": round(dur_seg, 4),
+                            "words": shifted,
+                        }
+                    )
+            else:
+                full_text = " ".join(b.get("narration", "") for b in beats_in)
+                all_words = align_words_whisper(pcm_wav, full_text)
+                counts = [max(1, len(b.get("narration", "").split())) for b in beats_in]
+                total_counts = sum(counts)
+                w_cursor = 0
+                t_cursor = 0.0
+                for idx, (b, cnt) in enumerate(zip(beats_in, counts)):
+                    if idx == len(beats_in) - 1:
+                        b_words = all_words[w_cursor:]
+                    else:
+                        take = max(1, int(round(len(all_words) * (cnt / total_counts))))
+                        b_words = all_words[w_cursor : w_cursor + take]
+                        w_cursor += take
+                    b_start = b_words[0]["start"] if b_words else t_cursor
+                    b_end = (
+                        total_dur
+                        if idx == len(beats_in) - 1
+                        else (b_words[-1]["end"] if b_words else b_start + total_dur * (cnt / total_counts))
+                    )
+                    t_cursor = b_end
+                    beats_out.append(
+                        {
+                            **b,
+                            "start": round(b_start, 4),
+                            "speech_duration": round(max(0.1, b_end - b_start), 4),
+                            "duration": round(max(0.1, b_end - b_start), 4),
+                            "words": b_words,
+                        }
+                    )
     else:
         voice = meta.get("voice") or ("am_michael" if engine == "kokoro" else "en-US-AndrewNeural")
         lang_code = meta.get("langCode", "a")

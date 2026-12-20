@@ -4,7 +4,7 @@
   "format": "short",
   "scene": "cpp01ShortBetterC",
   "fps": 60,
-  "engine": "qwen3",
+  "engine": "audio",
   "voice": "marius",
   "pocketVoice": "marius",
   "pocketSpeed": 0.82,
@@ -32,5 +32,14 @@
   "qwenSpeed": 1.0,
   "qwenMaxRetries": 2,
   "qwenBackend": "auto",
-  "audioFloorGate": true
+  "audioFloorGate": true,
+  "audioFile": "voice.mp3",
+  "audioPreMastered": true,
+  "audioBeatStarts": [
+    0.0,
+    8.695,
+    19.805,
+    29.735,
+    34.635
+  ]
 }
