@@ -1,0 +1,29 @@
+{
+  "slug": "cpp01-short-better-c",
+  "episodeBadge": "SHORT · SYSTEMS",
+  "format": "short",
+  "scene": "cpp01ShortBetterC",
+  "fps": 60,
+  "engine": "pocket",
+  "voice": "marius",
+  "pocketVoice": "marius",
+  "pocketTemp": 0.5,
+  "pocketDecodeSteps": 5,
+  "pocketNoiseClamp": 2.0,
+  "pocketEosThreshold": -5.5,
+  "pocketDenoise": false,
+  "title": "Why C++ Failed to Replace C in 30 Seconds",
+  "youtubeTitle": "Why C++ Failed to Replace C in 30 Seconds #coding #cpp #c",
+  "youtubeDescription": "One line of code — `a = b;` — explains why Linux, Git, SQLite, and Python still choose plain C over C++.\n\nWatch the full 3-minute breakdown: https://youtu.be/V6e6QYV5Nvg\n\n#coding #cpp #cprogramming #systemsprogramming #programming #lowlevel",
+  "tags": [
+    "c++",
+    "c programming",
+    "why c++ failed",
+    "systems programming",
+    "low level programming",
+    "coding shorts",
+    "programming shorts",
+    "abi",
+    "compilers"
+  ]
+}

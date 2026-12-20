@@ -25,6 +25,7 @@ CACHE_FILE = ROOT / ".cache" / "render_hashes.json"
 SCENE_MODULE_TO_SLUG = {
     "src/scenes/episodes/long01.tsx": "long01-ch02-bytes-memory-types",
     "src/scenes/episodes/cpp01WhyCppFailed.tsx": "cpp01-why-cpp-failed-better-c",
+    "src/scenes/episodes/cpp01ShortBetterC.tsx": "cpp01-short-better-c",
 }
 
 
@@ -91,6 +92,9 @@ def episode_src_files(slug: str) -> list[Path]:
             p = ROOT / rel
             if p.exists():
                 files.append(p)
+        for mod_rel, mapped_slug in SCENE_MODULE_TO_SLUG.items():
+            if mapped_slug == slug and (ROOT / mod_rel).exists():
+                files.append(ROOT / mod_rel)
     return files
 
 

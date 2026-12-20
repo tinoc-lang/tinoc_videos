@@ -25,6 +25,7 @@ const CACHE_FILE = path.join(ROOT, '.cache', 'render_hashes.json');
 const SCENE_MODULE_BY_SLUG = {
   'long01-ch02-bytes-memory-types': 'src/scenes/episodes/long01.tsx',
   'cpp01-why-cpp-failed-better-c': 'src/scenes/episodes/cpp01WhyCppFailed.tsx',
+  'cpp01-short-better-c': 'src/scenes/episodes/cpp01ShortBetterC.tsx',
 };
 
 function walkFiles(dir, skipGenerated = true) {
@@ -183,14 +184,35 @@ async function main() {
         },
         puppeteer: {
           ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}),
-          args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
+          args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--force-color-profile=srgb'],
         },
       },
     });
 
+    // Dark-scene BT.709 + aq-mode=3 polish pass: eliminates blue-gray macroblock
+    // rectangle artifacts around moving text/code boxes on dark backgrounds.
+    const tmpPolish = path.join(OUTPUT_DIR, `${slug}.bt709.mp4`);
+    execFileSync(
+      'ffmpeg',
+      [
+        '-y', '-v', 'error',
+        '-i', outPath,
+        '-vf', 'scale=in_color_matrix=bt709:out_color_matrix=bt709',
+        '-c:v', 'libx264', '-crf', '16', '-preset', 'medium',
+        '-pix_fmt', 'yuv420p',
+        '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
+        '-x264-params', 'aq-mode=3:deblock=-1,-1:no-dct-decimate=1',
+        '-c:a', 'copy',
+        '-movflags', '+faststart',
+        tmpPolish,
+      ],
+      { cwd: ROOT, stdio: 'inherit' }
+    );
+    fs.renameSync(tmpPolish, outPath);
+
     cache[slug] = hash;
     saveCache(cache);
-    console.log(`[render] DONE: output/${outFile}`);
+    console.log(`[render] DONE (BT.709 dark-scene polished): output/${outFile}`);
   }
 }
 
