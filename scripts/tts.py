@@ -1275,7 +1275,7 @@ async def process_episode(
         hash_inputs.append(bg_music)
 
     cur_hash = hashlib.sha256(
-        f"sync-v15:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
+        f"sync-v16:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
     ).hexdigest()
 
     cache = load_cache()
@@ -1376,31 +1376,22 @@ async def process_episode(
             fallback_voice = meta.get("fallbackVoice", "am_fenrir")
             active_engine = "edge" if engine == "auto" else engine
 
-            kaggle_wavs: list[Path] | None = None
+            remote_gpu_wavs: list[Path] | None = None
+            qwen_backend = (meta.get("qwenBackend") or "auto").strip().lower()
             has_kaggle_creds = bool(
                 os.environ.get("KAGGLE_USERNAME")
                 and (os.environ.get("KAGGLE_API_TOKEN") or os.environ.get("KAGGLE_KEY"))
             )
-            use_kaggle_qwen = (
-                active_engine == "qwen3"
-                and meta.get("qwenBackend", "auto") != "cpu"
-                and has_kaggle_creds
-            )
-            if use_kaggle_qwen:
-                try:
-                    sys.path.insert(0, str(ROOT / "scripts"))
-                    from kaggle_tts_bridge import run_kaggle_qwen3_batch
-
-                    vp = resolve_voice_prompt(ep_dir, meta)
-                    if vp is None or vp.suffix.lower() == ".safetensors":
-                        for vn in ("my_voice.wav", "my_voice.mp3", "my_voice.m4a", "my_voice.flac"):
-                            cand = ROOT / "voices" / vn
-                            if cand.exists():
-                                vp = cand
-                                break
-                    if vp is None:
-                        raise FileNotFoundError("Missing voices/my_voice.wav for Kaggle Qwen3-TTS.")
-
+            if active_engine == "qwen3" and qwen_backend != "cpu":
+                sys.path.insert(0, str(ROOT / "scripts"))
+                vp = resolve_voice_prompt(ep_dir, meta)
+                if vp is None or vp.suffix.lower() == ".safetensors":
+                    for vn in ("my_voice.wav", "my_voice.mp3", "my_voice.m4a", "my_voice.flac"):
+                        cand = ROOT / "voices" / vn
+                        if cand.exists():
+                            vp = cand
+                            break
+                if vp is not None:
                     ref_text = (meta.get("voicePromptText") or "").strip()
                     if not ref_text and vp.with_suffix(".txt").exists():
                         ref_text = vp.with_suffix(".txt").read_text(encoding="utf-8").strip()
@@ -1420,26 +1411,57 @@ async def process_episode(
                             ],
                         })
 
-                    kaggle_wavs = run_kaggle_qwen3_batch(
-                        beats_spec=beats_spec,
-                        ref_wav=vp,
-                        ref_text=ref_text,
-                        meta=meta,
-                        out_dir=tmp / "kaggle_out",
-                        root_dir=ROOT,
-                    )
-                    print(f"[tts] Kaggle T4 GPU rendered {len(kaggle_wavs)} beats with {meta.get('qwenModel', 'Qwen3-TTS-1.7B')}!")
-                except Exception as exc:
-                    print(f"[tts] Kaggle GPU unavailable ({exc}); falling back to local CPU Qwen3-TTS 0.6B...")
-                    kaggle_wavs = None
+                    # Ordered GPU backend cascade (both run full Qwen3-TTS 1.7B on NVIDIA GPU)
+                    if qwen_backend == "kaggle":
+                        backends = ["kaggle", "hf"]
+                    elif qwen_backend == "hf":
+                        backends = ["hf", "kaggle"]
+                    else:
+                        backends = ["hf", "kaggle"]
+
+                    for bk in backends:
+                        if remote_gpu_wavs is not None:
+                            break
+                        if bk == "hf":
+                            try:
+                                from hf_qwen3_gpu import run_hf_qwen3_batch
+                                remote_gpu_wavs = run_hf_qwen3_batch(
+                                    beats_spec=beats_spec,
+                                    ref_wav=vp,
+                                    ref_text=ref_text,
+                                    meta=meta,
+                                    out_dir=tmp / "hf_gpu_out",
+                                )
+                                print(f"[tts] HF ZeroGPU (A10G) rendered {len(remote_gpu_wavs)} beats with {meta.get('qwenModel', 'Qwen3-TTS-1.7B')}!")
+                            except Exception as exc:
+                                print(f"[tts] HF ZeroGPU unavailable ({exc}); trying next GPU backend...")
+                                remote_gpu_wavs = None
+                        elif bk == "kaggle" and has_kaggle_creds:
+                            try:
+                                from kaggle_tts_bridge import run_kaggle_qwen3_batch
+                                remote_gpu_wavs = run_kaggle_qwen3_batch(
+                                    beats_spec=beats_spec,
+                                    ref_wav=vp,
+                                    ref_text=ref_text,
+                                    meta=meta,
+                                    out_dir=tmp / "kaggle_out",
+                                    root_dir=ROOT,
+                                )
+                                print(f"[tts] Kaggle T4 GPU rendered {len(remote_gpu_wavs)} beats with {meta.get('qwenModel', 'Qwen3-TTS-1.7B')}!")
+                            except Exception as exc:
+                                print(f"[tts] Kaggle GPU unavailable ({exc}); trying next backend...")
+                                remote_gpu_wavs = None
+
+                if remote_gpu_wavs is None:
+                    print("[tts] Remote GPU backends unavailable; falling back cleanly to local CPU Qwen3-TTS 0.6B...")
                     if meta.get("qwenModel", "").endswith("1.7B-Base"):
                         meta = {**meta, "qwenModel": "Qwen/Qwen3-TTS-12Hz-0.6B-Base"}
 
             for idx, b in enumerate(beats_in):
                 narration = b["narration"]
                 gap = float(b.get("pause_after", 0.25))
-                if active_engine == "qwen3" and kaggle_wavs is not None:
-                    out_file = kaggle_wavs[idx]
+                if active_engine == "qwen3" and remote_gpu_wavs is not None:
+                    out_file = remote_gpu_wavs[idx]
                     words = align_words_whisper(out_file, narration)
                     last_end = words[-1]["end"] if words else 0.0
                 elif active_engine == "qwen3":

@@ -263,9 +263,13 @@ def run_kaggle_qwen3_batch(
             text=True,
             capture_output=True,
         )
-        print(push_res.stdout.strip())
-        if push_res.returncode != 0:
-            raise RuntimeError(f"kaggle kernels push failed: {push_res.stderr.strip() or push_res.stdout.strip()}")
+        push_combined = (push_res.stdout + "\n" + push_res.stderr).strip()
+        print(push_combined)
+        push_low = push_combined.lower()
+        if push_res.returncode != 0 or any(
+            err in push_low for err in ("kernel push error", "too new", "403", "401", "forbidden", "unauthorized", "error:")
+        ):
+            raise RuntimeError(f"kaggle kernels push rejected: {push_combined}")
 
         # Wait briefly so status reflects the newly pushed version
         time.sleep(6)
