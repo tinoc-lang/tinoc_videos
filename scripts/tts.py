@@ -678,6 +678,202 @@ def synth_beat_pocket(
 
 
 # =============================================================================
+# Engine 0B: Alibaba Qwen3-TTS-12Hz-0.6B-Base (Apache 2.0, ungated, 600M voice clone)
+# =============================================================================
+_QWEN3_MODEL = None
+_QWEN3_MODEL_ID = None
+_QWEN3_PROMPT_CACHE: dict[str, object] = {}
+
+
+def _transcribe_ref_audio(clean_wav: Path, cache_txt: Path) -> str:
+    """Auto-transcribe reference voice WAV once via faster-whisper for Qwen3 ICL mode."""
+    if cache_txt.exists():
+        txt = cache_txt.read_text(encoding="utf-8").strip()
+        if txt:
+            return txt
+    model = get_whisper_model()
+    segments, _ = model.transcribe(str(clean_wav), language="en", word_timestamps=False, vad_filter=False)
+    txt = " ".join((s.text or "").strip() for s in segments).strip()
+    if txt:
+        cache_txt.parent.mkdir(parents=True, exist_ok=True)
+        cache_txt.write_text(txt + "\n", encoding="utf-8")
+    return txt
+
+
+def get_qwen3_model_and_prompt(ep_dir: Path, meta: dict):
+    global _QWEN3_MODEL, _QWEN3_MODEL_ID
+    import torch
+    from qwen_tts import Qwen3TTSModel
+
+    model_id = meta.get("qwenModel") or "Qwen/Qwen3-TTS-12Hz-0.6B-Base"
+    if _QWEN3_MODEL is None or _QWEN3_MODEL_ID != model_id:
+        device = "cuda:0" if torch.cuda.is_available() else "cpu"
+        dtype = torch.bfloat16 if device.startswith("cuda") else torch.float32
+        print(f"[tts] Loading Qwen3-TTS ({model_id} on {device}, {dtype})...")
+        try:
+            _QWEN3_MODEL = Qwen3TTSModel.from_pretrained(
+                model_id,
+                device_map=device,
+                dtype=dtype,
+                attn_implementation="sdpa",
+            )
+        except TypeError:
+            _QWEN3_MODEL = Qwen3TTSModel.from_pretrained(
+                model_id,
+                device_map=device,
+                dtype=dtype,
+            )
+        _QWEN3_MODEL_ID = model_id
+
+    prompt_path = resolve_voice_prompt(ep_dir, meta)
+    if prompt_path is None or prompt_path.suffix.lower() == ".safetensors":
+        # Look for raw audio file in voices/ (Qwen3-TTS needs audio, not Pocket .safetensors)
+        voices_dir = ROOT / "voices"
+        prompt_path = None
+        for name in ("my_voice.wav", "my_voice.mp3", "my_voice.m4a", "my_voice.flac"):
+            cand = voices_dir / name
+            if cand.exists():
+                prompt_path = cand
+                break
+    if prompt_path is None:
+        raise FileNotFoundError(
+            "Qwen3-TTS requires a reference voice file at voices/my_voice.wav (or .mp3/.m4a)."
+        )
+
+    cache_key = f"{model_id}:{prompt_path.resolve()}"
+    if cache_key in _QWEN3_PROMPT_CACHE:
+        return _QWEN3_MODEL, _QWEN3_PROMPT_CACHE[cache_key]
+
+    voice_hash = sha256_files([prompt_path])[:12]
+    denoise_ref = bool(meta.get("qwenDenoise", False))
+    prep_tag = "denoise" if denoise_ref else "clean"
+    clean_wav = ROOT / ".cache" / f"qwen3_{prompt_path.stem}_{prep_tag}_{voice_hash}.wav"
+    if not clean_wav.exists():
+        clean_wav.parent.mkdir(parents=True, exist_ok=True)
+        _clean_reference_wav(prompt_path, clean_wav, denoise=denoise_ref)
+
+    # Resolve reference transcript (explicit file/meta -> cached Whisper transcription)
+    ref_text = (meta.get("voicePromptText") or "").strip()
+    if not ref_text:
+        sidecar = prompt_path.with_suffix(".txt")
+        if sidecar.exists():
+            ref_text = sidecar.read_text(encoding="utf-8").strip()
+    if not ref_text:
+        cache_txt = ROOT / ".cache" / f"qwen3_{prompt_path.stem}_{voice_hash}.ref_text.txt"
+        ref_text = _transcribe_ref_audio(clean_wav, cache_txt)
+        print(f"[tts] Qwen3-TTS auto-transcribed ref_text: {ref_text[:90]!r}...")
+
+    use_xvec_only = not bool(ref_text)
+    print(f"[tts] Qwen3-TTS building reusable voice prompt (ICL={not use_xvec_only}) from {prompt_path.name}...")
+    prompt_items = _QWEN3_MODEL.create_voice_clone_prompt(
+        ref_audio=str(clean_wav),
+        ref_text=ref_text if not use_xvec_only else None,
+        x_vector_only_mode=use_xvec_only,
+    )
+    _QWEN3_PROMPT_CACHE[cache_key] = prompt_items
+    return _QWEN3_MODEL, prompt_items
+
+
+def _trim_gentle(audio_np, sr: int):
+    """Trim only dead digital silence (-55 dB) while preserving full natural consonant/breath decay."""
+    import numpy as np
+
+    abs_a = np.abs(audio_np)
+    nz = np.where(abs_a > 0.0018)[0]
+    if len(nz) > 0:
+        lo = max(0, int(nz[0]) - int(sr * 0.05))
+        hi = min(len(audio_np), int(nz[-1]) + int(sr * 0.28))
+        return audio_np[lo:hi]
+    return audio_np
+
+
+def synth_beat_qwen3(
+    text: str, ep_dir: Path, meta: dict, out_wav: Path
+) -> list[dict]:
+    import numpy as np
+    import scipy.io.wavfile as wavfile
+    import torch
+
+    model, voice_prompt = get_qwen3_model_and_prompt(ep_dir, meta)
+    language = meta.get("qwenLanguage", "English")
+    spoken = apply_spoken_fixes(text)
+    sent_chunks = _split_pocket_sentences(spoken)
+    max_attempts = max(1, int(meta.get("qwenMaxRetries", 2)) + 1)
+
+    pcm_parts: list[np.ndarray] = []
+    sr_out = 24000
+
+    with tempfile.TemporaryDirectory() as qa_tmp:
+        qa_dir = Path(qa_tmp)
+        for sent_idx, (sent, pause_sec) in enumerate(sent_chunks):
+            s_in = sent if sent[-1] in ".!?" else f"{sent}."
+            n_words = max(1, len(re.findall(r"[A-Za-z0-9']+", s_in)))
+
+            best_score: tuple | None = None
+            best_audio: np.ndarray | None = None
+
+            for attempt in range(max_attempts):
+                seed = 42 + sent_idx * 19 + attempt * 37
+                torch.manual_seed(seed)
+
+                wavs, sr = model.generate_voice_clone(
+                    text=s_in,
+                    language=language,
+                    voice_clone_prompt=voice_prompt,
+                    non_streaming_mode=True,
+                )
+                sr_out = int(sr)
+                audio_np = np.asarray(wavs[0], dtype=np.float32)
+                if audio_np.ndim > 1:
+                    audio_np = audio_np.squeeze()
+                audio_np = _trim_gentle(audio_np, sr_out)
+
+                cand_wav = qa_dir / f"q{sent_idx:02d}_a{attempt}.wav"
+                cand_i16 = np.clip(audio_np * 32767.0, -32768, 32767).astype(np.int16)
+                wavfile.write(str(cand_wav), sr_out, cand_i16)
+
+                qa = _verify_sentence_coverage(s_in, cand_wav)
+                if qa is None:
+                    best_audio = audio_np
+                    break
+
+                cov, missing, dur = qa
+                dur_ok = (0.18 * n_words) <= dur <= (1.35 * n_words)
+                passed = dur_ok and cov >= 0.90 and not missing
+                score = (int(dur_ok), int(passed), round(cov, 4), -len(missing))
+                print(
+                    f"[tts] qwen3 QA sent {sent_idx + 1}/{len(sent_chunks)} "
+                    f"attempt {attempt + 1}/{max_attempts}: cov={cov * 100:.0f}% "
+                    f"missing={missing} dur={dur:.2f}s"
+                )
+                if best_score is None or score > best_score:
+                    best_score = score
+                    best_audio = audio_np
+                if passed:
+                    break
+
+            if best_audio is not None:
+                pcm_parts.append(best_audio)
+            if pause_sec > 0.0:
+                pcm_parts.append(np.zeros(int(round(pause_sec * sr_out)), dtype=np.float32))
+
+    full_audio = np.concatenate(pcm_parts) if pcm_parts else np.zeros(int(sr_out * 0.2), dtype=np.float32)
+    audio_int16 = np.clip(full_audio * 32767.0, -32768, 32767).astype(np.int16)
+
+    raw_wav = out_wav.with_suffix(".qwen.wav")
+    wavfile.write(str(raw_wav), sr_out, audio_int16)
+
+    qwen_speed = max(0.75, min(1.25, float(meta.get("qwenSpeed", 1.0))))
+    ff_cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(raw_wav)]
+    if abs(qwen_speed - 1.0) > 0.005:
+        ff_cmd += ["-af", f"atempo={qwen_speed:.3f}"]
+    ff_cmd += ["-ar", str(SAMPLE_RATE), "-ac", "1", "-c:a", "pcm_s16le", str(out_wav)]
+    subprocess.run(ff_cmd, check=True)
+    raw_wav.unlink(missing_ok=True)
+    return align_words_whisper(out_wav, text)
+
+
+# =============================================================================
 # Engine 1: Kokoro-82M (Apache 2.0, CPU-ready, human-grade narration)
 # =============================================================================
 _KOKORO_PIPELINES: dict[str, object] = {}
@@ -987,8 +1183,9 @@ def concat_audio_sample_accurate(
                 "-i", str(src_audio),
                 "-ar", str(SAMPLE_RATE), "-ac", "1", "-c:a", "pcm_s16le",
             ]
-            if last_word_end > 0.0:
-                cmd += ["-t", f"{last_word_end + 0.18:.4f}"]
+            src_dur = audio_duration(src_audio)
+            if last_word_end > 0.0 and src_dur > (last_word_end + 0.50):
+                cmd += ["-t", f"{last_word_end + 0.45:.4f}"]
             cmd.append(str(wav_path))
             subprocess.run(cmd, check=True)
 
@@ -1070,7 +1267,7 @@ async def process_episode(
     hash_inputs = [meta_path, script_path]
     if custom_audio and custom_audio.exists():
         hash_inputs.append(custom_audio)
-    if engine == "pocket":
+    if engine in ("pocket", "qwen3"):
         voice_prompt = resolve_voice_prompt(ep_dir, meta)
         if voice_prompt and voice_prompt.exists():
             hash_inputs.append(voice_prompt)
@@ -1078,7 +1275,7 @@ async def process_episode(
         hash_inputs.append(bg_music)
 
     cur_hash = hashlib.sha256(
-        f"sync-v13:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
+        f"sync-v14:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
     ).hexdigest()
 
     cache = load_cache()
@@ -1182,7 +1379,11 @@ async def process_episode(
             for idx, b in enumerate(beats_in):
                 narration = b["narration"]
                 gap = float(b.get("pause_after", 0.25))
-                if active_engine == "pocket":
+                if active_engine == "qwen3":
+                    out_file = tmp / f"raw_{idx:02d}.wav"
+                    words = synth_beat_qwen3(narration, ep_dir, meta, out_file)
+                    last_end = words[-1]["end"] if words else 0.0
+                elif active_engine == "pocket":
                     out_file = tmp / f"raw_{idx:02d}.wav"
                     words = synth_beat_pocket(narration, ep_dir, meta, out_file)
                     last_end = words[-1]["end"] if words else 0.0
@@ -1214,9 +1415,9 @@ async def process_episode(
                 apply_studio_eq=(engine == "kokoro"),
                 bg_music=bg_music,
                 bg_db=bg_db,
-                voice_clone=(engine == "pocket"),
+                voice_clone=(engine in ("pocket", "qwen3")),
             )
-            if engine == "pocket":
+            if engine in ("pocket", "qwen3"):
                 vp = resolve_voice_prompt(ep_dir, meta)
                 if vp and vp.exists() and vp.suffix.lower() != ".safetensors":
                     run_voice_similarity_qa(vp, public_mp3, slug)
@@ -1266,7 +1467,7 @@ async def main() -> None:
     parser = argparse.ArgumentParser(description="Multi-engine TTS & audio sync for tinoc_videos")
     parser.add_argument("episode", help="Path to episode directory (e.g. episodes/cpp01-why-cpp-failed-better-c)")
     parser.add_argument("--force", action="store_true", help="Force regeneration even if cached")
-    parser.add_argument("--engine", choices=["pocket", "kokoro", "audio", "edge"], default=None, help="Override meta.json engine")
+    parser.add_argument("--engine", choices=["qwen3", "pocket", "kokoro", "audio", "edge"], default=None, help="Override meta.json engine")
     parser.add_argument("--audio", default=None, help="Path to custom .wav/.m4a/.mp3 voiceover (implies --engine audio)")
     args = parser.parse_args()
 

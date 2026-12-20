@@ -1,4 +1,4 @@
-name: Render Videos (Pocket TTS Voice Clone + Revideo)
+name: Render Videos (Qwen3-TTS / Pocket Voice Clone + Revideo)
 
 on:
   push:
@@ -31,7 +31,7 @@ on:
         type: boolean
         default: false
       engine_override:
-        description: 'Optional TTS engine override (leave blank to use meta.json, or set pocket/kokoro/edge)'
+        description: 'Optional TTS engine override (leave blank to use meta.json, or set qwen3/pocket/kokoro/edge)'
         required: false
         default: ''
 
@@ -109,19 +109,19 @@ jobs:
             ~/.cache/pip
             ~/.cache/huggingface
             .cache
-          key: videos-v6-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          key: videos-v7-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
           restore-keys: |
-            videos-v6-${{ runner.os }}-
+            videos-v7-${{ runner.os }}-
 
       - name: Install system deps (FFmpeg + Chromium libs when rendering video)
         if: steps.detect.outputs.episodes != ''
         run: |
           sudo apt-get update -qq
           if [ "${{ inputs.voice_only }}" = "true" ]; then
-            sudo apt-get install -y -qq ffmpeg espeak-ng
+            sudo apt-get install -y -qq ffmpeg espeak-ng sox
           else
             sudo apt-get install -y -qq \
-              ffmpeg espeak-ng \
+              ffmpeg espeak-ng sox \
               fonts-cascadia-code fonts-jetbrains-mono fonts-inter fonts-liberation fonts-noto-color-emoji \
               ca-certificates libasound2t64 libatk-bridge2.0-0 libatk1.0-0 \
               libcairo2 libcups2 libdbus-1-3 libdrm2 libgbm1 libglib2.0-0 \
@@ -148,9 +148,12 @@ jobs:
           ' "$OVERRIDE" ${{ steps.detect.outputs.episodes }})
           echo "Detected TTS engines: $ENGINES"
 
-          if echo "$ENGINES" | grep -Eq '\b(pocket|kokoro|audio|auto)\b'; then
+          if echo "$ENGINES" | grep -Eq '\b(qwen3|pocket|kokoro|audio|auto)\b'; then
             python3 -m pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
             python3 -m pip install --quiet numpy scipy soundfile faster-whisper
+          fi
+          if echo "$ENGINES" | grep -Eq '\bqwen3\b'; then
+            python3 -m pip install --quiet -U qwen-tts
           fi
           if echo "$ENGINES" | grep -Eq '\bpocket\b'; then
             python3 -m pip install --quiet pocket-tts --extra-index-url https://download.pytorch.org/whl/cpu
