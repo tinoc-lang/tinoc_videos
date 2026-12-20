@@ -31,5 +31,6 @@
   "qwenLanguage": "English",
   "qwenSpeed": 1.0,
   "qwenMaxRetries": 2,
-  "qwenBackend": "auto"
+  "qwenBackend": "auto",
+  "audioFloorGate": true
 }

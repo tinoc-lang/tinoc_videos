@@ -208,6 +208,7 @@ jobs:
                 echo "::error::Expected output/${ep}.mp4 was not generated!"
                 exit 1
               fi
+              python3 scripts/tts.py "episodes/$ep" --compare-video "output/${ep}.mp4"
             fi
           done
           ls -lh output/

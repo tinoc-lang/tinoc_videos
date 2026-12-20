@@ -106,7 +106,7 @@ def episode_hash(slug: str) -> str:
         if p.is_file() and "generated" not in p.parts and p.suffix.lower() not in (".md", ".txt")
     ]
     voice_files: list[Path] = []
-    if episode_engine(slug) == "pocket":
+    if episode_engine(slug) in ("pocket", "qwen3"):
         voices_dir = ROOT / "voices"
         if voices_dir.exists():
             voice_files = [
@@ -199,7 +199,7 @@ def detect_via_git_diff() -> list[str]:
             touched.add(slug)
         elif fmt != "wide" and rebuild_short:
             touched.add(slug)
-        if rebuild_pocket and episode_engine(slug) == "pocket":
+        if rebuild_pocket and episode_engine(slug) in ("pocket", "qwen3"):
             touched.add(slug)
 
     return sorted(touched)

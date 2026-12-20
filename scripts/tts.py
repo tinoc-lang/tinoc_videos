@@ -52,8 +52,9 @@ STUDIO_VOCAL_AF = (
     "loudnorm=I=-14:TP=-1.5:LRA=11"
 )
 CLONE_VOCAL_AF = (
-    "highpass=f=60,"
-    "equalizer=f=180:t=q:w=1:g=0.6,"
+    "highpass=f=85,"
+    "agate=threshold=-40dB:ratio=6:attack=5:release=120:range=-24dB,"
+    "equalizer=f=180:t=q:w=1:g=0.5,"
     "loudnorm=I=-14:TP=-1.5:LRA=11"
 )
 HUMAN_DENOISE_PREFIX = "afftdn=nf=-25,"
@@ -378,36 +379,98 @@ def _log_mel_profile(wav_path: Path) -> tuple[object, float]:
     return vec, rms_db
 
 
-def run_voice_similarity_qa(ref_audio: Path, gen_mp3: Path, slug: str) -> None:
-    """Objective acoustic comparison between reference voice and generated voiceover."""
+def _acoustic_voice_profile(wav_path: Path) -> tuple:
+    """Extract 24-band log-spectral envelope, median F0 (Hz), spectral centroid (Hz), and active RMS (dBFS)."""
+    import numpy as np
+    from scipy.io import wavfile
+
+    sr, data = wavfile.read(str(wav_path))
+    x = data.astype(np.float32) / 32768.0
+    if x.ndim > 1:
+        x = x.mean(axis=1)
+    win, hop = 1024, 256
+    if len(x) < win:
+        return np.zeros(24, dtype=np.float64), 0.0, 0.0, -60.0
+    frames = np.lib.stride_tricks.sliding_window_view(x, win)[::hop]
+    rms = np.sqrt(np.mean(frames**2, axis=1) + 1e-12)
+    db = 20.0 * np.log10(rms)
+    active = db > -35.0
+    af = frames[active] if np.any(active) else frames
+    active_db = float(np.mean(db[active])) if np.any(active) else float(np.mean(db))
+
+    spec = np.abs(np.fft.rfft(af * np.hanning(win), axis=1))
+    freqs = np.fft.rfftfreq(win, 1.0 / sr)
+    mean_power = np.mean(spec**2, axis=0)
+
+    edges = np.geomspace(85, 7500, 25)
+    vec = []
+    for i in range(24):
+        mask = (freqs >= edges[i]) & (freqs < edges[i + 1])
+        if not np.any(mask):
+            idx = int(np.argmin(np.abs(freqs - 0.5 * (edges[i] + edges[i + 1]))))
+            vec.append(np.log10(mean_power[idx] + 1e-12))
+        else:
+            vec.append(np.log10(np.mean(mean_power[mask]) + 1e-12))
+    vec_arr = np.array(vec, dtype=np.float64)
+
+    f0s = []
+    lo_lag, hi_lag = int(sr / 260), int(sr / 75)
+    for fr in af[::3]:
+        fr0 = fr - np.mean(fr)
+        ac = np.correlate(fr0, fr0, mode="full")[len(fr0) - 1 :]
+        if ac[0] <= 1e-8:
+            continue
+        seg = ac[lo_lag:hi_lag]
+        pk = int(np.argmax(seg))
+        if seg[pk] / ac[0] > 0.45:
+            f0s.append(sr / (lo_lag + pk))
+    f0_med = float(np.median(f0s)) if f0s else 0.0
+    centroid = float(np.sum(mean_power * freqs) / (np.sum(mean_power) + 1e-12))
+    return vec_arr, f0_med, centroid, active_db
+
+
+def run_voice_similarity_qa(ref_audio: Path, target_media: Path, slug: str, label: str = "Voiceover MP3") -> None:
+    """Objective acoustic comparison between user's real reference voice and generated audio/video."""
     try:
         import numpy as np
 
         with tempfile.TemporaryDirectory() as tmpd:
             ref_w = Path(tmpd) / "ref.wav"
             gen_w = Path(tmpd) / "gen.wav"
-            for src, dst in ((ref_audio, ref_w), (gen_mp3, gen_w)):
+            for src, dst in ((ref_audio, ref_w), (target_media, gen_w)):
                 subprocess.run(
                     ["ffmpeg", "-y", "-v", "error", "-i", str(src), "-ar", "24000", "-ac", "1", "-c:a", "pcm_s16le", str(dst)],
                     check=True,
                 )
-            v_ref, db_ref = _log_mel_profile(ref_w)
-            v_gen, db_gen = _log_mel_profile(gen_w)
-            denom = float(np.linalg.norm(v_ref) * np.linalg.norm(v_gen)) + 1e-12
-            cos_sim = float(np.dot(v_ref, v_gen) / denom)
-            pct = max(0.0, min(100.0, cos_sim * 100.0))
+            vo, f0_o, c_o, db_o = _acoustic_voice_profile(ref_w)
+            vg, f0_g, c_g, db_g = _acoustic_voice_profile(gen_w)
+
+            vo_c, vg_c = vo - vo.mean(), vg - vg.mean()
+            timbre_cos = float(np.dot(vo_c, vg_c) / (np.linalg.norm(vo_c) * np.linalg.norm(vg_c) + 1e-12))
+            timbre_pct = max(0.0, min(100.0, timbre_cos * 100.0))
+            pitch_pct = max(0.0, (1.0 - abs(f0_g - f0_o) / max(f0_o, 1.0)) * 100.0) if f0_o > 0 and f0_g > 0 else 0.0
+            bright_pct = max(0.0, (1.0 - abs(c_g - c_o) / max(c_o, 1.0)) * 100.0) if c_o > 0 else 0.0
+            overall_pct = 0.55 * timbre_pct + 0.30 * pitch_pct + 0.15 * bright_pct
+
             msg = (
-                f"[tts] Voice Match QA ({slug}): spectral timbre match = {pct:.1f}% "
-                f"| ref={db_ref:.1f} dBFS -> out={db_gen:.1f} dBFS"
+                f"[tts] Voice Match QA ({slug} | {label} vs {ref_audio.name}): "
+                f"Overall={overall_pct:.1f}% | Timbre={timbre_pct:.1f}% | "
+                f"Pitch={pitch_pct:.1f}% ({f0_g:.1f}Hz vs {f0_o:.1f}Hz) | "
+                f"Tone={bright_pct:.1f}% ({c_g:.0f}Hz vs {c_o:.0f}Hz) | "
+                f"RMS={db_o:.1f} -> {db_g:.1f} dBFS"
             )
             print(msg)
             summary_file = os.environ.get("GITHUB_STEP_SUMMARY")
             if summary_file:
                 with open(summary_file, "a", encoding="utf-8") as sf:
-                    sf.write(f"\n### Voice Clone QA (`{slug}`)\n")
-                    sf.write(f"- **Reference:** `{ref_audio.name}`\n")
-                    sf.write(f"- **Spectral Timbre Match:** `{pct:.1f}%`\n")
-                    sf.write(f"- **Loudness (RMS):** `{db_ref:.1f} dBFS` -> `{db_gen:.1f} dBFS` (mastered `-14 LUFS`)\n")
+                    sf.write(f"\n### Voice Match QA — `{slug}` ({label} vs `{ref_audio.name}`)\n")
+                    sf.write("| Metric | Original Voice | Rendered Output | Match |\n")
+                    sf.write("| --- | --- | --- | --- |\n")
+                    sf.write(f"| **Overall Voice Match** | — | — | **`{overall_pct:.1f}%`** |\n")
+                    sf.write(f"| **Timbre (24-band envelope)** | Reference | Matched | `{timbre_pct:.1f}%` |\n")
+                    sf.write(f"| **Median Pitch (F0)** | `{f0_o:.1f} Hz` | `{f0_g:.1f} Hz` | `{pitch_pct:.1f}%` |\n")
+                    sf.write(f"| **Spectral Brightness** | `{c_o:.0f} Hz` | `{c_g:.0f} Hz` | `{bright_pct:.1f}%` |\n")
+                    sf.write(f"| **Active Loudness (RMS)** | `{db_o:.1f} dBFS` | `{db_g:.1f} dBFS` | Mastered `-14 LUFS` |\n")
     except Exception as exc:
         print(f"[tts] Voice QA skipped ({exc})")
 
@@ -1275,7 +1338,7 @@ async def process_episode(
         hash_inputs.append(bg_music)
 
     cur_hash = hashlib.sha256(
-        f"sync-v16:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
+        f"sync-v17:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
     ).hexdigest()
 
     cache = load_cache()
@@ -1554,11 +1617,27 @@ async def main() -> None:
     parser.add_argument("--force", action="store_true", help="Force regeneration even if cached")
     parser.add_argument("--engine", choices=["qwen3", "pocket", "kokoro", "audio", "edge"], default=None, help="Override meta.json engine")
     parser.add_argument("--audio", default=None, help="Path to custom .wav/.m4a/.mp3 voiceover (implies --engine audio)")
+    parser.add_argument("--compare-video", default=None, help="Compare a rendered MP4 audio track against reference voice and exit")
     args = parser.parse_args()
 
     ep_dir = Path(args.episode)
     if not ep_dir.is_absolute():
         ep_dir = ROOT / ep_dir
+    if args.compare_video:
+        meta = json.loads((ep_dir / "meta.json").read_text(encoding="utf-8"))
+        vp = resolve_voice_prompt(ep_dir, meta)
+        if vp is None or vp.suffix.lower() == ".safetensors":
+            for vn in ("my_voice.wav", "my_voice.mp3", "my_voice.m4a", "my_voice.flac"):
+                cand = ROOT / "voices" / vn
+                if cand.exists():
+                    vp = cand
+                    break
+        vid = Path(args.compare_video)
+        if vp and vp.exists() and vid.exists():
+            run_voice_similarity_qa(vp, vid, ep_dir.name, label="Final Rendered MP4")
+        else:
+            print(f"[tts] --compare-video skipped (ref={vp}, video={vid})")
+        return
     engine = "audio" if args.audio and not args.engine else args.engine
     await process_episode(ep_dir, force=args.force, cli_engine=engine, cli_audio=args.audio)
 
