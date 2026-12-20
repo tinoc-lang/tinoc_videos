@@ -149,11 +149,12 @@ jobs:
           echo "Detected TTS engines: $ENGINES"
 
           if echo "$ENGINES" | grep -Eq '\b(qwen3|pocket|kokoro|audio|auto)\b'; then
-            python3 -m pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
+            python3 -m pip install --quiet torch torchaudio --index-url https://download.pytorch.org/whl/cpu
             python3 -m pip install --quiet numpy scipy soundfile faster-whisper
           fi
           if echo "$ENGINES" | grep -Eq '\bqwen3\b'; then
-            python3 -m pip install --quiet -U qwen-tts
+            python3 -m pip install --quiet qwen-tts --extra-index-url https://download.pytorch.org/whl/cpu
+            python3 -c "import torch, torchaudio, qwen_tts; print('Qwen3 CPU OK:', torch.__version__, torchaudio.__version__)"
           fi
           if echo "$ENGINES" | grep -Eq '\bpocket\b'; then
             python3 -m pip install --quiet pocket-tts --extra-index-url https://download.pytorch.org/whl/cpu
