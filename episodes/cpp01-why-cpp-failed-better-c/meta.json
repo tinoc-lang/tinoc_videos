@@ -21,5 +21,10 @@
     "low level programming",
     "software engineering"
   ],
-  "pocketVoice": "marius"
+  "pocketVoice": "marius",
+  "pocketTemp": 0.55,
+  "pocketDecodeSteps": 5,
+  "pocketNoiseClamp": 2.0,
+  "pocketEosThreshold": -4.0,
+  "pocketDenoise": false
 }

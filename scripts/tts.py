@@ -27,6 +27,8 @@ from __future__ import annotations
 import argparse
 import asyncio
 import hashlib
+import inspect
+import os
 import json
 import re
 import shutil
@@ -46,6 +48,11 @@ SAMPLE_RATE = 48000
 STUDIO_VOCAL_AF = (
     "highpass=f=65,"
     "equalizer=f=180:t=q:w=1:g=1.5,"
+    "loudnorm=I=-14:TP=-1.5:LRA=11"
+)
+CLONE_VOCAL_AF = (
+    "highpass=f=60,"
+    "equalizer=f=180:t=q:w=1:g=0.6,"
     "loudnorm=I=-14:TP=-1.5:LRA=11"
 )
 HUMAN_DENOISE_PREFIX = "afftdn=nf=-25,"
@@ -291,13 +298,28 @@ def resolve_voice_prompt(ep_dir: Path, meta: dict) -> Path | None:
     return None
 
 
-def _clean_reference_wav(src_audio: Path, out_wav: Path) -> Path:
-    """Clean & normalize a reference clip (highpass + mild denoise + 24kHz mono PCM) for cloning."""
+def _clean_reference_wav(src_audio: Path, out_wav: Path, denoise: bool = False) -> Path:
+    """Prepare a clean 24kHz mono PCM16 reference WAV without smearing vocal harmonics."""
+    # Avoid afftdn on clean recordings (smears upper formants & lowers speaker similarity).
+    # Only enable denoise when meta.json explicitly sets "pocketDenoise": true for noisy mics.
+    filters = [
+        "silenceremove=start_periods=1:start_silence=0.1:start_threshold=-45dB",
+        "areverse",
+        "silenceremove=start_periods=1:start_silence=0.1:start_threshold=-45dB",
+        "areverse",
+        "highpass=f=60",
+    ]
+    if denoise:
+        filters.append("afftdn=nf=-25")
+    filters.extend([
+        "loudnorm=I=-16:TP=-1.5:LRA=11",
+        "apad=pad_dur=0.25",
+    ])
     subprocess.run(
         [
             "ffmpeg", "-y", "-v", "error",
             "-i", str(src_audio),
-            "-af", "highpass=f=70,afftdn=nf=-25,loudnorm=I=-16:TP=-1.5:LRA=11",
+            "-af", ",".join(filters),
             "-ar", "24000", "-ac", "1", "-c:a", "pcm_s16le",
             str(out_wav),
         ],
@@ -306,24 +328,110 @@ def _clean_reference_wav(src_audio: Path, out_wav: Path) -> Path:
     return out_wav
 
 
+def _log_mel_profile(wav_path: Path) -> tuple[object, float]:
+    """Compute mean log-mel spectral profile & RMS dB for objective timbre comparison."""
+    import numpy as np
+    from scipy.io import wavfile
+    from scipy.signal import stft
+
+    sr, data = wavfile.read(str(wav_path))
+    x = data.astype(np.float32)
+    if x.ndim > 1:
+        x = x.mean(axis=1)
+    if np.max(np.abs(x)) > 1.0:
+        x = x / 32768.0
+    # Keep active speech frames above -40 dB
+    frame_len = max(1, int(sr * 0.025))
+    hop = max(1, int(sr * 0.010))
+    _, _, Zxx = stft(x, fs=sr, nperseg=min(1024, max(256, frame_len * 2)), noverlap=min(512, frame_len))
+    mag = np.abs(Zxx) ** 2
+    frame_e = mag.mean(axis=0)
+    thresh = np.percentile(frame_e, 35)
+    active = mag[:, frame_e >= thresh]
+    if active.shape[1] == 0:
+        active = mag
+    # 40 log-spaced frequency bands from 80 Hz to 7600 Hz
+    freqs = np.linspace(0, sr / 2.0, active.shape[0])
+    edges = np.geomspace(80.0, min(7600.0, sr / 2.0 - 1.0), 42)
+    bands = []
+    for lo, hi in zip(edges[:-1], edges[1:]):
+        mask = (freqs >= lo) & (freqs < hi)
+        if np.any(mask):
+            bands.append(np.log1p(active[mask, :].mean()))
+    vec = np.asarray(bands, dtype=np.float64)
+    rms = float(np.sqrt(np.mean(x ** 2) + 1e-12))
+    rms_db = 20.0 * float(np.log10(rms + 1e-12))
+    return vec, rms_db
+
+
+def run_voice_similarity_qa(ref_audio: Path, gen_mp3: Path, slug: str) -> None:
+    """Objective acoustic comparison between reference voice and generated voiceover."""
+    try:
+        import numpy as np
+
+        with tempfile.TemporaryDirectory() as tmpd:
+            ref_w = Path(tmpd) / "ref.wav"
+            gen_w = Path(tmpd) / "gen.wav"
+            for src, dst in ((ref_audio, ref_w), (gen_mp3, gen_w)):
+                subprocess.run(
+                    ["ffmpeg", "-y", "-v", "error", "-i", str(src), "-ar", "24000", "-ac", "1", "-c:a", "pcm_s16le", str(dst)],
+                    check=True,
+                )
+            v_ref, db_ref = _log_mel_profile(ref_w)
+            v_gen, db_gen = _log_mel_profile(gen_w)
+            denom = float(np.linalg.norm(v_ref) * np.linalg.norm(v_gen)) + 1e-12
+            cos_sim = float(np.dot(v_ref, v_gen) / denom)
+            pct = max(0.0, min(100.0, cos_sim * 100.0))
+            msg = (
+                f"[tts] Voice Match QA ({slug}): spectral timbre match = {pct:.1f}% "
+                f"| ref={db_ref:.1f} dBFS -> out={db_gen:.1f} dBFS"
+            )
+            print(msg)
+            summary_file = os.environ.get("GITHUB_STEP_SUMMARY")
+            if summary_file:
+                with open(summary_file, "a", encoding="utf-8") as sf:
+                    sf.write(f"\n### Voice Clone QA (`{slug}`)\n")
+                    sf.write(f"- **Reference:** `{ref_audio.name}`\n")
+                    sf.write(f"- **Spectral Timbre Match:** `{pct:.1f}%`\n")
+                    sf.write(f"- **Loudness (RMS):** `{db_ref:.1f} dBFS` -> `{db_gen:.1f} dBFS` (mastered `-14 LUFS`)\n")
+    except Exception as exc:
+        print(f"[tts] Voice QA skipped ({exc})")
+
+
 def get_pocket_model_and_state(ep_dir: Path, meta: dict):
     global _POCKET_MODEL
     from pocket_tts import TTSModel, export_model_state
 
+    temp = float(meta.get("pocketTemp", 0.55))
+    decode_steps = int(meta.get("pocketDecodeSteps", 5))
+    eos_threshold = float(meta.get("pocketEosThreshold", -4.0))
+    noise_clamp = meta.get("pocketNoiseClamp", 2.0)
+    denoise_ref = bool(meta.get("pocketDenoise", False))
+
     if _POCKET_MODEL is None:
         try:
+            sig = inspect.signature(TTSModel.load_model)
+            kwargs = {}
             lang = meta.get("pocketLanguage")
-            if lang:
-                _POCKET_MODEL = TTSModel.load_model(language=lang)
-            else:
-                _POCKET_MODEL = TTSModel.load_model()
+            if lang and "language" in sig.parameters:
+                kwargs["language"] = lang
+            if "temp" in sig.parameters:
+                kwargs["temp"] = temp
+            if "lsd_decode_steps" in sig.parameters:
+                kwargs["lsd_decode_steps"] = decode_steps
+            if "eos_threshold" in sig.parameters:
+                kwargs["eos_threshold"] = eos_threshold
+            if noise_clamp is not None and "noise_clamp" in sig.parameters:
+                kwargs["noise_clamp"] = float(noise_clamp)
+            print(f"[tts] Loading Pocket TTS (studio tuned: {kwargs})...")
+            _POCKET_MODEL = TTSModel.load_model(**kwargs)
         except Exception as exc:
             msg = str(exc)
             if any(k in msg.lower() for k in ("401", "403", "gated", "token", "unauthorized", "access")):
                 raise RuntimeError(
                     "Pocket TTS download blocked by Hugging Face auth. "
                     "1) Accept terms at https://huggingface.co/kyutai/pocket-tts  "
-                    "2) Add your free read-only token as GitHub repo secret HF_TOKEN."
+                    "2) Add your classic Read token as GitHub repo secret HF_TOKEN."
                 ) from exc
             raise
 
@@ -341,15 +449,18 @@ def get_pocket_model_and_state(ep_dir: Path, meta: dict):
             print(f"[tts] Pocket TTS loading pre-exported voice state: {prompt_path.relative_to(ROOT)}")
             state = _POCKET_MODEL.get_state_for_audio_prompt(str(prompt_path))
         else:
+            prep_tag = "denoise" if denoise_ref else "clean"
             voice_hash = sha256_files([prompt_path])[:12]
-            cached_st = ROOT / ".cache" / f"{prompt_path.stem}_{voice_hash}.safetensors"
+            cached_st = ROOT / ".cache" / f"{prompt_path.stem}_{prep_tag}_{voice_hash}.safetensors"
             if cached_st.exists():
                 print(f"[tts] Pocket TTS loading cached voice clone: {cached_st.relative_to(ROOT)}")
                 state = _POCKET_MODEL.get_state_for_audio_prompt(str(cached_st))
             else:
-                print(f"[tts] Pocket TTS cloning voice from {prompt_path.relative_to(ROOT)}...")
+                print(f"[tts] Pocket TTS cloning voice from {prompt_path.relative_to(ROOT)} ({prep_tag})...")
                 with tempfile.TemporaryDirectory() as tmpd:
-                    clean_wav = _clean_reference_wav(prompt_path, Path(tmpd) / "clean_ref.wav")
+                    clean_wav = _clean_reference_wav(
+                        prompt_path, Path(tmpd) / "clean_ref.wav", denoise=denoise_ref
+                    )
                     state = _POCKET_MODEL.get_state_for_audio_prompt(str(clean_wav))
                 cached_st.parent.mkdir(parents=True, exist_ok=True)
                 try:
@@ -634,11 +745,13 @@ def master_final_mp3(
     denoise: bool = False,
     bg_music: Path | None = None,
     bg_db: float = -34.0,
+    voice_clone: bool = False,
 ) -> None:
     final_mp3.parent.mkdir(parents=True, exist_ok=True)
-    af = (HUMAN_DENOISE_PREFIX if denoise else "") + (
+    base_af = CLONE_VOCAL_AF if voice_clone else (
         STUDIO_VOCAL_AF if apply_studio_eq else "loudnorm=I=-14:TP=-1.5:LRA=11"
     )
+    af = (HUMAN_DENOISE_PREFIX if denoise else "") + base_af
     if bg_music and bg_music.exists():
         # Mix subtle ambient track looped underneath the mastered vocal track
         dur = wav_duration(merged_wav)
@@ -678,6 +791,7 @@ def concat_audio_sample_accurate(
     apply_studio_eq: bool = True,
     bg_music: Path | None = None,
     bg_db: float = -34.0,
+    voice_clone: bool = False,
 ) -> tuple[list[tuple[float, float]], float]:
     if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
         raise RuntimeError("ffmpeg and ffprobe are required.")
@@ -723,7 +837,7 @@ def concat_audio_sample_accurate(
             ["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(concat_list), "-c", "copy", str(merged_wav)],
             check=True,
         )
-        master_final_mp3(merged_wav, final_mp3, apply_studio_eq=apply_studio_eq, bg_music=bg_music, bg_db=bg_db)
+        master_final_mp3(merged_wav, final_mp3, apply_studio_eq=apply_studio_eq, bg_music=bg_music, bg_db=bg_db, voice_clone=voice_clone)
         return offsets, cursor
 
 
@@ -787,7 +901,7 @@ async def process_episode(
         hash_inputs.append(bg_music)
 
     cur_hash = hashlib.sha256(
-        f"sync-v9:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
+        f"sync-v10:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
     ).hexdigest()
 
     cache = load_cache()
@@ -920,10 +1034,15 @@ async def process_episode(
             offsets, total_dur = concat_audio_sample_accurate(
                 beat_items,
                 public_mp3,
-                apply_studio_eq=(engine in ("pocket", "kokoro")),
+                apply_studio_eq=(engine == "kokoro"),
                 bg_music=bg_music,
                 bg_db=bg_db,
+                voice_clone=(engine == "pocket"),
             )
+            if engine == "pocket":
+                vp = resolve_voice_prompt(ep_dir, meta)
+                if vp and vp.exists() and vp.suffix.lower() != ".safetensors":
+                    run_voice_similarity_qa(vp, public_mp3, slug)
 
             for idx, (b, words, (start_sec, speech_dur)) in enumerate(zip(beats_in, raw_beat_words, offsets)):
                 gap = float(b.get("pause_after", 0.25))
