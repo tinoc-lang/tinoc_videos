@@ -52,8 +52,8 @@ function* waitUntil(targetSec: number) {
   }
 }
 
-function playSfx(stage: Layout, src: string) {
-  stage.add(<Audio src={src} play={true} />);
+function playSfx(_stage: Layout, _src: string) {
+  // Intentionally silent in Revideo: multiple <Audio> nodes trigger FFmpeg amix gain-pumping.
 }
 
 function* flashSpark(spark: Layout) {
@@ -80,16 +80,26 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
   // =========================================================================
   // PERSISTENT cpp01-STYLE CODE WINDOW — VISIBLE IMMEDIATELY ON FRAME 0
   // =========================================================================
+  const hookTitle = createRef<Txt>();
   const winBox = createRef<Rect>();
   const fileText = createRef<Txt>();
   const codeRef = createRef<Code>();
 
   stage.add(
-    <Rect
-      ref={winBox}
-      x={0}
-      y={-155}
-      width={920}
+    <>
+      {createSerifText('The Bit Hack That Beat Calculus', {
+        y: -415,
+        fontSize: 50,
+        fontWeight: 700,
+        fill: B3_GOLD,
+        opacity: 1,
+        txtRef: hookTitle,
+      })}
+      <Rect
+        ref={winBox}
+        x={0}
+        y={-145}
+        width={840}
       opacity={1}
       radius={22}
       fill={'#222225'}
@@ -127,14 +137,15 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
           ref={codeRef}
           highlighter={cppHighlighter}
           fontFamily={THEME.fontMono}
-          fontSize={33}
-          lineHeight={50}
+          fontSize={30}
+          lineHeight={46}
           code={
             'float Q_rsqrt(float x) {\n  i = 0x5f3759df - (i >> 1);\n  // what does this do?\n}'
           }
         />
       </Layout>
-    </Rect>
+      </Rect>
+    </>
   );
 
   // =========================================================================
@@ -174,7 +185,7 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
   hookTex().y(190);
   yield* all(
     codeRef().selection(lines(1, 2), 0.22, easeOutCubic),
-    codeRef().fontSize(29, 0.3, easeInOutCubic),
+    codeRef().fontSize(26, 0.3, easeInOutCubic),
     codeRef().code(
       'float Q_rsqrt(float x) {\n  i = 0x5f3759df - (i >> 1);\n  // computes 1/sqrt(x), zero division\n}',
       0.35,
@@ -212,8 +223,8 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
   const b1Footer = createRef<Txt>();
 
   const plane1 = createMathPlane({
-    y: 45,
-    width: 860,
+    y: 35,
+    width: 790,
     height: 600,
     xMin: -0.4,
     xMax: 5.2,
@@ -331,16 +342,18 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
 
   // Morph persistent code window smoothly to top bar + bring in plane
   yield* all(
+    hookTitle().opacity(0, 0.22, easeOutCubic),
     hookExtras().opacity(0, 0.22, easeOutCubic),
     winBox().y(-465, 0.4, easeInOutCubic),
     codeRef().selection(lines(0, 3), 0.18, easeOutCubic),
-    codeRef().fontSize(33, 0.34, easeInOutCubic),
+    codeRef().fontSize(30, 0.34, easeInOutCubic),
     codeRef().code('float y = 1.0f / sqrtf(x); // slow!', 0.34, easeInOutCubic),
     b1PlaneRef().opacity(1, 0.35, easeOutCubic),
     b1CyclesTxt().opacity(1, 0.35, easeOutCubic),
     unitCircleRef().opacity(1, 0.4, easeOutCubic),
     rawVecRef().end(1, 0.5, easeOutCubic)
   );
+  hookTitle().remove();
   hookExtras().remove();
 
   // On "normalizes": smoothly shrink yellow vector AND fade it cleanly as cyan takes over (zero double tip!)
@@ -379,8 +392,6 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
   // =========================================================================
   yield* waitUntil(b2 ? b2.start : 16.5);
   playSfx(stage, SFX_WHOOSH);
-  yield* b1Group().opacity(0, 0.24, easeOutCubic);
-  b1Group().remove();
 
   const b2Group = createRef<Layout>();
   const bitBar = createRef<Layout>();
@@ -397,7 +408,7 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
       {createIeee754Bar({
         x: 0,
         y: -25,
-        width: 920,
+        width: 840,
         opacity: 0,
         barRef: bitBar,
         signRef: signBox,
@@ -426,26 +437,29 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
     </Layout>
   );
 
-  // Morph persistent code window to the C pointer hack
+  // Cross-dissolve Beat 1 out while morphing code window & bringing in IEEE-754 bar immediately
+  bitBar().y(12);
   yield* all(
+    b1Group().opacity(0, 0.24, easeOutCubic),
     winBox().y(-355, 0.36, easeInOutCubic),
-    codeRef().fontSize(31, 0.3, easeInOutCubic),
+    codeRef().fontSize(28, 0.3, easeInOutCubic),
     codeRef().code(
-      'float y = x;\nlong  i = *(long *) &y; // bits as int',
+      'float y = x;\nlong i = *(long *) &y; // bits as int',
       0.36,
       easeInOutCubic
-    )
-  );
-
-  // On "rules / copied": bring in metallic IEEE-754 bar early to prevent any dead hold
-  yield* waitUntil(wordTime(b2, /broke|rules|copi|raw|thirty|bits/i, 0.14));
-  playSfx(stage, SFX_TICK);
-  bitBar().y(15);
-  yield* all(
-    codeRef().selection(lines(1), 0.28, easeOutCubic),
+    ),
     bitBar().opacity(1, 0.42, easeOutCubic),
     bitBar().y(-25, 0.42, easeOutCubic),
     b2Caption().opacity(1, 0.42, easeOutCubic)
+  );
+  b1Group().remove();
+
+  // On "copied / raw": highlight pointer-cast line & pulse 32-bit blocks so screen stays alive
+  yield* waitUntil(wordTime(b2, /copi|raw|thirty|bits|integer/i, 0.24));
+  playSfx(stage, SFX_TICK);
+  yield* all(
+    codeRef().selection(lines(1), 0.28, easeOutCubic),
+    expBox().scale(1.05, 0.24, easeOutCubic).to(1, 0.22, easeOutCubic)
   );
 
   // Kinetic spotlight sweep across Sign -> Exponent -> Mantissa so screen stays ALIVE!
@@ -516,7 +530,7 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
       />
       {createSerifText('carry bit →', {
         x: -2,
-        y: -208,
+        y: -218,
         fontSize: 28,
         fontStyle: 'italic',
         fill: B3_SPARK,
@@ -597,8 +611,6 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
   // =========================================================================
   yield* waitUntil(b4 ? b4.start : 37.5);
   playSfx(stage, SFX_WHOOSH);
-  yield* b2Group().opacity(0, 0.24, easeOutCubic);
-  b2Group().remove();
 
   const b4Group = createRef<Layout>();
   const b4AccSig = createSignal(96.6);
@@ -616,8 +628,8 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
 
   // Zoomed window around x ∈ [0.8, 4.4], y ∈ [0.3, 1.15] so the snap is HUGE and unmistakable on mobile!
   const plane4 = createMathPlane({
-    y: 80,
-    width: 860,
+    y: 70,
+    width: 790,
     height: 550,
     xMin: 0.7,
     xMax: 4.5,
@@ -657,7 +669,7 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
   stage.add(
     <Layout ref={b4Group} x={0} y={0}>
       {createSerifText("Newton's Method", {
-        x: -245,
+        x: -225,
         y: -535,
         fontSize: 44,
         fontStyle: 'italic',
@@ -666,7 +678,7 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
       <Txt
         ref={b4AccTxt}
         text={() => `Accuracy: ${b4AccSig().toFixed(1)}%`}
-        x={205}
+        x={190}
         y={-535}
         fontFamily={THEME.fontSerif}
         fontSize={46}
@@ -760,11 +772,13 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
   );
 
   yield* all(
+    b2Group().opacity(0, 0.26, easeOutCubic),
     b4PlaneRef().opacity(1, 0.35, easeOutCubic),
     b4AccTxt().opacity(1, 0.35, easeOutCubic),
     newtonTex().opacity(1, 0.38, easeOutCubic),
     b4Legend().opacity(1, 0.38, easeOutCubic)
   );
+  b2Group().remove();
 
   // Show the visible error gap on "rough estimate"
   yield* waitUntil(wordTime(b4, /polish|rough|estim/i, 0.25));
@@ -792,8 +806,6 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
   // =========================================================================
   yield* waitUntil(b5 ? b5.start : 45.5);
   playSfx(stage, SFX_WHOOSH);
-  yield* b4Group().opacity(0, 0.24, easeOutCubic);
-  b4Group().remove();
 
   const b5Group = createRef<Layout>();
   const line1 = createRef<Txt>();
@@ -847,14 +859,14 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
         ref={barGroup}
         x={0}
         y={25}
-        width={840}
+        width={780}
         direction={'column'}
         alignItems={'start'}
-        gap={24}
+        gap={26}
         opacity={0}
         layout
       >
-        <Layout direction={'column'} gap={8} width={840} alignItems={'start'} layout>
+        <Layout direction={'column'} gap={8} width={780} alignItems={'start'} layout>
           <Txt
             text={'1 / sqrtf(x)   ·   70 CPU cycles'}
             fontFamily={THEME.fontSerif}
@@ -864,7 +876,7 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
           <Rect
             ref={slowBar}
             width={10}
-            height={46}
+            height={54}
             radius={6}
             fill={slowGrad}
             stroke={B3_WHITE}
@@ -872,7 +884,7 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
           />
         </Layout>
 
-        <Layout direction={'column'} gap={8} width={840} alignItems={'start'} layout>
+        <Layout direction={'column'} gap={8} width={780} alignItems={'start'} layout>
           <Txt
             text={'0x5f3759df   ·   4 CPU cycles'}
             fontFamily={THEME.fontSerif}
@@ -882,7 +894,7 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
           <Rect
             ref={fastBar}
             width={10}
-            height={46}
+            height={54}
             radius={6}
             fill={fastGrad}
             stroke={B3_WHITE}
@@ -891,7 +903,7 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
         </Layout>
       </Layout>
 
-      {createSerifText('17× fewer cycles', {
+      {createSerifText('17.5× fewer cycles', {
         y: 230,
         fontSize: 52,
         fontStyle: 'italic',
@@ -912,13 +924,15 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
     </Layout>
   );
 
-  // "Four instructions."
+  // Cross-dissolve Beat 4 out while bringing in "Four instructions."
   playSfx(stage, SFX_TICK);
   line1().y(-290);
   yield* all(
-    line1().opacity(1, 0.25, easeOutCubic),
-    line1().y(-310, 0.25, easeOutCubic)
+    b4Group().opacity(0, 0.24, easeOutCubic),
+    line1().opacity(1, 0.28, easeOutCubic),
+    line1().y(-310, 0.28, easeOutCubic)
   );
+  b4Group().remove();
 
   // "Zero division."
   yield* waitUntil(wordTime(b5, /zero|divis/i, 0.18));
@@ -934,7 +948,7 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
   playSfx(stage, SFX_CHIME);
   yield* all(
     barGroup().opacity(1, 0.22, easeOutCubic),
-    slowBar().width(805, 0.6, easeOutCubic),
+    slowBar().width(750, 0.6, easeOutCubic),
     fastBar().width(46, 0.6, easeOutCubic),
     speedCaption().opacity(1, 0.4, easeOutCubic)
   );

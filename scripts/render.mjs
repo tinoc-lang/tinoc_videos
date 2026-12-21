@@ -190,25 +190,30 @@ async function main() {
       },
     });
 
-    // Dark-scene BT.709 + aq-mode=3 polish pass: eliminates blue-gray macroblock
-    // rectangle artifacts around moving text/code boxes on dark backgrounds.
+    // Dark-scene BT.709 + aq-mode=3 polish pass + direct studio voiceover mux.
+    // Muxing public/audio/<slug>.mp3 directly bypasses Revideo's internal FFmpeg amix
+    // gain-pumping bug (which blew LRA from 4.2 LU up to 9.7 LU and clipped True Peak).
     const tmpPolish = path.join(OUTPUT_DIR, `${slug}.bt709.mp4`);
-    execFileSync(
-      'ffmpeg',
-      [
-        '-y', '-v', 'error',
-        '-i', outPath,
-        '-vf', 'scale=in_color_matrix=bt709:out_color_matrix=bt709',
-        '-c:v', 'libx264', '-crf', '16', '-preset', 'medium',
-        '-pix_fmt', 'yuv420p',
-        '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
-        '-x264-params', 'aq-mode=3:deblock=-1,-1:no-dct-decimate=1',
-        '-c:a', 'copy',
-        '-movflags', '+faststart',
-        tmpPolish,
-      ],
-      { cwd: ROOT, stdio: 'inherit' }
+    const studioAudioPath = path.join(ROOT, 'public', 'audio', `${slug}.mp3`);
+    const hasStudioAudio = fs.existsSync(studioAudioPath);
+    const ffArgs = ['-y', '-v', 'error', '-i', outPath];
+    if (hasStudioAudio) {
+      ffArgs.push('-i', studioAudioPath, '-map', '0:v:0', '-map', '1:a:0');
+    }
+    ffArgs.push(
+      '-vf', 'scale=in_color_matrix=bt709:out_color_matrix=bt709',
+      '-c:v', 'libx264', '-crf', '16', '-preset', 'medium',
+      '-pix_fmt', 'yuv420p',
+      '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
+      '-x264-params', 'aq-mode=3:deblock=-1,-1:no-dct-decimate=1',
     );
+    if (hasStudioAudio) {
+      ffArgs.push('-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2', '-shortest');
+    } else {
+      ffArgs.push('-c:a', 'copy');
+    }
+    ffArgs.push('-movflags', '+faststart', tmpPolish);
+    execFileSync('ffmpeg', ffArgs, { cwd: ROOT, stdio: 'inherit' });
     fs.renameSync(tmpPolish, outPath);
 
     cache[slug] = hash;

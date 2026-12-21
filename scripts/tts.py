@@ -266,6 +266,58 @@ def get_whisper_model():
     return _WHISPER_MODEL
 
 
+def _reconcile_words_with_script(whisper_words: list[dict], script_text: str) -> list[dict]:
+    """Map Whisper's exact word timestamps back onto canonical script_text tokens.
+
+    Eliminates ASR typos ('base to' -> 'base-two', 'half,' -> 'halves',
+    '99 .8 %' -> '99.8%', missing periods) while keeping exact audio timing.
+    """
+    script_tokens = [t for t in script_text.strip().split() if t]
+    if not script_tokens or not whisper_words:
+        return whisper_words
+
+    def _norm(s: str) -> str:
+        return re.sub(r"[^a-z0-9]+", "", s.lower())
+
+    w_norms = [_norm(w["word"]) for w in whisper_words]
+    s_norms = [_norm(t) for t in script_tokens]
+    sm = difflib.SequenceMatcher(None, w_norms, s_norms, autojunk=False)
+
+    out: list[dict] = []
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag == "equal":
+            for wi, sj in zip(range(i1, i2), range(j1, j2)):
+                out.append({
+                    "word": script_tokens[sj],
+                    "start": whisper_words[wi]["start"],
+                    "end": whisper_words[wi]["end"],
+                })
+        elif tag == "replace" and (j2 > j1):
+            t0 = whisper_words[i1]["start"] if i1 < len(whisper_words) else (out[-1]["end"] if out else 0.0)
+            t1 = whisper_words[i2 - 1]["end"] if i2 > i1 else t0 + 0.25
+            span = max(0.08, t1 - t0)
+            n = j2 - j1
+            for k, sj in enumerate(range(j1, j2)):
+                out.append({
+                    "word": script_tokens[sj],
+                    "start": round(t0 + span * (k / n), 4),
+                    "end": round(t0 + span * ((k + 1) / n), 4),
+                })
+        elif tag == "insert" and (j2 > j1):
+            t0 = out[-1]["end"] if out else (whisper_words[i1]["start"] if i1 < len(whisper_words) else 0.0)
+            t1 = whisper_words[i1]["start"] if i1 < len(whisper_words) else t0 + 0.25 * (j2 - j1)
+            span = max(0.08 * (j2 - j1), t1 - t0)
+            n = j2 - j1
+            for k, sj in enumerate(range(j1, j2)):
+                out.append({
+                    "word": script_tokens[sj],
+                    "start": round(t0 + span * (k / n), 4),
+                    "end": round(t0 + span * ((k + 1) / n), 4),
+                })
+        # tag == "delete": drop spurious ASR tokens like split '%' or filler noise
+    return out if out else whisper_words
+
+
 def align_words_whisper(wav_path: Path, fallback_text: str) -> list[dict]:
     """Extract exact word-level timestamps from a WAV file using faster-whisper on CPU."""
     dur = wav_duration(wav_path)
@@ -291,7 +343,7 @@ def align_words_whisper(wav_path: Path, fallback_text: str) -> list[dict]:
                     }
                 )
         if words:
-            return words
+            return _reconcile_words_with_script(words, fallback_text)
     except Exception as exc:
         print(f"[tts] Whisper alignment unavailable ({exc}); using proportional word timing.")
     return estimate_word_timings(fallback_text, dur)
@@ -1250,14 +1302,25 @@ def concat_audio_sample_accurate(
 
         for idx, (src_audio, last_word_end, gap) in enumerate(beat_items):
             wav_path = tmp / f"beat_{idx:02d}.wav"
+            # Per-beat gentle RMS leveling (clamped +/-4.5 dB) prevents Beat 5 level droop
+            gain_db = 0.0
+            try:
+                _, _, _, active_db = _acoustic_voice_profile(src_audio)
+                if -35.0 < active_db < -5.0:
+                    gain_db = max(-4.5, min(4.5, -16.0 - active_db))
+            except Exception:
+                gain_db = 0.0
+
             cmd = [
                 "ffmpeg", "-y", "-v", "error",
                 "-i", str(src_audio),
-                "-ar", str(SAMPLE_RATE), "-ac", "1", "-c:a", "pcm_s16le",
             ]
+            if abs(gain_db) >= 0.3:
+                cmd += ["-af", f"volume={gain_db:+.2f}dB"]
+            cmd += ["-ar", str(SAMPLE_RATE), "-ac", "1", "-c:a", "pcm_s16le"]
             src_dur = audio_duration(src_audio)
-            if last_word_end > 0.0 and src_dur > (last_word_end + 0.50):
-                cmd += ["-t", f"{last_word_end + 0.45:.4f}"]
+            if last_word_end > 0.0 and src_dur > (last_word_end + 0.32):
+                cmd += ["-t", f"{last_word_end + 0.25:.4f}"]
             cmd.append(str(wav_path))
             subprocess.run(cmd, check=True)
 
@@ -1347,7 +1410,7 @@ async def process_episode(
         hash_inputs.append(bg_music)
 
     cur_hash = hashlib.sha256(
-        f"sync-v19:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
+        f"sync-v20:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
     ).hexdigest()
 
     cache = load_cache()
