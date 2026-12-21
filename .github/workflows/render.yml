@@ -25,7 +25,7 @@ on:
       episode:
         description: 'Episode slug (e.g. cpp01-why-cpp-failed-better-c), "changed", or "all"'
         required: true
-        default: 'cpp01-why-cpp-failed-better-c'
+        default: 'math01-short-fast-inv-sqrt'
       force:
         description: 'Force re-render even if cached hash matches'
         type: boolean

@@ -172,24 +172,12 @@ def detect_via_git_diff() -> list[str]:
                 touched.add(stem)
                 continue
 
-        # 3. Format-specific runners
-        if f in ("src/projectWide.ts", "src/scenes/longRunner.tsx"):
-            rebuild_wide = True
-        elif f in ("src/project.ts", "src/scenes/shortRunner.tsx"):
-            rebuild_short = True
-        # 4. Non-rendering plumbing / docs do NOT force rebuilding untouched episodes
-        elif f in (
-            "src/shared/types.ts",
-            "src/shared/cppHighlighter.ts",
-            "scripts/render.mjs",
-            "scripts/detect_changed.py",
-            "scripts/tts.py",
-            "README.md",
-            "STEPS.md",
-        ) or f.startswith(".github/"):
+        # 3. Shared helpers, runners, fonts, SFX, scripts, and CI plumbing NEVER
+        # force re-rendering untouched old episodes on push.
+        # Only episodes whose own folder or dedicated scene module changed are queued.
+        # (To rebuild all episodes intentionally, run workflow_dispatch with episode=all.)
+        else:
             continue
-        elif f.startswith("src/shared/"):
-            rebuild_all = True
 
     if rebuild_all:
         return eps
