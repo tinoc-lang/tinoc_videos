@@ -102,7 +102,8 @@ jobs:
             echo "No new/changed episodes and all episodes already exist in the \`latest-renders\` release." >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      - name: Cache Node modules, Chromium, Pocket TTS / Whisper weights & render hashes
+      - name: Cache Node modules, Chromium, TTS audio, Whisper weights & render hashes
+        id: cache
         if: steps.detect.outputs.episodes != ''
         uses: actions/cache@v4
         with:
@@ -171,7 +172,7 @@ jobs:
           fi
 
       - name: Install Node dependencies
-        if: steps.detect.outputs.episodes != '' && inputs.voice_only != true
+        if: steps.detect.outputs.episodes != '' && inputs.voice_only != true && steps.cache.outputs.cache-hit != 'true'
         run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
 
       - name: Ensure Puppeteer Chrome browser is installed
@@ -204,7 +205,7 @@ jobs:
 
             if [ "${{ inputs.voice_only }}" != "true" ]; then
               echo "::group::Revideo Render for $ep"
-              node scripts/render.mjs --only "$ep" $FORCE_FLAG --workers 3
+              node scripts/render.mjs --only "$ep" $FORCE_FLAG --workers 4
               echo "::endgroup::"
               if [ ! -s "output/${ep}.mp4" ]; then
                 echo "::error::Expected output/${ep}.mp4 was not generated!"

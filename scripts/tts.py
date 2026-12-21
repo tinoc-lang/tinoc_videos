@@ -1535,7 +1535,7 @@ async def process_episode(
                     elif qwen_backend == "hf":
                         backends = ["hf", "kaggle"]
                     else:
-                        backends = ["hf", "kaggle"]
+                        backends = ["kaggle", "hf"]
 
                     for bk in backends:
                         if remote_gpu_wavs is not None:
@@ -1598,7 +1598,7 @@ async def process_episode(
                         meta = {**meta, "qwenModel": "Qwen/Qwen3-TTS-12Hz-0.6B-Base"}
 
             if single_pass_wav is not None and single_pass_wav.exists():
-                total_dur = master_audio_file(
+                master_final_mp3(
                     single_pass_wav,
                     public_mp3,
                     apply_studio_eq=False,
@@ -1607,6 +1607,7 @@ async def process_episode(
                     bg_db=bg_db,
                     voice_clone=True,
                 )
+                total_dur = audio_duration(public_mp3)
                 vp_qa = resolve_voice_prompt(ep_dir, meta)
                 if vp_qa and vp_qa.exists() and vp_qa.suffix.lower() != ".safetensors":
                     run_voice_similarity_qa(vp_qa, public_mp3, slug)
