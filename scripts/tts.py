@@ -113,6 +113,15 @@ SPOKEN_REPLACEMENTS = [
     (r"\bfrom b into a\b", "from B into A"),
     (r"\breal-time\b", "real time"),
     (r"\bcodebase\b", "code base"),
+    # Math & Computer Science terms
+    (r"\b0x5f3759df\b", "zero x five f three seven five nine d f"),
+    (r"\bQuake III\b", "Quake Three"),
+    (r"\bIEEE 754\b", "I triple E seven fifty four"),
+    (r"1/√x", "one over square root of x"),
+    (r"\b99\.8%", "ninety nine point eight percent"),
+    (r"\b96\.6%", "ninety six point six percent"),
+    (r"\b3D\b", "three D"),
+    (r"\b1999\b", "nineteen ninety nine"),
     # Tinoc legacy terms
     (r"\bTinoc's\b", "Tinawk's"),
     (r"\btinoc's\b", "tinawk's"),
@@ -1338,7 +1347,7 @@ async def process_episode(
         hash_inputs.append(bg_music)
 
     cur_hash = hashlib.sha256(
-        f"sync-v18:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
+        f"sync-v19:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
     ).hexdigest()
 
     cache = load_cache()
@@ -1529,13 +1538,62 @@ async def process_episode(
                             ],
                         })
 
-                    # Ordered GPU backend cascade (both run full Qwen3-TTS 1.7B on NVIDIA GPU)
+                    # Trim overly long reference clip (>18s) into Qwen3-TTS's 10-15s sweet spot + 0.5s silence tail
+                    # (prevents ICL frame-0 phoneme bleed and long-ref prosody drift)
+                    ref_for_qwen = vp
+                    ref_text_for_qwen = ref_text
+                    try:
+                        ref_dur_s = audio_duration(vp)
+                        trimmed_ref = tmp / "qwen3_ref_clean.wav"
+                        if vp.name == "my_voice.wav" and ref_dur_s > 18.0:
+                            subprocess.run(
+                                [
+                                    "ffmpeg", "-y", "-v", "error", "-i", str(vp),
+                                    "-t", "11.55",
+                                    "-af", "apad=pad_dur=0.5",
+                                    "-ar", "24000", "-ac", "1", "-c:a", "pcm_s16le",
+                                    str(trimmed_ref),
+                                ],
+                                check=True,
+                            )
+                            ref_for_qwen = trimmed_ref
+                            ref_text_for_qwen = (
+                                "Hey, have you ever wondered why one simple line of code can behave so differently? "
+                                "On the surface, everything looks clean, fast, and easy to trust."
+                            )
+                            print(f"[tts] Prepared optimal 12.05s Qwen3-TTS reference clip (from {ref_dur_s:.1f}s {vp.name})")
+                        else:
+                            subprocess.run(
+                                [
+                                    "ffmpeg", "-y", "-v", "error", "-i", str(vp),
+                                    "-af", "apad=pad_dur=0.5",
+                                    "-ar", "24000", "-ac", "1", "-c:a", "pcm_s16le",
+                                    str(trimmed_ref),
+                                ],
+                                check=True,
+                            )
+                            ref_for_qwen = trimmed_ref
+                    except Exception as exc:
+                        print(f"[tts] Ref pre-trim skipped ({exc}); using original {vp.name}")
+
+                    total_spoken_words = sum(
+                        len(item["text"].split())
+                        for b in beats_spec
+                        for item in b.get("sentences", [])
+                    )
+                    is_long_form = (meta.get("format") == "long") or (total_spoken_words > 220)
+
+                    # Ordered GPU backend cascade: HF ZeroGPU (Blackwell BF16) first for Shorts,
+                    # Kaggle T4x2 (float32, 30h/wk) second — and auto-first for 10+ min long-form
                     if qwen_backend == "kaggle":
                         backends = ["kaggle", "hf"]
                     elif qwen_backend == "hf":
                         backends = ["hf", "kaggle"]
-                    else:
+                    elif is_long_form:
+                        print(f"[tts] Long-form script ({total_spoken_words} words) -> routing Kaggle T4x2 first to preserve HF ZeroGPU daily quota.")
                         backends = ["kaggle", "hf"]
+                    else:
+                        backends = ["hf", "kaggle"]
 
                     for bk in backends:
                         if remote_gpu_wavs is not None:
@@ -1551,23 +1609,23 @@ async def process_episode(
                                     )
                                     single_pass_wav = run_hf_qwen3_single_pass(
                                         full_text=full_spoken,
-                                        ref_wav=vp,
-                                        ref_text=ref_text,
+                                        ref_wav=ref_for_qwen,
+                                        ref_text=ref_text_for_qwen,
                                         meta=meta,
                                         out_wav=tmp / "hf_single_pass.wav",
                                     )
                                     remote_gpu_wavs = [single_pass_wav]
-                                    print("[tts] HF ZeroGPU (A10G) rendered single-pass Short audio!")
+                                    print("[tts] HF ZeroGPU (Blackwell BF16) rendered single-pass Short audio!")
                                 else:
                                     from hf_qwen3_gpu import run_hf_qwen3_batch
                                     remote_gpu_wavs = run_hf_qwen3_batch(
                                         beats_spec=beats_spec,
-                                        ref_wav=vp,
-                                        ref_text=ref_text,
+                                        ref_wav=ref_for_qwen,
+                                        ref_text=ref_text_for_qwen,
                                         meta=meta,
                                         out_dir=tmp / "hf_gpu_out",
                                     )
-                                    print(f"[tts] HF ZeroGPU (A10G) rendered {len(remote_gpu_wavs)} beats with {meta.get('qwenModel', 'Qwen3-TTS-1.7B')}!")
+                                    print(f"[tts] HF ZeroGPU (Blackwell BF16) rendered {len(remote_gpu_wavs)} beats with {meta.get('qwenModel', 'Qwen3-TTS-1.7B')}!")
                             except Exception as exc:
                                 print(f"[tts] HF ZeroGPU unavailable ({exc}); trying next GPU backend...")
                                 single_pass_wav = None
@@ -1577,8 +1635,8 @@ async def process_episode(
                                 from kaggle_tts_bridge import run_kaggle_qwen3_batch
                                 remote_gpu_wavs = run_kaggle_qwen3_batch(
                                     beats_spec=beats_spec,
-                                    ref_wav=vp,
-                                    ref_text=ref_text,
+                                    ref_wav=ref_for_qwen,
+                                    ref_text=ref_text_for_qwen,
                                     meta=meta,
                                     out_dir=tmp / "kaggle_out",
                                     root_dir=ROOT,

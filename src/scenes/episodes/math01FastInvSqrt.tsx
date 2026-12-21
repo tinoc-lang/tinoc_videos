@@ -219,7 +219,7 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
     xMax: 5.2,
     yMin: -0.25,
     yMax: 2.3,
-    xTicks: [1, 2, 3, 4],
+    xTicks: [2, 3, 4],
     yTicks: [1, 2],
     xLabel: 'x',
     yLabel: 'y',
@@ -415,7 +415,7 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
         txtRef: b2Caption,
       })}
       {createMathTex(
-        '{\\color{#F4F4F6} \\log_2(x) \\mathrel{\\approx} }{\\color{#58C4DD} E}{\\color{#F4F4F6} \\mathbin{+} }{\\color{#F4D35E} M}',
+        '{\\color{#F4F4F6} \\log_2(x) \\;\\approx\\; }{\\color{#58C4DD} E}{\\color{#F4F4F6} \\;+\\; }{\\color{#F4D35E} M}',
         {
           y: 265,
           height: 92,
@@ -437,8 +437,8 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
     )
   );
 
-  // On "copied / raw": spotlight line 1 + bring in metallic IEEE-754 bar
-  yield* waitUntil(wordTime(b2, /copi|raw|thirty|bits|integer/i, 0.25));
+  // On "rules / copied": bring in metallic IEEE-754 bar early to prevent any dead hold
+  yield* waitUntil(wordTime(b2, /broke|rules|copi|raw|thirty|bits/i, 0.14));
   playSfx(stage, SFX_TICK);
   bitBar().y(15);
   yield* all(
@@ -483,7 +483,7 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
   b2Group().add(
     <>
       {createMathTex(
-        '{\\color{#F4F4F6} \\log_2\\!\\left(\\frac{1}{\\sqrt{x}}\\right) \\mathrel{=} }{\\color{#F4D35E} -\\frac{1}{2}}{\\color{#F4F4F6} \\log_2(x)}',
+        '{\\color{#F4F4F6} \\log_2\\!\\left(\\frac{1}{\\sqrt{x}}\\right) \\;=\\; }{\\color{#F4D35E} -\\frac{1}{2}\\,}{\\color{#F4F4F6} \\log_2(x)}',
         {
           y: -445,
           height: 120,
@@ -503,9 +503,9 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
       <Line
         ref={carryArrow}
         points={[
-          [-85, -135],
-          [-20, -178],
-          [45, -135],
+          [-60, -148],
+          [-2, -188],
+          [56, -148],
         ]}
         stroke={B3_SPARK}
         lineWidth={4.5}
@@ -515,8 +515,8 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
         opacity={0}
       />
       {createSerifText('carry bit →', {
-        x: -20,
-        y: -198,
+        x: -2,
+        y: -208,
         fontSize: 28,
         fontStyle: 'italic',
         fill: B3_SPARK,
@@ -531,7 +531,7 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
         sparkRef: shiftSpark,
       })}
       {createMathTex(
-        '{\\color{#F4F4F6} i \\mathrel{=} }{\\color{#F4D35E} \\text{0x5f3759df}}{\\color{#F4F4F6} \\mathbin{-} (i \\gg 1)}',
+        '{\\color{#F4F4F6} i \\;=\\; }{\\color{#F4D35E} \\text{0x5f3759df}}{\\color{#F4F4F6} \\;-\\; (i \\gg 1)}',
         {
           y: 165,
           height: 84,
@@ -717,12 +717,12 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
           [dotEndX, dotEndY],
         ]}
         stroke={B3_RED}
-        lineWidth={4}
+        lineWidth={5}
         opacity={0}
       />
       {createSerifText('3.4% error', {
-        x: dotStartX + 105,
-        y: (dotStartY + dotEndY) / 2,
+        x: dotStartX - 118,
+        y: dotStartY + 14,
         fontSize: 30,
         fontStyle: 'italic',
         fill: B3_RED,
@@ -736,7 +736,7 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
           [tanR_X, tanR_Y],
         ]}
         stroke={B3_GREEN}
-        lineWidth={4}
+        lineWidth={5}
         lineDash={[9, 8]}
         opacity={0}
       />
@@ -946,4 +946,6 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
     ctaTxt().opacity(1, 0.3, easeOutCubic),
     ctaTxt().y(355, 0.3, easeOutCubic)
   );
+  yield* waitFor(0.45);
+  yield* ctaTxt().scale(1.035, 0.45, easeInOutCubic).to(1.0, 0.45, easeInOutCubic);
 }
