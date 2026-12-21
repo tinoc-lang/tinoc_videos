@@ -102,7 +102,7 @@ jobs:
             echo "No new/changed episodes and all episodes already exist in the \`latest-renders\` release." >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      - name: Cache Node modules, Chromium, TTS audio, Whisper weights & render hashes
+      - name: Cache Node modules, Chromium, Pip & Whisper weights
         id: cache
         if: steps.detect.outputs.episodes != ''
         uses: actions/cache@v4
@@ -113,10 +113,30 @@ jobs:
             ~/.cache/puppeteer
             ~/.cache/pip
             ~/.cache/huggingface
-            .cache
-          key: videos-v7-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          key: videos-v8-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
           restore-keys: |
-            videos-v7-${{ runner.os }}-
+            videos-v8-${{ runner.os }}-
+
+      - name: Cache generated TTS audio & word timings (skips GPU TTS on visual-only edits!)
+        id: tts_cache
+        if: steps.detect.outputs.episodes != ''
+        uses: actions/cache@v4
+        with:
+          path: |
+            public/audio
+            episodes/*/generated
+            .cache
+          key: tts-audio-v1-${{ runner.os }}-${{ hashFiles('episodes/**/script.json', 'episodes/**/meta.json', 'voices/**', 'scripts/tts.py') }}
+          restore-keys: |
+            tts-audio-v1-${{ runner.os }}-
+
+      - name: Cache Python TTS virtualenv (.venv)
+        id: venv_cache
+        if: steps.detect.outputs.episodes != ''
+        uses: actions/cache@v4
+        with:
+          path: .venv
+          key: py-venv-v1-${{ runner.os }}-${{ hashFiles('.github/workflows/render.yml') }}
 
       - name: Install system deps (FFmpeg + Chromium libs when rendering video)
         if: steps.detect.outputs.episodes != ''
@@ -135,41 +155,15 @@ jobs:
               libxkbcommon0 libxrandr2
           fi
 
-      - name: Install Python TTS deps (Pocket TTS CPU + faster-whisper / Kokoro / edge-tts)
-        if: steps.detect.outputs.episodes != ''
+      - name: Install Python TTS deps into cached .venv (skipped when cached)
+        if: steps.detect.outputs.episodes != '' && steps.venv_cache.outputs.cache-hit != 'true'
         run: |
-          python3 -m pip install --quiet --upgrade pip
-          python3 -m pip install --quiet edge-tts
-          OVERRIDE="${{ inputs.engine_override }}"
-          ENGINES=$(python3 -c '
-          import json, sys
-          from pathlib import Path
-          override = sys.argv[1].strip()
-          engs = set()
-          for ep in sys.argv[2:]:
-              m = json.loads(Path("episodes", ep, "meta.json").read_text())
-              engs.add(override or m.get("engine", "edge"))
-          print(" ".join(sorted(engs)))
-          ' "$OVERRIDE" ${{ steps.detect.outputs.episodes }})
-          echo "Detected TTS engines: $ENGINES"
-
-          if echo "$ENGINES" | grep -Eq '\b(qwen3|pocket|kokoro|audio|auto)\b'; then
-            python3 -m pip install --quiet torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-            python3 -m pip install --quiet numpy scipy soundfile faster-whisper
-          fi
-          if echo "$ENGINES" | grep -Eq '\bqwen3\b'; then
-            python3 -m pip install --quiet gradio_client kaggle six
-            python3 -m pip install --quiet qwen-tts --extra-index-url https://download.pytorch.org/whl/cpu
-            python3 -c "import torch, torchaudio, qwen_tts, gradio_client; print('Qwen3 Stack OK:', torch.__version__, torchaudio.__version__, 'gradio_client:', gradio_client.__version__)"
-          fi
-          if echo "$ENGINES" | grep -Eq '\bpocket\b'; then
-            python3 -m pip install --quiet pocket-tts --extra-index-url https://download.pytorch.org/whl/cpu
-          fi
-          if echo "$ENGINES" | grep -Eq '\b(kokoro|auto)\b'; then
-            python3 -m pip install --quiet "kokoro>=0.9.4"
-            python3 -m pip uninstall -y spacy-curated-transformers curated-transformers >/dev/null 2>&1 || true
-            python3 -m spacy download en_core_web_sm --quiet || true
-          fi
+          python3 -m venv .venv
+          .venv/bin/python -m pip install --quiet --upgrade pip
+          .venv/bin/python -m pip install --quiet edge-tts numpy scipy soundfile faster-whisper gradio_client kaggle six
+          .venv/bin/python -m pip install --quiet torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          .venv/bin/python -m pip install --quiet qwen-tts --extra-index-url https://download.pytorch.org/whl/cpu
+          .venv/bin/python -c "import torch, torchaudio, qwen_tts, gradio_client, faster_whisper; print('TTS Stack OK:', torch.__version__, 'gradio_client:', gradio_client.__version__)"
 
       - name: Install Node dependencies
         if: steps.detect.outputs.episodes != '' && inputs.voice_only != true && steps.cache.outputs.cache-hit != 'true'
@@ -199,7 +193,9 @@ jobs:
           mkdir -p output
           for ep in ${{ steps.detect.outputs.episodes }}; do
             echo "::group::Voiceover + Word Timings for $ep"
-            python3 scripts/tts.py "episodes/$ep" $FORCE_FLAG $ENGINE_FLAG
+            PYBIN=".venv/bin/python"
+            [ -x "$PYBIN" ] || PYBIN="python3"
+            "$PYBIN" scripts/tts.py "episodes/$ep" $FORCE_FLAG $ENGINE_FLAG
             cp "public/audio/${ep}.mp3" "output/${ep}.mp3"
             echo "::endgroup::"
 
@@ -211,7 +207,7 @@ jobs:
                 echo "::error::Expected output/${ep}.mp4 was not generated!"
                 exit 1
               fi
-              python3 scripts/tts.py "episodes/$ep" --compare-video "output/${ep}.mp4"
+              "$PYBIN" scripts/tts.py "episodes/$ep" --compare-video "output/${ep}.mp4"
             fi
           done
           ls -lh output/

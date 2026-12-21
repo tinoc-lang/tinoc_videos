@@ -55,7 +55,8 @@ CLONE_VOCAL_AF = (
     "highpass=f=85,"
     "agate=threshold=-40dB:ratio=6:attack=5:release=120:range=-24dB,"
     "equalizer=f=180:t=q:w=1:g=0.5,"
-    "loudnorm=I=-14:TP=-1.5:LRA=11"
+    "acompressor=threshold=-20dB:ratio=2.2:attack=15:release=180:makeup=1.5,"
+    "loudnorm=I=-14:TP=-1.5:LRA=6"
 )
 HUMAN_DENOISE_PREFIX = "afftdn=nf=-25,"
 
@@ -1200,6 +1201,17 @@ def normalize_caption_words(words: list[dict]) -> list[dict]:
     return out
 
 
+def _should_keep_together(prev_word: str, next_word: str) -> bool:
+    """Prevent awkward splits inside compound numbers/units (e.g. 'ninety-nine point eight percent')."""
+    p = prev_word.lower().strip(".,!?;:")
+    n = next_word.lower().strip(".,!?;:")
+    if p == "point" or n == "point":
+        return True
+    if n in ("percent", "cycles", "million", "times", "half", "bits", "bit"):
+        return True
+    return False
+
+
 def group_captions(words: list[dict], max_words: int = 4, max_chars: int = 32) -> list[dict]:
     words = normalize_caption_words(words)
     chunks: list[dict] = []
@@ -1207,7 +1219,8 @@ def group_captions(words: list[dict], max_words: int = 4, max_chars: int = 32) -
     for w in words:
         cand_len = len(" ".join(x["word"] for x in buf + [w]))
         gap_break = bool(buf and (w["start"] - buf[-1]["end"]) > 0.35)
-        if buf and (gap_break or len(buf) >= max_words or cand_len > max_chars):
+        keep_pair = bool(buf and _should_keep_together(buf[-1]["word"], w["word"]) and cand_len <= max_chars + 10)
+        if buf and not keep_pair and (gap_break or len(buf) >= max_words or cand_len > max_chars):
             chunks.append(
                 {"text": " ".join(x["word"] for x in buf), "start": buf[0]["start"], "end": buf[-1]["end"], "words": buf}
             )
@@ -1222,6 +1235,16 @@ def group_captions(words: list[dict], max_words: int = 4, max_chars: int = 32) -
         chunks.append(
             {"text": " ".join(x["word"] for x in buf), "start": buf[0]["start"], "end": buf[-1]["end"], "words": buf}
         )
+
+    # Smooth ultra-short flash cues (<0.55s) and Whisper's clipped sentence-final tails
+    for i, c in enumerate(chunks):
+        next_start = chunks[i + 1]["start"] if i + 1 < len(chunks) else c["end"] + 0.60
+        max_end = max(c["end"], next_start - 0.04)
+        dur = c["end"] - c["start"]
+        if dur < 0.55:
+            c["end"] = round(min(max_end, c["start"] + 0.58), 4)
+        elif c["text"].endswith((".", "!", "?")) and (next_start - c["end"]) > 0.45:
+            c["end"] = round(min(next_start - 0.15, c["end"] + 0.28), 4)
     return chunks
 
 
@@ -1233,6 +1256,76 @@ def build_srt(chunks: list[dict]) -> str:
         lines.append(c["text"])
         lines.append("")
     return "\n".join(lines)
+
+
+def _compress_long_pauses(wav_path: Path, max_pause: float = 0.34, keep_pause: float = 0.24, thresh_db: float = -42.0) -> Path:
+    """Gently shorten awkward internal dead silences (>0.34s) to ~0.24s before Whisper alignment."""
+    try:
+        import numpy as np
+        from scipy.io import wavfile
+
+        sr, data = wavfile.read(str(wav_path))
+        x = data.astype(np.float32) / 32768.0
+        if x.ndim > 1:
+            x = x.mean(axis=1)
+        win = max(128, int(round(sr * 0.02)))
+        hop = win // 2
+        if len(x) < win * 4:
+            return wav_path
+        thresh = 10.0 ** (thresh_db / 20.0)
+        n_frames = (len(x) - win) // hop + 1
+        silent = np.zeros(n_frames, dtype=bool)
+        for i in range(n_frames):
+            seg = x[i * hop : i * hop + win]
+            if float(np.sqrt(np.mean(seg * seg) + 1e-12)) < thresh:
+                silent[i] = True
+
+        # Find contiguous silent runs in samples
+        min_run = int(round(max_pause * sr / hop))
+        keep_samps = int(round(keep_pause * sr))
+        xfade = min(int(round(0.015 * sr)), keep_samps // 4)
+        parts: list[np.ndarray] = []
+        cursor = 0
+        changed = False
+        i = 0
+        while i < n_frames:
+            if not silent[i]:
+                i += 1
+                continue
+            j = i
+            while j < n_frames and silent[j]:
+                j += 1
+            # Only compress internal pauses (skip leading/trailing)
+            if i > 0 and j < n_frames and (j - i) > min_run:
+                s_start = i * hop + win // 2
+                s_end = j * hop + win // 2
+                if s_end - s_start > keep_samps + 2 * xfade:
+                    left_end = s_start + keep_samps // 2
+                    right_start = s_end - keep_samps // 2
+                    parts.append(x[cursor:left_end])
+                    if xfade > 1 and len(parts[-1]) >= xfade and len(x) - right_start >= xfade:
+                        w_out = np.linspace(1.0, 0.0, xfade, dtype=np.float32)
+                        w_in = np.linspace(0.0, 1.0, xfade, dtype=np.float32)
+                        parts[-1] = parts[-1].copy()
+                        parts[-1][-xfade:] *= w_out
+                        nxt_head = x[right_start : right_start + xfade].copy() * w_in
+                        parts[-1][-xfade:] += nxt_head
+                        cursor = right_start + xfade
+                    else:
+                        cursor = right_start
+                    changed = True
+            i = j
+
+        if not changed:
+            return wav_path
+        parts.append(x[cursor:])
+        out = np.concatenate(parts)
+        out_path = wav_path.with_name(f"{wav_path.stem}_tight.wav")
+        i16 = np.clip(out * 32767.0, -32768, 32767).astype(np.int16)
+        wavfile.write(str(out_path), sr, i16)
+        return out_path
+    except Exception:
+        return wav_path
 
 
 def master_final_mp3(
@@ -1307,7 +1400,7 @@ def concat_audio_sample_accurate(
             try:
                 _, _, _, active_db = _acoustic_voice_profile(src_audio)
                 if -35.0 < active_db < -5.0:
-                    gain_db = max(-4.5, min(4.5, -16.0 - active_db))
+                    gain_db = max(-6.0, min(6.0, -16.0 - active_db))
             except Exception:
                 gain_db = 0.0
 
@@ -1410,7 +1503,7 @@ async def process_episode(
         hash_inputs.append(bg_music)
 
     cur_hash = hashlib.sha256(
-        f"sync-v20:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
+        f"sync-v21:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
     ).hexdigest()
 
     cache = load_cache()
@@ -1766,7 +1859,7 @@ async def process_episode(
                     narration = b["narration"]
                     gap = float(b.get("pause_after", 0.25))
                     if active_engine == "qwen3" and remote_gpu_wavs is not None:
-                        out_file = remote_gpu_wavs[idx]
+                        out_file = _compress_long_pauses(remote_gpu_wavs[idx])
                         words = align_words_whisper(out_file, narration)
                         last_end = words[-1]["end"] if words else 0.0
                     elif active_engine == "qwen3":

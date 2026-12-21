@@ -113,42 +113,29 @@ export default makeScene2D('shortRunner', function* (view) {
 
   const sceneKey = data.meta?.scene || data.slug;
   if (sceneKey === 'math01FastInvSqrt' || sceneKey === 'math01-short-fast-inv-sqrt') {
-    // Neutral matte dark (#141416) matching cpp01-short for rich contrast & zero banding.
-    // Stage centered at x=-40 keeps 100% of graphics clear of YouTube Shorts' right 140px rail.
+    // Neutral matte dark (#141416) matching minimal-dev-video & cpp01-short aesthetic.
+    // Dead-centered stage (x=0, y=-55) + borderless minimal typography captions (zero pill/box).
     view.fill('#141416');
     if (data.audioSrc) {
       view.add(<Audio src={data.audioSrc} play={true} />);
     }
     const stageRef = createRef<Layout>();
-    const capPillRef = createRef<Rect>();
     const capTxtRef = createRef<Txt>();
     view.add(
       <>
-        <Layout ref={stageRef} x={-40} y={0} />
-        <Rect
-          ref={capPillRef}
-          x={-40}
-          y={520}
-          padding={[12, 26]}
-          radius={14}
-          fill={'rgba(18, 18, 22, 0.86)'}
-          stroke={'rgba(255, 255, 255, 0.14)'}
-          lineWidth={1.2}
+        <Layout ref={stageRef} x={0} y={-55} />
+        <Txt
+          ref={capTxtRef}
+          x={0}
+          y={535}
+          text={''}
+          fontFamily={THEME.fontSerif}
+          fontSize={38}
+          fontWeight={600}
+          fill={'#F2F2F5'}
+          textAlign={'center'}
           opacity={0}
-          alignItems={'center'}
-          justifyContent={'center'}
-          layout
-        >
-          <Txt
-            ref={capTxtRef}
-            text={''}
-            fontFamily={THEME.fontSerif}
-            fontSize={36}
-            fontWeight={600}
-            fill={'#F4F4F6'}
-            textAlign={'center'}
-          />
-        </Rect>
+        />
       </>
     );
 
@@ -160,13 +147,13 @@ export default makeScene2D('shortRunner', function* (view) {
           yield* waitFor(waitStart);
         }
         capTxtRef().text(c.text);
-        if (capPillRef().opacity() < 0.9) {
-          capPillRef().opacity(1);
+        if (capTxtRef().opacity() < 0.9) {
+          capTxtRef().opacity(1);
         }
         const hold = Math.max(0.18, c.end - useThread().time());
         yield* waitFor(hold);
       }
-      capPillRef().opacity(0);
+      capTxtRef().opacity(0);
     };
 
     yield* all(

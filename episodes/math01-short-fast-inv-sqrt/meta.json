@@ -9,7 +9,7 @@
   "qwenModel": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
   "qwenLanguage": "English",
   "qwenSpeed": 1.0,
-  "qwenMaxRetries": 2,
+  "qwenMaxRetries": 1,
   "qwenBackend": "hf",
   "qwenSinglePass": false,
   "audioFloorGate": true,

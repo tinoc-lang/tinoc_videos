@@ -99,7 +99,7 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
         ref={winBox}
         x={0}
         y={-145}
-        width={840}
+        width={800}
       opacity={1}
       radius={22}
       fill={'#222225'}
@@ -128,7 +128,7 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
       </Rect>
       <Layout
         width={'100%'}
-        padding={[34, 38]}
+        padding={[30, 32]}
         alignItems={'start'}
         justifyContent={'start'}
         layout
@@ -224,8 +224,8 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
 
   const plane1 = createMathPlane({
     y: 35,
-    width: 790,
-    height: 600,
+    width: 740,
+    height: 580,
     xMin: -0.4,
     xMax: 5.2,
     yMin: -0.25,
@@ -408,7 +408,7 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
       {createIeee754Bar({
         x: 0,
         y: -25,
-        width: 840,
+        width: 800,
         opacity: 0,
         barRef: bitBar,
         signRef: signBox,
@@ -506,7 +506,7 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
         }
       )}
       {createSerifText('i >> 1   ·   halve in 1 clock cycle', {
-        y: -245,
+        y: -262,
         fontSize: 38,
         fontStyle: 'italic',
         fill: B3_CYAN,
@@ -530,7 +530,7 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
       />
       {createSerifText('carry bit →', {
         x: -2,
-        y: -218,
+        y: -210,
         fontSize: 28,
         fontStyle: 'italic',
         fill: B3_SPARK,
@@ -548,7 +548,7 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
         '{\\color{#F4F4F6} i \\;=\\; }{\\color{#F4D35E} \\text{0x5f3759df}}{\\color{#F4F4F6} \\;-\\; (i \\gg 1)}',
         {
           y: 165,
-          height: 84,
+          height: 70,
           opacity: 0,
           texRef: magicEqTex,
         }
@@ -629,8 +629,8 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
   // Zoomed window around x ∈ [0.8, 4.4], y ∈ [0.3, 1.15] so the snap is HUGE and unmistakable on mobile!
   const plane4 = createMathPlane({
     y: 70,
-    width: 790,
-    height: 550,
+    width: 750,
+    height: 540,
     xMin: 0.7,
     xMax: 4.5,
     yMin: 0.3,

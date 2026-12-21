@@ -202,7 +202,7 @@ async function main() {
     }
     ffArgs.push(
       '-vf', 'scale=in_color_matrix=bt709:out_color_matrix=bt709',
-      '-c:v', 'libx264', '-crf', '16', '-preset', 'medium',
+      '-c:v', 'libx264', '-crf', '16', '-preset', 'fast',
       '-pix_fmt', 'yuv420p',
       '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
       '-x264-params', 'aq-mode=3:deblock=-1,-1:no-dct-decimate=1',
