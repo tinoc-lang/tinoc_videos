@@ -7,8 +7,8 @@
       "filename": "q_rsqrt.c",
       "code": "i = 0x5f3759df - (i >> 1);",
       "highlightLines": [0],
-      "pause_after": 0.25,
-      "narration": "In 1999, one strange line of C code did something mathematically impossible. It beat calculus."
+      "pause_after": 0.2,
+      "narration": "In 1999, one strange line of C code did something impossible. It beat calculus."
     },
     {
       "id": "bottleneck",
@@ -17,28 +17,28 @@
       "filename": "q_rsqrt.c",
       "code": "float y = 1.0f / sqrtf(x);",
       "highlightLines": [0],
-      "pause_after": 0.25,
-      "narration": "To light a 3D world, a game engine must normalize millions of vectors every second. That requires dividing by a square root — painfully slow on 1999 hardware."
+      "pause_after": 0.2,
+      "narration": "To light a 3D world, a game engine normalizes millions of vectors every second. Normally that needs a slow square root and division."
     },
     {
       "id": "ieee754",
       "badge": "IEEE 754 BITS",
-      "headline": "A Float's Bits Are\nAlready Its Logarithm",
+      "headline": "Floating-Point Bits Are\nAlready a Logarithm",
       "filename": "q_rsqrt.c",
       "code": "long i = *(long *) &y;",
       "highlightLines": [0],
-      "pause_after": 0.25,
-      "narration": "So the programmer broke the rules. Instead of doing math on the number, they copied its raw 32-bit binary memory into a plain integer. Why? Because inside a computer, a float's bits already store its base-two logarithm."
+      "pause_after": 0.2,
+      "narration": "So the programmer broke the rules. They copied the raw thirty-two bits into a plain integer. Why? Because inside memory, floating-point bits already store a base-two logarithm."
     },
     {
       "id": "bitshift",
-      "badge": "LOG SPACE HACK",
+      "badge": "LOGARITHM SPACE",
       "headline": "Shift Right by One.\nSubtract the Constant.",
       "filename": "q_rsqrt.c",
       "code": "i = 0x5f3759df - (i >> 1);",
       "highlightLines": [0],
-      "pause_after": 0.25,
-      "narration": "In log space, an inverse square root is just multiplying by negative one-half. Shifting the bits right by one divides by two in a single clock cycle. Subtracting from the magic constant flips the sign and corrects the bias."
+      "pause_after": 0.2,
+      "narration": "In logarithm space, an inverse square root is just negative one-half. Shifting the bits right by one halves the number in one cycle. Subtracting from the magic constant flips the sign."
     },
     {
       "id": "newton",
@@ -47,8 +47,8 @@
       "filename": "q_rsqrt.c",
       "code": "y = y * (1.5f - (x2 * y * y));",
       "highlightLines": [0],
-      "pause_after": 0.25,
-      "narration": "One single step of Newton's method polishes that rough bit-hack guess — snapping straight onto the exact curve with ninety-nine point eight percent accuracy."
+      "pause_after": 0.2,
+      "narration": "One single step of Newton's method polishes that rough estimate, snapping straight onto the exact curve at ninety-nine point eight percent accuracy."
     },
     {
       "id": "payoff",
@@ -57,8 +57,8 @@
       "filename": "q_rsqrt.c",
       "code": "// 70 cycles -> 4 cycles",
       "highlightLines": [0],
-      "pause_after": 0.5,
-      "narration": "Four instructions. Zero division. And a hack so brilliant it powered 3D gaming history. Subscribe for more math hidden inside code."
+      "pause_after": 0.4,
+      "narration": "Four instructions. Zero division. A math hack that powered 3D gaming history. Like and subscribe for more math inside code."
     }
   ]
 }

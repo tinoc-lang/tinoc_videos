@@ -113,8 +113,8 @@ export default makeScene2D('shortRunner', function* (view) {
 
   const sceneKey = data.meta?.scene || data.slug;
   if (sceneKey === 'math01FastInvSqrt' || sceneKey === 'math01-short-fast-inv-sqrt') {
-    // Pure OLED black (#000000) for crisp serif math + vector curves
-    view.fill('#000000');
+    // Neutral matte dark (#141416) matching cpp01-short for rich contrast & zero banding
+    view.fill('#141416');
     if (data.audioSrc) {
       view.add(<Audio src={data.audioSrc} play={true} />);
     }

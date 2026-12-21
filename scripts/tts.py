@@ -1583,7 +1583,11 @@ async def process_episode(
                                     out_dir=tmp / "kaggle_out",
                                     root_dir=ROOT,
                                 )
-                                print(f"[tts] Kaggle T4 GPU rendered {len(remote_gpu_wavs)} beats with {meta.get('qwenModel', 'Qwen3-TTS-1.7B')}!")
+                                if meta.get("qwenSinglePass") and remote_gpu_wavs and len(remote_gpu_wavs) == 1:
+                                    single_pass_wav = remote_gpu_wavs[0]
+                                    print("[tts] Kaggle T4 GPU rendered single-pass Short audio!")
+                                else:
+                                    print(f"[tts] Kaggle T4 GPU rendered {len(remote_gpu_wavs)} beats with {meta.get('qwenModel', 'Qwen3-TTS-1.7B')}!")
                             except Exception as exc:
                                 print(f"[tts] Kaggle GPU unavailable ({exc}); trying next backend...")
                                 remote_gpu_wavs = None

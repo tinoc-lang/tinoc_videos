@@ -115,45 +115,100 @@ def trim_gentle(audio_np, sr: int):
 
 language = CONFIG.get("language", "English")
 qwen_speed = float(CONFIG.get("speed", 1.0))
+single_pass = bool(CONFIG.get("single_pass", False))
+target_dur = float(CONFIG.get("target_dur", 0.0))
 beats = CONFIG["beats"]
 
 manifest = []
-for idx, beat in enumerate(beats):
-    sent_chunks = beat["sentences"]
-    pcm_parts = []
-    sr_out = 24000
-    for s_idx, item in enumerate(sent_chunks):
-        s_in = item["text"]
-        pause_sec = float(item["pause"])
-        torch.manual_seed(42 + idx * 101 + s_idx * 19)
+if single_pass:
+    full_text = " ".join(
+        item["text"].strip()
+        for b in beats
+        for item in b.get("sentences", [])
+        if item.get("text", "").strip()
+    ).strip()
+    print(f"[kaggle-gpu] Single-pass synthesis ({len(full_text.split())} words, target={target_dur:.1f}s)...")
+    torch.manual_seed(42)
+    gen_kwargs = dict(
+        text=full_text,
+        language=language,
+        voice_clone_prompt=voice_prompt,
+        non_streaming_mode=True,
+        max_new_tokens=2048,
+        temperature=0.72,
+        top_p=0.90,
+        repetition_penalty=1.08,
+    )
+    try:
+        wavs, sr = model.generate_voice_clone(**gen_kwargs)
+    except TypeError:
         wavs, sr = model.generate_voice_clone(
-            text=s_in,
+            text=full_text,
             language=language,
             voice_clone_prompt=voice_prompt,
             non_streaming_mode=True,
         )
-        sr_out = int(sr)
-        a_np = np.asarray(wavs[0], dtype=np.float32).squeeze()
-        a_np = trim_gentle(a_np, sr_out)
-        pcm_parts.append(a_np)
-        if pause_sec > 0.0:
-            pcm_parts.append(np.zeros(int(round(pause_sec * sr_out)), dtype=np.float32))
-
-    full_audio = np.concatenate(pcm_parts) if pcm_parts else np.zeros(int(sr_out * 0.2), dtype=np.float32)
-    i16 = np.clip(full_audio * 32767.0, -32768, 32767).astype(np.int16)
-    raw_wav = Path(f"/tmp/beat_{idx:02d}_raw.wav")
-    out_wav = WORK / f"beat_{idx:02d}.wav"
+    sr_out = int(sr)
+    a_np = np.asarray(wavs[0], dtype=np.float32).squeeze()
+    a_np = trim_gentle(a_np, sr_out)
+    i16 = np.clip(a_np * 32767.0, -32768, 32767).astype(np.int16)
+    raw_wav = Path("/tmp/single_pass_raw.wav")
+    out_wav = WORK / "beat_00.wav"
     wavfile.write(str(raw_wav), sr_out, i16)
 
-    ff_cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(raw_wav)]
-    if abs(qwen_speed - 1.0) > 0.005:
-        ff_cmd += ["-af", f"atempo={qwen_speed:.3f}"]
-    ff_cmd += ["-ar", "48000", "-ac", "1", "-c:a", "pcm_s16le", str(out_wav)]
+    raw_dur = len(a_np) / float(sr_out)
+    filters = []
+    if target_dur > 5.0:
+        desired_speech = max(4.0, target_dur - 0.6)
+        eff_tempo = max(0.88, min(1.18, raw_dur / desired_speech))
+        if abs(eff_tempo - 1.0) > 0.005:
+            filters.append(f"atempo={eff_tempo:.4f}")
+        filters.append(f"apad=whole_dur={target_dur:.4f}")
+        filters.append(f"atrim=0:{target_dur:.4f}")
+    elif abs(qwen_speed - 1.0) > 0.005:
+        filters.append(f"atempo={qwen_speed:.4f}")
+    # Gentle dynamics leveling so loudness stays steady like reference voice
+    filters.append("dynaudnorm=f=150:g=11:p=0.9:m=6")
+    ff_cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(raw_wav), "-af", ",".join(filters), "-ar", "48000", "-ac", "1", "-c:a", "pcm_s16le", str(out_wav)]
     subprocess.run(ff_cmd, check=True)
-    dur = len(full_audio) / float(sr_out) / max(0.5, qwen_speed)
-    print(f"[kaggle-gpu] Beat {idx:02d} ({beat['id']}) -> {out_wav.name} (~{dur:.2f}s)")
-    manifest.append({"index": idx, "id": beat["id"], "file": out_wav.name})
+    print(f"[kaggle-gpu] Single-pass DONE -> {out_wav.name} (raw={raw_dur:.2f}s, target={target_dur:.2f}s)")
+    manifest.append({"index": 0, "id": "single_pass", "file": out_wav.name})
+else:
+  for idx, beat in enumerate(beats):
+      sent_chunks = beat["sentences"]
+      pcm_parts = []
+      sr_out = 24000
+      for s_idx, item in enumerate(sent_chunks):
+          s_in = item["text"]
+          pause_sec = float(item["pause"])
+          torch.manual_seed(42 + idx * 101 + s_idx * 19)
+          wavs, sr = model.generate_voice_clone(
+              text=s_in,
+              language=language,
+              voice_clone_prompt=voice_prompt,
+              non_streaming_mode=True,
+          )
+          sr_out = int(sr)
+          a_np = np.asarray(wavs[0], dtype=np.float32).squeeze()
+          a_np = trim_gentle(a_np, sr_out)
+          pcm_parts.append(a_np)
+          if pause_sec > 0.0:
+              pcm_parts.append(np.zeros(int(round(pause_sec * sr_out)), dtype=np.float32))
 
+      full_audio = np.concatenate(pcm_parts) if pcm_parts else np.zeros(int(sr_out * 0.2), dtype=np.float32)
+      i16 = np.clip(full_audio * 32767.0, -32768, 32767).astype(np.int16)
+      raw_wav = Path(f"/tmp/beat_{idx:02d}_raw.wav")
+      out_wav = WORK / f"beat_{idx:02d}.wav"
+      wavfile.write(str(raw_wav), sr_out, i16)
+
+      ff_cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(raw_wav)]
+      if abs(qwen_speed - 1.0) > 0.005:
+          ff_cmd += ["-af", f"atempo={qwen_speed:.3f}"]
+      ff_cmd += ["-ar", "48000", "-ac", "1", "-c:a", "pcm_s16le", str(out_wav)]
+      subprocess.run(ff_cmd, check=True)
+      dur = len(full_audio) / float(sr_out) / max(0.5, qwen_speed)
+      print(f"[kaggle-gpu] Beat {idx:02d} ({beat['id']}) -> {out_wav.name} (~{dur:.2f}s)")
+      manifest.append({"index": idx, "id": beat["id"], "file": out_wav.name})
 (WORK / "manifest.json").write_text(json.dumps({"beats": manifest}, indent=2), encoding="utf-8")
 print("[kaggle-gpu] DONE: all beats rendered on GPU.")
 '''
@@ -223,6 +278,8 @@ def run_kaggle_qwen3_batch(
         "model_id": meta.get("qwenModel") or "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
         "language": meta.get("qwenLanguage", "English"),
         "speed": max(0.75, min(1.25, float(meta.get("qwenSpeed", 1.0)))),
+        "single_pass": bool(meta.get("qwenSinglePass", False)),
+        "target_dur": float(meta.get("targetDurationSec") or 0.0),
         "ref_url": ref_url,
         "ref_mp3_b64": ref_mp3_b64,
         "ref_text": ref_text,

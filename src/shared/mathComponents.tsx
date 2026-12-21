@@ -2,8 +2,9 @@ import { Gradient, Grid, Latex, Layout, Line, Rect, Spline, Txt } from '@revideo
 import { createRef } from '@revideo/core';
 import { THEME } from './theme';
 
+export const B3_BG = '#141416';
 export const B3_WHITE = '#F4F4F6';
-export const B3_MUTED = '#9496A1';
+export const B3_MUTED = '#9A9CA8';
 export const B3_CYAN = '#58C4DD';
 export const B3_CYAN_DARK = '#256B87';
 export const B3_GOLD = '#F4D35E';
@@ -14,10 +15,7 @@ export const B3_SPARK = '#D9F99D';
 
 /**
  * Crisp MathJax SVG LaTeX node for Revideo (@revideo/2d).
- *
- * IMPORTANT: In @revideo/2d, <Latex> extends <Img>, NOT <Txt>.
- * - Never pass `fill` (that paints the bounding box solid!). Color MUST be inside TeX via `\color{...}`.
- * - Never pass `fontSize` (ignored by Img). Scale via `height` or `width`.
+ * <Latex> extends <Img>, so color MUST be inside TeX (\color{...}) and sizing via height/width.
  */
 export function createMathTex(
   tex: string,
@@ -37,7 +35,7 @@ export function createMathTex(
   if (opts.width !== undefined) {
     sizeProps.width = opts.width;
   } else {
-    sizeProps.height = opts.height ?? 74;
+    sizeProps.height = opts.height ?? 78;
   }
 
   return (
@@ -53,7 +51,7 @@ export function createMathTex(
 }
 
 /**
- * Editorial STIX Two Text serif typography helper (3Blue1Brown / Computer Modern feel).
+ * Editorial STIX Two Text serif typography helper.
  */
 export function createSerifText(
   text: string,
@@ -81,7 +79,7 @@ export function createSerifText(
       width={opts.width}
       fontFamily={THEME.fontSerif}
       fontSize={fs}
-      lineHeight={opts.lineHeight ?? Math.round(fs * 1.25)}
+      lineHeight={opts.lineHeight ?? Math.round(fs * 1.24)}
       fontWeight={opts.fontWeight ?? 400}
       fontStyle={opts.fontStyle ?? 'normal'}
       fill={opts.fill ?? B3_WHITE}
@@ -101,7 +99,8 @@ export interface MathPlaneConfig {
   yMin: number;
   yMax: number;
   showGrid?: boolean;
-  showTicks?: boolean;
+  xTicks?: number[];
+  yTicks?: number[];
   xLabel?: string;
   yLabel?: string;
   opacity?: number;
@@ -109,8 +108,8 @@ export interface MathPlaneConfig {
 }
 
 /**
- * Clean 3Blue1Brown-style 2D Cartesian coordinate plane on pure black.
- * Crisp 2.5px white axes, optional subtle tick marks, italic STIX Two Text labels.
+ * Clean 3Blue1Brown-style 2D Cartesian coordinate plane with crisp white axes
+ * and legible STIX Two Text numeric tick labels.
  */
 export function createMathPlane(cfg: MathPlaneConfig) {
   const { width, height, xMin, xMax, yMin, yMax } = cfg;
@@ -128,16 +127,8 @@ export function createMathPlane(cfg: MathPlaneConfig) {
   const [axX, axBottomY] = toLocal(originX, yMin);
   const [, axTopY] = toLocal(originX, yMax);
 
-  const xTicks: number[] = [];
-  const yTicks: number[] = [];
-  if (cfg.showTicks) {
-    for (let tx = Math.ceil(xMin); tx <= Math.floor(xMax); tx++) {
-      if (tx !== 0) xTicks.push(tx);
-    }
-    for (let ty = Math.ceil(yMin); ty <= Math.floor(yMax); ty++) {
-      if (ty !== 0) yTicks.push(ty);
-    }
-  }
+  const xTicks = cfg.xTicks ?? [];
+  const yTicks = cfg.yTicks ?? [];
 
   const node = (
     <Layout
@@ -151,64 +142,81 @@ export function createMathPlane(cfg: MathPlaneConfig) {
           width={width}
           height={height}
           spacing={80}
-          stroke={'#18181D'}
+          stroke={'#222228'}
           lineWidth={1}
         />
       )}
-      {/* X-axis */}
       <Line
         points={[
           [axLeftX, axY],
           [axRightX, axY],
         ]}
-        stroke={'#D8D8E0'}
+        stroke={'#E0E0E8'}
         lineWidth={2.5}
         endArrow
         arrowSize={13}
       />
-      {/* Y-axis */}
       <Line
         points={[
           [axX, axBottomY],
           [axX, axTopY],
         ]}
-        stroke={'#D8D8E0'}
+        stroke={'#E0E0E8'}
         lineWidth={2.5}
         endArrow
         arrowSize={13}
       />
-      {/* Clean hairline ticks */}
       {xTicks.map((tx) => {
         const [px] = toLocal(tx, originY);
         return (
-          <Line
-            points={[
-              [px, axY - 7],
-              [px, axY + 7],
-            ]}
-            stroke={'#9496A1'}
-            lineWidth={2}
-          />
+          <Layout>
+            <Line
+              points={[
+                [px, axY - 7],
+                [px, axY + 7],
+              ]}
+              stroke={'#A6A8B4'}
+              lineWidth={2}
+            />
+            <Txt
+              text={String(tx)}
+              x={px}
+              y={axY + 28}
+              fontFamily={THEME.fontSerif}
+              fontSize={24}
+              fill={B3_MUTED}
+            />
+          </Layout>
         );
       })}
       {yTicks.map((ty) => {
         const [, py] = toLocal(originX, ty);
         return (
-          <Line
-            points={[
-              [axX - 7, py],
-              [axX + 7, py],
-            ]}
-            stroke={'#9496A1'}
-            lineWidth={2}
-          />
+          <Layout>
+            <Line
+              points={[
+                [axX - 7, py],
+                [axX + 7, py],
+              ]}
+              stroke={'#A6A8B4'}
+              lineWidth={2}
+            />
+            <Txt
+              text={String(ty)}
+              x={axX - 30}
+              y={py}
+              fontFamily={THEME.fontSerif}
+              fontSize={24}
+              fill={B3_MUTED}
+            />
+          </Layout>
         );
       })}
       {cfg.xLabel && (
         <Txt
           text={cfg.xLabel}
-          x={axRightX - 10}
-          y={axY + 38}
+          x={axRightX - 8}
+          y={axY - 30}
           fontFamily={THEME.fontSerif}
           fontStyle={'italic'}
           fontSize={36}
@@ -218,8 +226,8 @@ export function createMathPlane(cfg: MathPlaneConfig) {
       {cfg.yLabel && (
         <Txt
           text={cfg.yLabel}
-          x={axX + 38}
-          y={axTopY + 14}
+          x={axX + 34}
+          y={axTopY + 12}
           fontFamily={THEME.fontSerif}
           fontStyle={'italic'}
           fontSize={36}
@@ -232,9 +240,6 @@ export function createMathPlane(cfg: MathPlaneConfig) {
   return { node, toLocal };
 }
 
-/**
- * Sample y = fn(x) into local coordinates for smooth Revideo <Spline> write-on.
- */
 export function sampleFunctionPoints(
   fn: (x: number) => number,
   xStart: number,
@@ -267,7 +272,7 @@ export function createCurveSpline(
       points={points}
       smoothness={0.35}
       stroke={opts.stroke ?? B3_CYAN}
-      lineWidth={opts.lineWidth ?? 5}
+      lineWidth={opts.lineWidth ?? 5.5}
       lineDash={opts.lineDash ?? []}
       lineCap={'round'}
       end={opts.end ?? 0}
@@ -276,9 +281,6 @@ export function createCurveSpline(
   );
 }
 
-/**
- * Crisp 3Blue1Brown-style radial impact spark burst (like collision sparks).
- */
 export function createSparkBurst(opts: {
   x?: number;
   y?: number;
@@ -286,8 +288,8 @@ export function createSparkBurst(opts: {
   color?: string;
   sparkRef?: ReturnType<typeof createRef<Layout>>;
 } = {}) {
-  const rInner = (opts.radius ?? 26) * 0.42;
-  const rOuter = opts.radius ?? 26;
+  const rInner = (opts.radius ?? 28) * 0.45;
+  const rOuter = opts.radius ?? 28;
   const color = opts.color ?? B3_SPARK;
   const angles = [0, 45, 90, 135, 180, 225, 270, 315];
 
@@ -308,7 +310,7 @@ export function createSparkBurst(opts: {
               [Math.cos(rad) * rOuter, Math.sin(rad) * rOuter],
             ]}
             stroke={color}
-            lineWidth={3}
+            lineWidth={3.2}
             lineCap={'round'}
           />
         );
@@ -318,9 +320,7 @@ export function createSparkBurst(opts: {
 }
 
 /**
- * 3Blue1Brown-aesthetic IEEE-754 32-bit float block bar:
- * Metallic silver/cyan/gold gradient blocks with crisp 2px white borders
- * and large legible STIX Two Text serif labels.
+ * 3Blue1Brown metallic gradient IEEE-754 32-bit block bar with grouped readable bits.
  */
 export function createIeee754Bar(opts: {
   x?: number;
@@ -335,10 +335,10 @@ export function createIeee754Bar(opts: {
   mantTxtRef?: ReturnType<typeof createRef<Txt>>;
 } = {}) {
   const w = opts.width ?? 920;
-  const signW = 90;
-  const expW = 290;
+  const signW = 92;
+  const expW = 316;
   const mantW = w - signW - expW - 16;
-  const blockH = 96;
+  const blockH = 104;
 
   const signGrad = new Gradient({
     type: 'linear',
@@ -378,25 +378,24 @@ export function createIeee754Bar(opts: {
       opacity={opts.opacity ?? 0}
       direction={'column'}
       alignItems={'center'}
-      gap={18}
+      gap={16}
       layout
     >
-      {/* Top bit-count labels in crisp STIX Two Text serif */}
       <Layout direction={'row'} gap={8} width={w} layout>
         <Txt
           width={signW}
-          text={'1 bit'}
+          text={'Sign'}
           textAlign={'center'}
           fontFamily={THEME.fontSerif}
-          fontSize={28}
-          fill={B3_MUTED}
+          fontSize={30}
+          fill={B3_WHITE}
         />
         <Txt
           width={expW}
           text={'8-bit Exponent (E)'}
           textAlign={'center'}
           fontFamily={THEME.fontSerif}
-          fontSize={28}
+          fontSize={30}
           fill={B3_CYAN}
         />
         <Txt
@@ -404,21 +403,20 @@ export function createIeee754Bar(opts: {
           text={'23-bit Mantissa (M)'}
           textAlign={'center'}
           fontFamily={THEME.fontSerif}
-          fontSize={28}
+          fontSize={30}
           fill={B3_GOLD}
         />
       </Layout>
 
-      {/* Luminous metallic blocks with crisp 2px white borders */}
       <Layout direction={'row'} gap={8} alignItems={'center'} layout>
         <Rect
           ref={opts.signRef}
           width={signW}
           height={blockH}
-          radius={4}
+          radius={6}
           fill={signGrad}
           stroke={B3_WHITE}
-          lineWidth={2.2}
+          lineWidth={2.4}
           alignItems={'center'}
           justifyContent={'center'}
           layout
@@ -426,7 +424,7 @@ export function createIeee754Bar(opts: {
           <Txt
             text={'0'}
             fontFamily={THEME.fontMono}
-            fontSize={36}
+            fontSize={38}
             fontWeight={700}
             fill={'#111114'}
           />
@@ -435,19 +433,19 @@ export function createIeee754Bar(opts: {
           ref={opts.expRef}
           width={expW}
           height={blockH}
-          radius={4}
+          radius={6}
           fill={expGrad}
           stroke={B3_WHITE}
-          lineWidth={2.2}
+          lineWidth={2.4}
           alignItems={'center'}
           justifyContent={'center'}
           layout
         >
           <Txt
             ref={opts.expTxtRef}
-            text={'10000001'}
+            text={'1000 0001'}
             fontFamily={THEME.fontMono}
-            fontSize={32}
+            fontSize={34}
             fontWeight={700}
             fill={'#09141A'}
           />
@@ -456,19 +454,19 @@ export function createIeee754Bar(opts: {
           ref={opts.mantRef}
           width={mantW}
           height={blockH}
-          radius={4}
+          radius={6}
           fill={mantGrad}
           stroke={B3_WHITE}
-          lineWidth={2.2}
+          lineWidth={2.4}
           alignItems={'center'}
           justifyContent={'center'}
           layout
         >
           <Txt
             ref={opts.mantTxtRef}
-            text={'00000000000000000000000'}
+            text={'0000 0000 0000 …'}
             fontFamily={THEME.fontMono}
-            fontSize={25}
+            fontSize={31}
             fontWeight={700}
             fill={'#1A1405'}
           />

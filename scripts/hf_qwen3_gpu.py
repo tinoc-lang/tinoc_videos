@@ -399,6 +399,7 @@ def run_hf_qwen3_single_pass(
         # Pad or trim cleanly to hit exact target_dur
         filters.append(f"apad=whole_dur={target_dur:.4f}")
         filters.append(f"atrim=0:{target_dur:.4f}")
+        filters.append("dynaudnorm=f=150:g=11:p=0.9:m=6")
     elif abs(eff_tempo - 1.0) > 0.005:
         filters.append(f"atempo={eff_tempo:.4f}")
 
