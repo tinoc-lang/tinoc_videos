@@ -62,22 +62,6 @@ HUMAN_DENOISE_PREFIX = "afftdn=nf=-25,"
 # Word-boundary phonetic respellings so Kokoro / edge-tts pronounce C/C++ & Tinoc cleanly
 # while captions and .srt subtitles restore the exact original spelling.
 SPOKEN_REPLACEMENTS = [
-    # Math + Programming pronunciation rules
-    (r"\b0x5f3759df\b", "zero x five f three seven five nine d f"),
-    (r"\bQuake III\b", "Quake Three"),
-    (r"\bIEEE 754\b", "I triple E seven fifty-four"),
-    (r"1/√x", "one over the square root of x"),
-    (r"√x", "square root of x"),
-    (r"\b96\.6%", "ninety-six point six percent"),
-    (r"\b99\.8%", "ninety-nine point eight percent"),
-    (r"\b3\.4%", "three point four percent"),
-    (r"\bO\(n log n\)", "big O of n log n"),
-    (r"\bO\(1\)", "big O of one"),
-    (r"\bO\(n\)", "big O of n"),
-    (r"\be\^\{iπ\}|\be\^\(iπ\)", "e to the i pi"),
-    (r"π", "pi"),
-    (r"∞", "infinity"),
-    (r"\b1999\b", "nineteen ninety-nine"),
     # C / C++ / Systems terms
     (r"\bC\+\+26\b", "C plus plus twenty-six"),
     (r"\bC\+\+23\b", "C plus plus twenty-three"),
@@ -1509,6 +1493,7 @@ async def process_episode(
             fallback_voice = meta.get("fallbackVoice", "am_fenrir")
             active_engine = "edge" if engine == "auto" else engine
 
+            single_pass_wav: Path | None = None
             remote_gpu_wavs: list[Path] | None = None
             qwen_backend = (meta.get("qwenBackend") or "auto").strip().lower()
             has_kaggle_creds = bool(
@@ -1557,17 +1542,35 @@ async def process_episode(
                             break
                         if bk == "hf":
                             try:
-                                from hf_qwen3_gpu import run_hf_qwen3_batch
-                                remote_gpu_wavs = run_hf_qwen3_batch(
-                                    beats_spec=beats_spec,
-                                    ref_wav=vp,
-                                    ref_text=ref_text,
-                                    meta=meta,
-                                    out_dir=tmp / "hf_gpu_out",
-                                )
-                                print(f"[tts] HF ZeroGPU (A10G) rendered {len(remote_gpu_wavs)} beats with {meta.get('qwenModel', 'Qwen3-TTS-1.7B')}!")
+                                if meta.get("qwenSinglePass"):
+                                    from hf_qwen3_gpu import run_hf_qwen3_single_pass
+                                    full_spoken = " ".join(
+                                        apply_spoken_fixes(b["narration"]).strip()
+                                        for b in beats_in
+                                        if b.get("narration", "").strip()
+                                    )
+                                    single_pass_wav = run_hf_qwen3_single_pass(
+                                        full_text=full_spoken,
+                                        ref_wav=vp,
+                                        ref_text=ref_text,
+                                        meta=meta,
+                                        out_wav=tmp / "hf_single_pass.wav",
+                                    )
+                                    remote_gpu_wavs = [single_pass_wav]
+                                    print("[tts] HF ZeroGPU (A10G) rendered single-pass Short audio!")
+                                else:
+                                    from hf_qwen3_gpu import run_hf_qwen3_batch
+                                    remote_gpu_wavs = run_hf_qwen3_batch(
+                                        beats_spec=beats_spec,
+                                        ref_wav=vp,
+                                        ref_text=ref_text,
+                                        meta=meta,
+                                        out_dir=tmp / "hf_gpu_out",
+                                    )
+                                    print(f"[tts] HF ZeroGPU (A10G) rendered {len(remote_gpu_wavs)} beats with {meta.get('qwenModel', 'Qwen3-TTS-1.7B')}!")
                             except Exception as exc:
                                 print(f"[tts] HF ZeroGPU unavailable ({exc}); trying next GPU backend...")
+                                single_pass_wav = None
                                 remote_gpu_wavs = None
                         elif bk == "kaggle" and has_kaggle_creds:
                             try:
@@ -1590,73 +1593,115 @@ async def process_episode(
                     if meta.get("qwenModel", "").endswith("1.7B-Base"):
                         meta = {**meta, "qwenModel": "Qwen/Qwen3-TTS-12Hz-0.6B-Base"}
 
-            for idx, b in enumerate(beats_in):
-                narration = b["narration"]
-                gap = float(b.get("pause_after", 0.25))
-                if active_engine == "qwen3" and remote_gpu_wavs is not None:
-                    out_file = remote_gpu_wavs[idx]
-                    words = align_words_whisper(out_file, narration)
-                    last_end = words[-1]["end"] if words else 0.0
-                elif active_engine == "qwen3":
-                    out_file = tmp / f"raw_{idx:02d}.wav"
-                    words = synth_beat_qwen3(narration, ep_dir, meta, out_file)
-                    last_end = words[-1]["end"] if words else 0.0
-                elif active_engine == "pocket":
-                    out_file = tmp / f"raw_{idx:02d}.wav"
-                    words = synth_beat_pocket(narration, ep_dir, meta, out_file)
-                    last_end = words[-1]["end"] if words else 0.0
-                elif active_engine == "kokoro":
-                    out_file = tmp / f"raw_{idx:02d}.wav"
-                    k_voice = fallback_voice if engine == "auto" else voice
-                    words = synth_beat_kokoro(narration, k_voice, lang_code, speed, out_file)
-                    last_end = words[-1]["end"] if words else 0.0
-                else:
-                    out_file = tmp / f"raw_{idx:02d}.mp3"
-                    try:
-                        words = await synth_beat_edge(narration, voice, rate, pitch, out_file)
-                        last_end = words[-1]["end"] if words else 0.0
-                    except Exception as exc:
-                        if engine != "auto":
-                            raise
-                        print(f"[tts] edge-tts unavailable ({exc}); switching smoothly to Kokoro-82M ({fallback_voice})...")
-                        active_engine = "kokoro"
-                        out_file = tmp / f"raw_{idx:02d}.wav"
-                        words = synth_beat_kokoro(narration, fallback_voice, lang_code, speed, out_file)
-                        last_end = words[-1]["end"] if words else 0.0
-
-                raw_beat_words.append(words)
-                beat_items.append((out_file, last_end, gap))
-
-            offsets, total_dur = concat_audio_sample_accurate(
-                beat_items,
-                public_mp3,
-                apply_studio_eq=(engine == "kokoro"),
-                bg_music=bg_music,
-                bg_db=bg_db,
-                voice_clone=(engine in ("pocket", "qwen3")),
-            )
-            if engine in ("pocket", "qwen3"):
-                vp = resolve_voice_prompt(ep_dir, meta)
-                if vp and vp.exists() and vp.suffix.lower() != ".safetensors":
-                    run_voice_similarity_qa(vp, public_mp3, slug)
-
-            for idx, (b, words, (start_sec, speech_dur)) in enumerate(zip(beats_in, raw_beat_words, offsets)):
-                gap = float(b.get("pause_after", 0.25))
-                shifted = normalize_caption_words([
-                    {"word": w["word"], "start": round(w["start"] + start_sec, 4), "end": round(w["end"] + start_sec, 4)}
-                    for w in words
-                ])
-                all_words.extend(shifted)
-                beats_out.append(
-                    {
-                        **b,
-                        "start": round(start_sec, 4),
-                        "speech_duration": round(speech_dur, 4),
-                        "duration": round(speech_dur + gap, 4),
-                        "words": shifted,
-                    }
+            if single_pass_wav is not None and single_pass_wav.exists():
+                total_dur = master_audio_file(
+                    single_pass_wav,
+                    public_mp3,
+                    apply_studio_eq=False,
+                    denoise=False,
+                    bg_music=bg_music,
+                    bg_db=bg_db,
+                    voice_clone=True,
                 )
+                vp_qa = resolve_voice_prompt(ep_dir, meta)
+                if vp_qa and vp_qa.exists() and vp_qa.suffix.lower() != ".safetensors":
+                    run_voice_similarity_qa(vp_qa, public_mp3, slug)
+                full_text = " ".join(b.get("narration", "") for b in beats_in)
+                all_words = normalize_caption_words(align_words_whisper(single_pass_wav, full_text))
+                counts = [max(1, len(b.get("narration", "").split())) for b in beats_in]
+                total_counts = sum(counts)
+                w_cursor = 0
+                t_cursor = 0.0
+                for idx, (b, cnt) in enumerate(zip(beats_in, counts)):
+                    if idx == len(beats_in) - 1:
+                        b_words = all_words[w_cursor:]
+                    else:
+                        take = max(1, int(round(len(all_words) * (cnt / total_counts))))
+                        b_words = all_words[w_cursor : w_cursor + take]
+                        w_cursor += take
+                    b_start = 0.0 if idx == 0 else (b_words[0]["start"] if b_words else t_cursor)
+                    b_end = (
+                        total_dur
+                        if idx == len(beats_in) - 1
+                        else (b_words[-1]["end"] if b_words else b_start + total_dur * (cnt / total_counts))
+                    )
+                    t_cursor = b_end
+                    beats_out.append(
+                        {
+                            **b,
+                            "start": round(b_start, 4),
+                            "speech_duration": round(max(0.1, b_end - b_start), 4),
+                            "duration": round(max(0.1, b_end - b_start), 4),
+                            "words": b_words,
+                        }
+                    )
+            else:
+                for idx, b in enumerate(beats_in):
+                    narration = b["narration"]
+                    gap = float(b.get("pause_after", 0.25))
+                    if active_engine == "qwen3" and remote_gpu_wavs is not None:
+                        out_file = remote_gpu_wavs[idx]
+                        words = align_words_whisper(out_file, narration)
+                        last_end = words[-1]["end"] if words else 0.0
+                    elif active_engine == "qwen3":
+                        out_file = tmp / f"raw_{idx:02d}.wav"
+                        words = synth_beat_qwen3(narration, ep_dir, meta, out_file)
+                        last_end = words[-1]["end"] if words else 0.0
+                    elif active_engine == "pocket":
+                        out_file = tmp / f"raw_{idx:02d}.wav"
+                        words = synth_beat_pocket(narration, ep_dir, meta, out_file)
+                        last_end = words[-1]["end"] if words else 0.0
+                    elif active_engine == "kokoro":
+                        out_file = tmp / f"raw_{idx:02d}.wav"
+                        k_voice = fallback_voice if engine == "auto" else voice
+                        words = synth_beat_kokoro(narration, k_voice, lang_code, speed, out_file)
+                        last_end = words[-1]["end"] if words else 0.0
+                    else:
+                        out_file = tmp / f"raw_{idx:02d}.mp3"
+                        try:
+                            words = await synth_beat_edge(narration, voice, rate, pitch, out_file)
+                            last_end = words[-1]["end"] if words else 0.0
+                        except Exception as exc:
+                            if engine != "auto":
+                                raise
+                            print(f"[tts] edge-tts unavailable ({exc}); switching smoothly to Kokoro-82M ({fallback_voice})...")
+                            active_engine = "kokoro"
+                            out_file = tmp / f"raw_{idx:02d}.wav"
+                            words = synth_beat_kokoro(narration, fallback_voice, lang_code, speed, out_file)
+                            last_end = words[-1]["end"] if words else 0.0
 
+                    raw_beat_words.append(words)
+                    beat_items.append((out_file, last_end, gap))
+
+                offsets, total_dur = concat_audio_sample_accurate(
+                    beat_items,
+                    public_mp3,
+                    apply_studio_eq=(engine == "kokoro"),
+                    bg_music=bg_music,
+                    bg_db=bg_db,
+                    voice_clone=(engine in ("pocket", "qwen3")),
+                )
+                if engine in ("pocket", "qwen3"):
+                    vp = resolve_voice_prompt(ep_dir, meta)
+                    if vp and vp.exists() and vp.suffix.lower() != ".safetensors":
+                        run_voice_similarity_qa(vp, public_mp3, slug)
+
+                for idx, (b, words, (start_sec, speech_dur)) in enumerate(zip(beats_in, raw_beat_words, offsets)):
+                    gap = float(b.get("pause_after", 0.25))
+                    shifted = normalize_caption_words([
+                        {"word": w["word"], "start": round(w["start"] + start_sec, 4), "end": round(w["end"] + start_sec, 4)}
+                        for w in words
+                    ])
+                    all_words.extend(shifted)
+                    beats_out.append(
+                        {
+                            **b,
+                            "start": round(start_sec, 4),
+                            "speech_duration": round(speech_dur, 4),
+                            "duration": round(speech_dur + gap, 4),
+                            "words": shifted,
+                        }
+                    )
     is_wide = meta.get("format", "short") == "wide"
     captions = group_captions(all_words, max_words=6 if is_wide else 3, max_chars=40 if is_wide else 24)
 

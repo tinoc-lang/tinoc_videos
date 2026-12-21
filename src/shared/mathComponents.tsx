@@ -1,39 +1,59 @@
-import { Grid, Latex, Layout, Line, Rect, Spline, Txt } from '@revideo/2d';
+import { Gradient, Grid, Latex, Layout, Line, Rect, Spline, Txt } from '@revideo/2d';
 import { createRef } from '@revideo/core';
 import { THEME } from './theme';
-import { MINIMAL_MUTED, MINIMAL_TEXT } from './components';
+
+export const B3_WHITE = '#F4F4F6';
+export const B3_MUTED = '#9496A1';
+export const B3_CYAN = '#58C4DD';
+export const B3_CYAN_DARK = '#256B87';
+export const B3_GOLD = '#F4D35E';
+export const B3_GOLD_DARK = '#A8821D';
+export const B3_RED = '#E06C75';
+export const B3_GREEN = '#83C167';
+export const B3_SPARK = '#D9F99D';
 
 /**
  * Crisp MathJax SVG LaTeX node for Revideo (@revideo/2d).
- * Supports multi-part morphing via double braces: tex={'{{y}} {{=}} {{x^2}}'}
+ *
+ * IMPORTANT: In @revideo/2d, <Latex> extends <Img>, NOT <Txt>.
+ * - Never pass `fill` (that paints the bounding box solid!). Color MUST be inside TeX via `\color{...}`.
+ * - Never pass `fontSize` (ignored by Img). Scale via `height` or `width`.
  */
 export function createMathTex(
   tex: string,
   opts: {
     x?: number;
     y?: number;
-    fontSize?: number;
-    fill?: string;
+    height?: number;
+    width?: number;
+    color?: string;
     opacity?: number;
     texRef?: ReturnType<typeof createRef<Latex>>;
   } = {}
 ) {
+  const color = opts.color ?? B3_WHITE;
+  const wrappedTex = tex.includes('\\color') ? tex : `{\\color{${color}} ${tex}}`;
+  const sizeProps: { height?: number; width?: number } = {};
+  if (opts.width !== undefined) {
+    sizeProps.width = opts.width;
+  } else {
+    sizeProps.height = opts.height ?? 74;
+  }
+
   return (
     <Latex
       ref={opts.texRef}
-      tex={tex}
+      tex={wrappedTex}
       x={opts.x ?? 0}
       y={opts.y ?? 0}
-      fontSize={opts.fontSize ?? 52}
-      fill={opts.fill ?? MINIMAL_TEXT}
       opacity={opts.opacity ?? 1}
+      {...sizeProps}
     />
   );
 }
 
 /**
- * Editorial STIX Two Text serif typography helper.
- * Sized ~12% larger than Inter by default to match optical x-height.
+ * Editorial STIX Two Text serif typography helper (3Blue1Brown / Computer Modern feel).
  */
 export function createSerifText(
   text: string,
@@ -47,6 +67,7 @@ export function createSerifText(
     opacity?: number;
     lineHeight?: number;
     textAlign?: 'left' | 'center' | 'right';
+    width?: number;
     txtRef?: ReturnType<typeof createRef<Txt>>;
   } = {}
 ) {
@@ -57,12 +78,13 @@ export function createSerifText(
       text={text}
       x={opts.x ?? 0}
       y={opts.y ?? 0}
+      width={opts.width}
       fontFamily={THEME.fontSerif}
       fontSize={fs}
-      lineHeight={opts.lineHeight ?? Math.round(fs * 1.28)}
+      lineHeight={opts.lineHeight ?? Math.round(fs * 1.25)}
       fontWeight={opts.fontWeight ?? 400}
       fontStyle={opts.fontStyle ?? 'normal'}
-      fill={opts.fill ?? MINIMAL_TEXT}
+      fill={opts.fill ?? B3_WHITE}
       opacity={opts.opacity ?? 1}
       textAlign={opts.textAlign ?? 'center'}
     />
@@ -79,6 +101,7 @@ export interface MathPlaneConfig {
   yMin: number;
   yMax: number;
   showGrid?: boolean;
+  showTicks?: boolean;
   xLabel?: string;
   yLabel?: string;
   opacity?: number;
@@ -86,9 +109,8 @@ export interface MathPlaneConfig {
 }
 
 /**
- * Clean 2D Cartesian coordinate plane helper.
- * Returns { node, toLocal } where toLocal(mx, my) converts math coordinates
- * into Revideo local coordinates (automatically negating +Y upward).
+ * Clean 3Blue1Brown-style 2D Cartesian coordinate plane on pure black.
+ * Crisp 2.5px white axes, optional subtle tick marks, italic STIX Two Text labels.
  */
 export function createMathPlane(cfg: MathPlaneConfig) {
   const { width, height, xMin, xMax, yMin, yMax } = cfg;
@@ -106,6 +128,17 @@ export function createMathPlane(cfg: MathPlaneConfig) {
   const [axX, axBottomY] = toLocal(originX, yMin);
   const [, axTopY] = toLocal(originX, yMax);
 
+  const xTicks: number[] = [];
+  const yTicks: number[] = [];
+  if (cfg.showTicks) {
+    for (let tx = Math.ceil(xMin); tx <= Math.floor(xMax); tx++) {
+      if (tx !== 0) xTicks.push(tx);
+    }
+    for (let ty = Math.ceil(yMin); ty <= Math.floor(yMax); ty++) {
+      if (ty !== 0) yTicks.push(ty);
+    }
+  }
+
   const node = (
     <Layout
       ref={cfg.planeRef}
@@ -118,50 +151,79 @@ export function createMathPlane(cfg: MathPlaneConfig) {
           width={width}
           height={height}
           spacing={80}
-          stroke={THEME.mathGrid}
+          stroke={'#18181D'}
           lineWidth={1}
         />
       )}
+      {/* X-axis */}
       <Line
         points={[
           [axLeftX, axY],
           [axRightX, axY],
         ]}
-        stroke={THEME.mathAxis}
+        stroke={'#D8D8E0'}
         lineWidth={2.5}
         endArrow
-        arrowSize={12}
+        arrowSize={13}
       />
+      {/* Y-axis */}
       <Line
         points={[
           [axX, axBottomY],
           [axX, axTopY],
         ]}
-        stroke={THEME.mathAxis}
+        stroke={'#D8D8E0'}
         lineWidth={2.5}
         endArrow
-        arrowSize={12}
+        arrowSize={13}
       />
+      {/* Clean hairline ticks */}
+      {xTicks.map((tx) => {
+        const [px] = toLocal(tx, originY);
+        return (
+          <Line
+            points={[
+              [px, axY - 7],
+              [px, axY + 7],
+            ]}
+            stroke={'#9496A1'}
+            lineWidth={2}
+          />
+        );
+      })}
+      {yTicks.map((ty) => {
+        const [, py] = toLocal(originX, ty);
+        return (
+          <Line
+            points={[
+              [axX - 7, py],
+              [axX + 7, py],
+            ]}
+            stroke={'#9496A1'}
+            lineWidth={2}
+          />
+        );
+      })}
       {cfg.xLabel && (
         <Txt
           text={cfg.xLabel}
           x={axRightX - 10}
-          y={axY + 30}
+          y={axY + 38}
           fontFamily={THEME.fontSerif}
           fontStyle={'italic'}
-          fontSize={30}
-          fill={MINIMAL_MUTED}
+          fontSize={36}
+          fill={B3_WHITE}
         />
       )}
       {cfg.yLabel && (
         <Txt
           text={cfg.yLabel}
-          x={axX + 34}
-          y={axTopY + 12}
+          x={axX + 38}
+          y={axTopY + 14}
           fontFamily={THEME.fontSerif}
           fontStyle={'italic'}
-          fontSize={30}
-          fill={MINIMAL_MUTED}
+          fontSize={36}
+          fill={B3_WHITE}
         />
       )}
     </Layout>
@@ -171,8 +233,7 @@ export function createMathPlane(cfg: MathPlaneConfig) {
 }
 
 /**
- * Sample a mathematical function y = fn(x) into a smooth Revideo <Spline>.
- * Starts with end={0} by default for Manim-style curve write-on via splineRef().end(1, dur).
+ * Sample y = fn(x) into local coordinates for smooth Revideo <Spline> write-on.
  */
 export function sampleFunctionPoints(
   fn: (x: number) => number,
@@ -205,8 +266,8 @@ export function createCurveSpline(
       ref={opts.splineRef}
       points={points}
       smoothness={0.35}
-      stroke={opts.stroke ?? THEME.mathBlue}
-      lineWidth={opts.lineWidth ?? 4.5}
+      stroke={opts.stroke ?? B3_CYAN}
+      lineWidth={opts.lineWidth ?? 5}
       lineDash={opts.lineDash ?? []}
       lineCap={'round'}
       end={opts.end ?? 0}
@@ -216,8 +277,50 @@ export function createCurveSpline(
 }
 
 /**
- * Minimal IEEE-754 32-bit float bit-layout bar (Sign | Exponent | Mantissa)
- * styled strictly in muted minimal-dev-video tones with zero neon clutter.
+ * Crisp 3Blue1Brown-style radial impact spark burst (like collision sparks).
+ */
+export function createSparkBurst(opts: {
+  x?: number;
+  y?: number;
+  radius?: number;
+  color?: string;
+  sparkRef?: ReturnType<typeof createRef<Layout>>;
+} = {}) {
+  const rInner = (opts.radius ?? 26) * 0.42;
+  const rOuter = opts.radius ?? 26;
+  const color = opts.color ?? B3_SPARK;
+  const angles = [0, 45, 90, 135, 180, 225, 270, 315];
+
+  return (
+    <Layout
+      ref={opts.sparkRef}
+      x={opts.x ?? 0}
+      y={opts.y ?? 0}
+      opacity={0}
+      scale={0.4}
+    >
+      {angles.map((deg) => {
+        const rad = (deg * Math.PI) / 180;
+        return (
+          <Line
+            points={[
+              [Math.cos(rad) * rInner, Math.sin(rad) * rInner],
+              [Math.cos(rad) * rOuter, Math.sin(rad) * rOuter],
+            ]}
+            stroke={color}
+            lineWidth={3}
+            lineCap={'round'}
+          />
+        );
+      })}
+    </Layout>
+  );
+}
+
+/**
+ * 3Blue1Brown-aesthetic IEEE-754 32-bit float block bar:
+ * Metallic silver/cyan/gold gradient blocks with crisp 2px white borders
+ * and large legible STIX Two Text serif labels.
  */
 export function createIeee754Bar(opts: {
   x?: number;
@@ -225,15 +328,47 @@ export function createIeee754Bar(opts: {
   width?: number;
   opacity?: number;
   barRef?: ReturnType<typeof createRef<Layout>>;
+  signRef?: ReturnType<typeof createRef<Rect>>;
   expRef?: ReturnType<typeof createRef<Rect>>;
   expTxtRef?: ReturnType<typeof createRef<Txt>>;
   mantRef?: ReturnType<typeof createRef<Rect>>;
   mantTxtRef?: ReturnType<typeof createRef<Txt>>;
 } = {}) {
-  const w = opts.width ?? 880;
-  const signW = Math.round(w * 0.09);
-  const expW = Math.round(w * 0.30);
-  const mantW = w - signW - expW - 12;
+  const w = opts.width ?? 920;
+  const signW = 90;
+  const expW = 290;
+  const mantW = w - signW - expW - 16;
+  const blockH = 96;
+
+  const signGrad = new Gradient({
+    type: 'linear',
+    from: [0, -blockH / 2],
+    to: [0, blockH / 2],
+    stops: [
+      { offset: 0, color: '#EAEAF0' },
+      { offset: 1, color: '#9C9CA8' },
+    ],
+  });
+
+  const expGrad = new Gradient({
+    type: 'linear',
+    from: [0, -blockH / 2],
+    to: [0, blockH / 2],
+    stops: [
+      { offset: 0, color: '#6AD1E8' },
+      { offset: 1, color: '#246A87' },
+    ],
+  });
+
+  const mantGrad = new Gradient({
+    type: 'linear',
+    from: [0, -blockH / 2],
+    to: [0, blockH / 2],
+    stops: [
+      { offset: 0, color: '#F5DA7A' },
+      { offset: 1, color: '#9E791E' },
+    ],
+  });
 
   return (
     <Layout
@@ -243,17 +378,47 @@ export function createIeee754Bar(opts: {
       opacity={opts.opacity ?? 0}
       direction={'column'}
       alignItems={'center'}
-      gap={14}
+      gap={18}
       layout
     >
-      <Layout direction={'row'} gap={6} alignItems={'center'} layout>
-        <Rect
+      {/* Top bit-count labels in crisp STIX Two Text serif */}
+      <Layout direction={'row'} gap={8} width={w} layout>
+        <Txt
           width={signW}
-          height={74}
-          radius={10}
-          fill={'#26262B'}
-          stroke={'#4A4A52'}
-          lineWidth={1.5}
+          text={'1 bit'}
+          textAlign={'center'}
+          fontFamily={THEME.fontSerif}
+          fontSize={28}
+          fill={B3_MUTED}
+        />
+        <Txt
+          width={expW}
+          text={'8-bit Exponent (E)'}
+          textAlign={'center'}
+          fontFamily={THEME.fontSerif}
+          fontSize={28}
+          fill={B3_CYAN}
+        />
+        <Txt
+          width={mantW}
+          text={'23-bit Mantissa (M)'}
+          textAlign={'center'}
+          fontFamily={THEME.fontSerif}
+          fontSize={28}
+          fill={B3_GOLD}
+        />
+      </Layout>
+
+      {/* Luminous metallic blocks with crisp 2px white borders */}
+      <Layout direction={'row'} gap={8} alignItems={'center'} layout>
+        <Rect
+          ref={opts.signRef}
+          width={signW}
+          height={blockH}
+          radius={4}
+          fill={signGrad}
+          stroke={B3_WHITE}
+          lineWidth={2.2}
           alignItems={'center'}
           justifyContent={'center'}
           layout
@@ -261,19 +426,19 @@ export function createIeee754Bar(opts: {
           <Txt
             text={'0'}
             fontFamily={THEME.fontMono}
-            fontSize={28}
+            fontSize={36}
             fontWeight={700}
-            fill={MINIMAL_TEXT}
+            fill={'#111114'}
           />
         </Rect>
         <Rect
           ref={opts.expRef}
           width={expW}
-          height={74}
-          radius={10}
-          fill={'#1F2A3A'}
-          stroke={THEME.mathBlue}
-          lineWidth={1.8}
+          height={blockH}
+          radius={4}
+          fill={expGrad}
+          stroke={B3_WHITE}
+          lineWidth={2.2}
           alignItems={'center'}
           justifyContent={'center'}
           layout
@@ -282,19 +447,19 @@ export function createIeee754Bar(opts: {
             ref={opts.expTxtRef}
             text={'10000001'}
             fontFamily={THEME.fontMono}
-            fontSize={26}
+            fontSize={32}
             fontWeight={700}
-            fill={THEME.mathBlue}
+            fill={'#09141A'}
           />
         </Rect>
         <Rect
           ref={opts.mantRef}
           width={mantW}
-          height={74}
-          radius={10}
-          fill={'#2C2320'}
-          stroke={THEME.mathWarm}
-          lineWidth={1.8}
+          height={blockH}
+          radius={4}
+          fill={mantGrad}
+          stroke={B3_WHITE}
+          lineWidth={2.2}
           alignItems={'center'}
           justifyContent={'center'}
           layout
@@ -303,38 +468,11 @@ export function createIeee754Bar(opts: {
             ref={opts.mantTxtRef}
             text={'00000000000000000000000'}
             fontFamily={THEME.fontMono}
-            fontSize={22}
-            fontWeight={600}
-            fill={THEME.mathWarm}
+            fontSize={25}
+            fontWeight={700}
+            fill={'#1A1405'}
           />
         </Rect>
-      </Layout>
-
-      <Layout direction={'row'} gap={6} width={w} layout>
-        <Txt
-          width={signW}
-          text={'1 sign'}
-          textAlign={'center'}
-          fontFamily={THEME.fontSans}
-          fontSize={20}
-          fill={MINIMAL_MUTED}
-        />
-        <Txt
-          width={expW}
-          text={'8-bit exponent (E)'}
-          textAlign={'center'}
-          fontFamily={THEME.fontSans}
-          fontSize={20}
-          fill={THEME.mathBlue}
-        />
-        <Txt
-          width={mantW}
-          text={'23-bit mantissa (M)'}
-          textAlign={'center'}
-          fontFamily={THEME.fontSans}
-          fontSize={20}
-          fill={THEME.mathWarm}
-        />
       </Layout>
     </Layout>
   );

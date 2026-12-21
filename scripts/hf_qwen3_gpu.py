@@ -291,3 +291,125 @@ def run_hf_qwen3_batch(
         wav_paths.append(out_wav)
 
     return wav_paths
+
+
+def run_hf_qwen3_single_pass(
+    full_text: str,
+    ref_wav: Path,
+    ref_text: str,
+    meta: dict,
+    out_wav: Path,
+) -> Path:
+    """Synthesize an entire Short narration in ONE single HF ZeroGPU Qwen3-TTS 1.7B pass.
+
+    Eliminates inter-sentence room/reverb/pitch shifts completely (matching cpp01-short
+    studio consistency) and optionally calibrates exact duration to `targetDurationSec`.
+    """
+    import numpy as np
+    import scipy.io.wavfile as wavfile
+    from gradio_client import handle_file
+
+    space_id = (meta.get("qwenHfSpace") or "Qwen/Qwen3-TTS").strip()
+    hf_token = (os.environ.get("HF_TOKEN") or "").strip() or None
+    model_id = str(meta.get("qwenModel") or "Qwen/Qwen3-TTS-12Hz-1.7B-Base")
+    model_size = "1.7B" if "1.7b" in model_id.lower() else "0.6B"
+    language = (meta.get("qwenLanguage") or "English").strip()
+    qwen_speed = max(0.75, min(1.25, float(meta.get("qwenSpeed", 1.0))))
+    target_dur = float(meta.get("targetDurationSec") or 0.0)
+    use_xvec = not bool(ref_text.strip())
+    max_qa_attempts = max(1, min(3, int(meta.get("qwenMaxRetries", 2)) + 1))
+
+    ref_np, ref_sr = _load_audio_float32(ref_wav)
+    ref_vec, ref_f0, _ = _voice_fingerprint(ref_np, ref_sr)
+    print(
+        f"[hf-gpu] Single-pass synthesis on '{space_id}' "
+        f"(model={model_size}, words={len(full_text.split())}, target={target_dur:.1f}s, "
+        f"ref_f0={ref_f0:.1f}Hz, auth={'HF_TOKEN' if hf_token else 'anon'})..."
+    )
+    client = _make_gradio_client(space_id, hf_token)
+    out_wav.parent.mkdir(parents=True, exist_ok=True)
+
+    best_audio = None
+    best_score = -1e9
+    best_sr = 24000
+
+    for qa_try in range(max_qa_attempts):
+        last_exc: Exception | None = None
+        res = None
+        for attempt in range(2):
+            try:
+                res = client.predict(
+                    ref_audio=handle_file(str(ref_wav)),
+                    ref_text=ref_text,
+                    target_text=full_text,
+                    language=language,
+                    use_xvector_only=use_xvec,
+                    model_size=model_size,
+                    api_name="/generate_voice_clone",
+                )
+                break
+            except Exception as exc:
+                last_exc = exc
+                msg = str(exc).lower()
+                if any(k in msg for k in ("quota", "exceeded", "zero gpu", "zerogpu", "unauthorized", "401")):
+                    if best_audio is not None:
+                        print("[hf-gpu] Quota hit during retry; keeping best earlier single-pass take.")
+                        res = None
+                        break
+                    raise RuntimeError(f"HF ZeroGPU unavailable: {exc}") from exc
+                if attempt == 0:
+                    print(f"[hf-gpu] Transient error in single-pass: {exc}; retrying in 4s...")
+                    time.sleep(4)
+        if res is None:
+            if best_audio is not None:
+                break
+            raise RuntimeError(f"HF ZeroGPU single-pass failed: {last_exc}")
+
+        audio_path = _extract_audio_path(res)
+        if not audio_path.exists() or audio_path.stat().st_size < 1000:
+            raise RuntimeError("HF ZeroGPU returned empty single-pass audio")
+
+        a_np, sr_cur = _load_audio_float32(audio_path)
+        a_np = _trim_gentle(a_np, sr_cur)
+        passed, score, qa_str = _score_candidate(a_np, sr_cur, full_text, ref_vec, ref_f0)
+        print(f"[hf-gpu] Single-pass try {qa_try + 1}/{max_qa_attempts}: {qa_str} -> {'PASS' if passed else 'RETRY'}")
+        if score > best_score:
+            best_score = score
+            best_audio = a_np
+            best_sr = sr_cur
+        if passed:
+            break
+
+    raw_wav = out_wav.with_suffix(".raw.wav")
+    i16 = np.clip(best_audio * 32767.0, -32768, 32767).astype(np.int16)
+    wavfile.write(str(raw_wav), best_sr, i16)
+
+    raw_dur = len(best_audio) / float(best_sr)
+    eff_tempo = qwen_speed
+    filters = []
+
+    if target_dur > 5.0:
+        # Leave 0.6s clean breathing room at the end of the Short
+        desired_speech = max(4.0, target_dur - 0.6)
+        ideal_tempo = raw_dur / desired_speech
+        # Clamp tempo strictly to [0.90, 1.12] so vocal pitch & timbre stay 100% natural
+        eff_tempo = max(0.90, min(1.12, ideal_tempo))
+        if abs(eff_tempo - 1.0) > 0.005:
+            filters.append(f"atempo={eff_tempo:.4f}")
+        # Pad or trim cleanly to hit exact target_dur
+        filters.append(f"apad=whole_dur={target_dur:.4f}")
+        filters.append(f"atrim=0:{target_dur:.4f}")
+    elif abs(eff_tempo - 1.0) > 0.005:
+        filters.append(f"atempo={eff_tempo:.4f}")
+
+    ff_cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(raw_wav)]
+    if filters:
+        ff_cmd += ["-af", ",".join(filters)]
+    ff_cmd += ["-ar", "48000", "-ac", "1", "-c:a", "pcm_s16le", str(out_wav)]
+    subprocess.run(ff_cmd, check=True)
+    raw_wav.unlink(missing_ok=True)
+    print(
+        f"[hf-gpu] Single-pass DONE -> {out_wav.name} "
+        f"(raw={raw_dur:.2f}s, tempo={eff_tempo:.3f}x, target={target_dur:.2f}s)"
+    )
+    return out_wav
