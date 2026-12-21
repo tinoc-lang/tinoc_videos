@@ -1,0 +1,18 @@
+/* Local bundled fonts for deterministic headless Chromium CI rendering.
+ * font-display: block prevents fallback font flicker on Frame 0.
+ */
+@font-face {
+  font-family: 'STIX Two Text';
+  src: url('/fonts/STIXTwoText-Variable.ttf') format('truetype');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'STIX Two Text';
+  src: url('/fonts/STIXTwoText-Italic-Variable.ttf') format('truetype');
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: block;
+}

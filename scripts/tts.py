@@ -62,6 +62,22 @@ HUMAN_DENOISE_PREFIX = "afftdn=nf=-25,"
 # Word-boundary phonetic respellings so Kokoro / edge-tts pronounce C/C++ & Tinoc cleanly
 # while captions and .srt subtitles restore the exact original spelling.
 SPOKEN_REPLACEMENTS = [
+    # Math + Programming pronunciation rules
+    (r"\b0x5f3759df\b", "zero x five f three seven five nine d f"),
+    (r"\bQuake III\b", "Quake Three"),
+    (r"\bIEEE 754\b", "I triple E seven fifty-four"),
+    (r"1/√x", "one over the square root of x"),
+    (r"√x", "square root of x"),
+    (r"\b96\.6%", "ninety-six point six percent"),
+    (r"\b99\.8%", "ninety-nine point eight percent"),
+    (r"\b3\.4%", "three point four percent"),
+    (r"\bO\(n log n\)", "big O of n log n"),
+    (r"\bO\(1\)", "big O of one"),
+    (r"\bO\(n\)", "big O of n"),
+    (r"\be\^\{iπ\}|\be\^\(iπ\)", "e to the i pi"),
+    (r"π", "pi"),
+    (r"∞", "infinity"),
+    (r"\b1999\b", "nineteen ninety-nine"),
     # C / C++ / Systems terms
     (r"\bC\+\+26\b", "C plus plus twenty-six"),
     (r"\bC\+\+23\b", "C plus plus twenty-three"),

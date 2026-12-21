@@ -35,7 +35,12 @@ export interface EpisodeMeta {
   title: string;
   format: 'short' | 'wide';
   /** TTS/audio engine: 'kokoro' (Kokoro-82M CPU), 'audio' (custom .wav/.m4a), or 'edge' (legacy edge-tts) */
-  engine?: 'pocket' | 'kokoro' | 'audio' | 'edge';
+  engine?: 'qwen3' | 'pocket' | 'kokoro' | 'audio' | 'edge';
+  qwenModel?: string;
+  qwenLanguage?: string;
+  qwenSpeed?: number;
+  qwenMaxRetries?: number;
+  qwenBackend?: string;
   /** Scene module override (defaults to slug) */
   scene?: string;
   /** Kokoro voice (e.g. 'am_michael', 'am_fenrir', 'bm_george') or edge-tts voice */

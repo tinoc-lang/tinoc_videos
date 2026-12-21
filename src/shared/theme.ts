@@ -1,11 +1,13 @@
 /**
  * Clean minimal dark theme inspired by top low-level programming Shorts (rats159 style)
- * paired with Cascadia Code typography and Tinoc's warm amber accents.
+ * and dark-mode visual math explainers (3Blue1Brown / STIX Two serif typography).
  */
 
 export const THEME = {
   // Deep matte charcoal background (zero distracting glows)
   bg: '#111216',
+  bgPureBlack: '#000000',
+  bgMinimal: '#141416',
   bgCard: '#1B1D24',
   bgHeader: '#22252F',
   bgTerminal: '#15171D',
@@ -26,7 +28,15 @@ export const THEME = {
   violet: '#C084FC',
   orange: '#FB923C',
 
+  // Minimal Math + Programming palette (low-saturation, high mobile contrast on #000000)
+  mathBlue: '#5B8DEF',
+  mathWarm: '#C98468',
+  mathSage: '#7FAE7B',
+  mathAxis: '#52525B',
+  mathGrid: '#1C1C21',
+
   fontSans: 'Inter, "Liberation Sans", system-ui, sans-serif',
+  fontSerif: '"STIX Two Text", "STIX Two Math", Georgia, serif',
   fontMono: '"Cascadia Code", "JetBrains Mono", "Liberation Mono", monospace',
 } as const;
 

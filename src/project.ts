@@ -1,4 +1,5 @@
 import { makeProject } from '@revideo/core';
+import './global.css';
 import shortRunner from './scenes/shortRunner?scene';
 
 export default makeProject({

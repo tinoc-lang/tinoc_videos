@@ -16,6 +16,7 @@ import type { EpisodeBeat, RenderData } from '../shared/types';
 import defaultData from '../../episodes/ep00-meet-tinoc/script.json';
 import defaultMeta from '../../episodes/ep00-meet-tinoc/meta.json';
 import { runCpp01ShortBetterC } from './episodes/cpp01ShortBetterC';
+import { runMath01FastInvSqrt } from './episodes/math01FastInvSqrt';
 
 function buildFallbackRenderData(): RenderData {
   let cursor = 0;
@@ -111,6 +112,22 @@ export default makeScene2D('shortRunner', function* (view) {
     : buildFallbackRenderData();
 
   const sceneKey = data.meta?.scene || data.slug;
+  if (sceneKey === 'math01FastInvSqrt' || sceneKey === 'math01-short-fast-inv-sqrt') {
+    // Pure OLED black (#000000) for crisp serif math + vector curves
+    view.fill('#000000');
+    if (data.audioSrc) {
+      view.add(<Audio src={data.audioSrc} play={true} />);
+    }
+    const stageRef = createRef<Layout>();
+    view.add(<Layout ref={stageRef} x={0} y={0} />);
+    yield* runMath01FastInvSqrt(data, stageRef);
+    const remaining = Math.max(0, data.totalDuration - useThread().time());
+    if (remaining > 0.02) {
+      yield* waitFor(remaining);
+    }
+    return;
+  }
+
   if (sceneKey === 'cpp01ShortBetterC' || sceneKey === 'cpp01-short-better-c') {
     // Pure neutral matte dark (#141416) — eliminates blue-gray chroma bias & shadowBlur banding
     view.fill('#141416');

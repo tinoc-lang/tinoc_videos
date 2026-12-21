@@ -1,0 +1,58 @@
+{
+  "beats": [
+    {
+      "id": "01_hook_hex",
+      "badge": "01 · THE MAGIC HEX",
+      "headline": "0x5f3759df",
+      "filename": "q_rsqrt.c",
+      "code": "i = 0x5f3759df - (i >> 1);\n// what the heck?",
+      "narration": "In 1999, Quake III shipped this single line of C: 0x5f3759df. It looks like a bug. It beat calculus.",
+      "pause_after": 0.22
+    },
+    {
+      "id": "02_problem_sqrt",
+      "badge": "02 · THE BOTTLENECK",
+      "headline": "1 / sqrt(x)",
+      "filename": "q_rsqrt.c",
+      "code": "1 / sqrt(x)",
+      "narration": "To light 3D graphics, the game needed 1/√x millions of times a second. On 1999 hardware, division and square roots were painfully slow.",
+      "pause_after": 0.22
+    },
+    {
+      "id": "03_secret_log",
+      "badge": "03 · IEEE 754 SECRET",
+      "headline": "Bits = Logarithm",
+      "filename": "q_rsqrt.c",
+      "code": "long i = *(long*)&y;",
+      "narration": "So the programmer broke every rule in C. They read the raw bits of a floating-point number as a plain integer. Why? Because IEEE 754 floats are secretly stored as a base-two logarithm.",
+      "pause_after": 0.24
+    },
+    {
+      "id": "04_bitshift_magic",
+      "badge": "04 · ONE BIT SHIFT",
+      "headline": "i >> 1",
+      "filename": "q_rsqrt.c",
+      "code": "i = 0x5f3759df - (i >> 1);",
+      "narration": "In log space, taking an inverse square root just means dividing by minus two. Shifting the bits right by one does that in a single CPU cycle. Subtract from the magic constant, and you're already 96.6% accurate.",
+      "pause_after": 0.24
+    },
+    {
+      "id": "05_newton_snap",
+      "badge": "05 · NEWTON'S STEP",
+      "headline": "99.8% Exact",
+      "filename": "q_rsqrt.c",
+      "code": "y = y * (1.5f - x2 * y * y);",
+      "narration": "Then one single line of Newton's method polishes the guess — no square root, no division — snapping accuracy straight to 99.8%.",
+      "pause_after": 0.24
+    },
+    {
+      "id": "06_punchline_cta",
+      "badge": "06 · PAYOFF",
+      "headline": "4 Instructions",
+      "filename": "q_rsqrt.c",
+      "code": "// 4 instructions. Zero division.",
+      "narration": "Four instructions. Zero division. Pure mathematical elegance hidden inside a video game. Subscribe for more math and code.",
+      "pause_after": 0.35
+    }
+  ]
+}
