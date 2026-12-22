@@ -57,35 +57,35 @@ function buildSfxEvents(slug, renderData) {
   if (!b0 || !b1 || !b2 || !b3 || !b4 || !b5) return [];
 
   const events = [
-    // Beat 0: Hook — soft sub-bass impact + crisp key click on "1999" / "fastest"
-    { file: 'sub_hit.wav', delayMs: 20, gainDb: -15 },
-    { file: 'click.wav', delayMs: findWordTimeMs(b0, /code|power|1999|nineteen/i, 0.38), gainDb: -16 },
-    { file: 'snap.wav', delayMs: findWordTimeMs(b0, /fast|game/i, 0.72), gainDb: -17 },
+    // Beat 0: Hook — punchier sub-bass impact + crisp key click on "1999" / "fastest"
+    { file: 'sub_hit.wav', delayMs: 20, gainDb: -12 },
+    { file: 'click.wav', delayMs: findWordTimeMs(b0, /code|power|1999|nineteen/i, 0.38), gainDb: -15 },
+    { file: 'snap.wav', delayMs: findWordTimeMs(b0, /fast|game/i, 0.72), gainDb: -16 },
 
     // Beat 1: 3D lighting bottleneck — silky whoosh + vector snap + red 70-cycle alert
-    { file: 'whoosh.wav', delayMs: Math.round(b1.start * 1000), gainDb: -18 },
-    { file: 'click.wav', delayMs: findWordTimeMs(b1, /million|second/i, 0.42), gainDb: -17 },
-    { file: 'snap.wav', delayMs: findWordTimeMs(b1, /seventy|70|slow/i, 0.76), gainDb: -16 },
+    { file: 'whoosh.wav', delayMs: Math.round(b1.start * 1000), gainDb: -16 },
+    { file: 'click.wav', delayMs: findWordTimeMs(b1, /million|second/i, 0.42), gainDb: -16 },
+    { file: 'snap.wav', delayMs: findWordTimeMs(b1, /seventy|70|slow/i, 0.76), gainDb: -14 },
 
     // Beat 2: IEEE-754 bits — transition whoosh + bit scanner clicks + log reveal snap
-    { file: 'whoosh.wav', delayMs: Math.round(b2.start * 1000), gainDb: -18 },
-    { file: 'click.wav', delayMs: findWordTimeMs(b2, /thirty|32|float/i, 0.42), gainDb: -17 },
-    { file: 'click.wav', delayMs: findWordTimeMs(b2, /log|base/i, 0.72), gainDb: -16 },
+    { file: 'whoosh.wav', delayMs: Math.round(b2.start * 1000), gainDb: -16 },
+    { file: 'click.wav', delayMs: findWordTimeMs(b2, /thirty|32|float/i, 0.42), gainDb: -16 },
+    { file: 'click.wav', delayMs: findWordTimeMs(b2, /log|base/i, 0.72), gainDb: -15 },
 
     // Beat 3: Bit shift + magic constant — shift clicks + carry snap + hex lock-in sub_hit
-    { file: 'whoosh.wav', delayMs: Math.round(b3.start * 1000), gainDb: -18 },
-    { file: 'click.wav', delayMs: findWordTimeMs(b3, /shift|right|halv/i, 0.38), gainDb: -16 },
-    { file: 'snap.wav', delayMs: findWordTimeMs(b3, /subtract|magic|hex|const/i, 0.74), gainDb: -15 },
+    { file: 'whoosh.wav', delayMs: Math.round(b3.start * 1000), gainDb: -16 },
+    { file: 'click.wav', delayMs: findWordTimeMs(b3, /shift|right|halv/i, 0.38), gainDb: -15 },
+    { file: 'snap.wav', delayMs: findWordTimeMs(b3, /subtract|magic|hex|const/i, 0.74), gainDb: -14 },
 
     // Beat 4: Newton snap — gentle riser into harmonic chime on 99.8% lock-in
-    { file: 'whoosh.wav', delayMs: Math.round(b4.start * 1000), gainDb: -18 },
-    { file: 'riser.wav', delayMs: Math.max(0, findWordTimeMs(b4, /snap|ninety-nine|99/i, 0.56) - 560), gainDb: -19 },
-    { file: 'chime.wav', delayMs: findWordTimeMs(b4, /snap|ninety-nine|99/i, 0.56), gainDb: -16 },
-    { file: 'snap.wav', delayMs: findWordTimeMs(b4, /four|4|cycl/i, 0.86), gainDb: -16 },
+    { file: 'whoosh.wav', delayMs: Math.round(b4.start * 1000), gainDb: -16 },
+    { file: 'riser.wav', delayMs: Math.max(0, findWordTimeMs(b4, /snap|ninety-nine|99/i, 0.56) - 560), gainDb: -17 },
+    { file: 'chime.wav', delayMs: findWordTimeMs(b4, /snap|ninety-nine|99/i, 0.56), gainDb: -15 },
+    { file: 'snap.wav', delayMs: findWordTimeMs(b4, /four|4|cycl/i, 0.86), gainDb: -15 },
 
     // Beat 5: Fast payoff & seamless loop glide back to Frame 0
-    { file: 'sub_hit.wav', delayMs: Math.round(b5.start * 1000), gainDb: -17 },
-    { file: 'click.wav', delayMs: findWordTimeMs(b5, /lookup|table/i, 0.45), gainDb: -18 },
+    { file: 'sub_hit.wav', delayMs: Math.round(b5.start * 1000), gainDb: -14 },
+    { file: 'click.wav', delayMs: findWordTimeMs(b5, /lookup|table/i, 0.45), gainDb: -17 },
   ];
 
   const maxMs = Math.max(0, Math.round((renderData.totalDuration || 60) * 1000) - 50);
@@ -299,16 +299,21 @@ async function main() {
         ffArgs.push('-i', path.join(SFX_DIR, ev.file));
       }
 
+      // Softer gate + warmth EQ matching my_voice.wav (+2dB @ 130Hz, -3dB highshelf @ 6.5kHz) + 8ms loop-tail fade
+      const loopFadeStart = Math.max(0.1, (Number(renderData.totalDuration) || 45.7) - 0.012).toFixed(3);
       const voChain = [
         '[1:a]aresample=48000',
         'highpass=f=80:poles=2',
-        'afftdn=nr=8:nf=-39:tn=0:gs=4',
-        'agate=threshold=0.012:ratio=2.2:attack=8:release=220:knee=4:range=0.25:makeup=1',
-        'loudnorm=I=-15:TP=-2.0:LRA=11',
+        'afftdn=nr=6:nf=-40:tn=0:gs=4',
+        'agate=threshold=0.010:ratio=1.8:attack=10:release=260:knee=4:range=0.35:makeup=1',
+        'equalizer=f=130:t=q:w=1.0:g=2.0',
+        'highshelf=f=6500:g=-3.0',
+        'loudnorm=I=-14.8:TP=-1.8:LRA=10',
         'aresample=48000[vo]',
       ].join(',');
 
       const filterParts = [voChain];
+      const tailFade = `afade=t=out:st=${loopFadeStart}:d=0.008`;
       if (sfxEvents.length > 0) {
         const mixLabels = ['[vo]'];
         sfxEvents.forEach((ev, idx) => {
@@ -321,11 +326,11 @@ async function main() {
         });
         filterParts.push(
           `${mixLabels.join('')}amix=inputs=${mixLabels.length}:duration=first:dropout_transition=0:normalize=0,` +
-            'aresample=192000,alimiter=limit=0.8414:attack=5:release=50:level=0:latency=1,aresample=48000[aout]'
+            `aresample=192000,alimiter=limit=0.8414:attack=5:release=50:level=0:latency=1,aresample=48000,${tailFade}[aout]`
         );
       } else {
         filterParts.push(
-          '[vo]aresample=192000,alimiter=limit=0.8414:attack=5:release=50:level=0:latency=1,aresample=48000[aout]'
+          `[vo]aresample=192000,alimiter=limit=0.8414:attack=5:release=50:level=0:latency=1,aresample=48000,${tailFade}[aout]`
         );
       }
 
@@ -348,6 +353,36 @@ async function main() {
     ffArgs.push('-movflags', '+faststart', tmpPolish);
     execFileSync('ffmpeg', ffArgs, { cwd: ROOT, stdio: 'inherit' });
     fs.renameSync(tmpPolish, outPath);
+
+    // Clamp final SRT cue end strictly <= actual video EOF so captions never overhang loop cut
+    const srtOutPath = path.join(OUTPUT_DIR, `${slug}.srt`);
+    if (fs.existsSync(srtOutPath)) {
+      const maxDurSec = Number(renderData.totalDuration) || 0;
+      if (maxDurSec > 0.5) {
+        const pad = (n, w = 2) => String(n).padStart(w, '0');
+        const fmt = (sec) => {
+          const msT = Math.max(0, Math.round(sec * 1000));
+          const h = Math.floor(msT / 3600000);
+          const m = Math.floor((msT % 3600000) / 60000);
+          const s = Math.floor((msT % 60000) / 1000);
+          const ms = msT % 1000;
+          return `${pad(h)}:${pad(m)}:${pad(s)},${pad(ms, 3)}`;
+        };
+        const parse = (ts) => {
+          const m = ts.match(/(\d+):(\d+):(\d+),(\d+)/);
+          return m ? (+m[1]) * 3600 + (+m[2]) * 60 + (+m[3]) + (+m[4]) / 1000 : 0;
+        };
+        const clamped = fs.readFileSync(srtOutPath, 'utf-8').replace(
+          /(\d{2}:\d{2}:\d{2},\d{3}) --> (\d{2}:\d{2}:\d{2},\d{3})/g,
+          (_, a, b) => {
+            const sa = parse(a);
+            const sb = Math.min(parse(b), maxDurSec);
+            return `${fmt(sa)} --> ${fmt(Math.max(sa + 0.05, sb))}`;
+          }
+        );
+        fs.writeFileSync(srtOutPath, clamped, 'utf-8');
+      }
+    }
 
     cache[slug] = hash;
     saveCache(cache);

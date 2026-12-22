@@ -187,9 +187,15 @@ export default makeScene2D('shortRunner', function* (view) {
           }
         }
 
-        const hold = Math.max(0.08, c.end - useThread().time());
+        const maxEnd = Math.max(c.start + 0.08, data.totalDuration - 0.12);
+        const targetEnd = Math.min(c.end, maxEnd);
+        const hold = Math.max(0.06, targetEnd - useThread().time());
         yield* waitFor(hold);
+        if (useThread().time() >= data.totalDuration - 0.14) {
+          break;
+        }
       }
+      capRowRef().removeChildren();
       capRowRef().opacity(0);
     };
 

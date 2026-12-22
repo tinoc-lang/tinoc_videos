@@ -1236,6 +1236,24 @@ def group_captions(words: list[dict], max_words: int = 4, max_chars: int = 32) -
             {"text": " ".join(x["word"] for x in buf), "start": buf[0]["start"], "end": buf[-1]["end"], "words": buf}
         )
 
+    # Merge orphan 1-word flash cues (<0.50s, e.g. "percent.") into previous cue cleanly
+    merged: list[dict] = []
+    for c in chunks:
+        dur = c["end"] - c["start"]
+        if (
+            merged
+            and len(c["words"]) == 1
+            and dur < 0.50
+            and (c["start"] - merged[-1]["end"]) <= 0.25
+            and len(merged[-1]["text"]) + 1 + len(c["text"]) <= max_chars + 12
+        ):
+            merged[-1]["words"] = merged[-1]["words"] + c["words"]
+            merged[-1]["text"] = " ".join(x["word"] for x in merged[-1]["words"])
+            merged[-1]["end"] = c["end"]
+        else:
+            merged.append(c)
+    chunks = merged
+
     # Smooth ultra-short flash cues (<0.55s) and Whisper's clipped sentence-final tails
     for i, c in enumerate(chunks):
         next_start = chunks[i + 1]["start"] if i + 1 < len(chunks) else c["end"] + 0.60
@@ -1248,11 +1266,15 @@ def group_captions(words: list[dict], max_words: int = 4, max_chars: int = 32) -
     return chunks
 
 
-def build_srt(chunks: list[dict]) -> str:
+def build_srt(chunks: list[dict], max_dur: float | None = None) -> str:
     lines: list[str] = []
     for i, c in enumerate(chunks, 1):
+        start = float(c["start"])
+        end = float(c["end"])
+        if max_dur is not None and end > max_dur:
+            end = max(start + 0.05, max_dur)
         lines.append(str(i))
-        lines.append(f"{fmt_srt_time(c['start'])} --> {fmt_srt_time(c['end'])}")
+        lines.append(f"{fmt_srt_time(start)} --> {fmt_srt_time(end)}")
         lines.append(c["text"])
         lines.append("")
     return "\n".join(lines)

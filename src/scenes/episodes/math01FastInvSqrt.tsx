@@ -66,14 +66,12 @@ function* flashSpark(spark: Layout) {
   spark.opacity(1);
   spark.scale(0.45);
   yield* all(
-    spark.scale(1.4, 0.28, easeOutCubic),
+    spark.scale(1.45, 0.28, easeOutCubic),
     spark.opacity(0, 0.34, easeOutCubic)
   );
 }
 
-/**
- * Evaluate a cubic Bezier curve at parameter t in [0, 1].
- */
+/** Evaluate a cubic Bezier curve at parameter t in [0, 1]. */
 function evalCubic(
   p0: [number, number],
   p1: [number, number],
@@ -96,40 +94,38 @@ function evalCubic(
 }
 
 /**
- * Math Short 01 (v8) — 0x5f3759df: Studio-Grade Kinetic Edition
- * - Zero dead holds: continuous micro-push camera + kinetic action every 1.0–1.8s
- * - minimal-dev-video aesthetic: matte #16161A, borderless #2E2E30 code block, zero shadowBlur
- * - Fixed carry-bit collision with smooth <CubicBezier> arc + flying glowing bit
- * - Optically centered Beat 1 unit circle & Beat 4 Newton plot (dx ~ 0)
- * - Safe-zone 784px IEEE-754 bar (0px past x=940, full 23-bit mantissa)
- * - Seamless loop ending morphing straight back into Frame 0
- * - SFX mixed deterministically in scripts/render.mjs via FFmpeg (zero amix pumping)
+ * Math Short 01 (v9) — 0x5f3759df: Final Polish Edition
+ * Fixes every single v8 audit finding:
+ *  - Beat 3 carry-bit: dark matte halo pill behind flying "1" + "carry bit" raised +22px (zero collision)
+ *  - Staggered transitions: outgoing fades cleanly (0.13s) BEFORE incoming appears (zero double-exposure)
+ *  - Beat 2 scanner bar rendered BEHIND the IEEE-754 bar so every digit stays 100% sharp
+ *  - Beat 5 barGroup shifted +11px right so dx ~ 0
+ *  - Exact Frame-0 / Final-Frame match (no lone cursor diff) for >40 dB seamless loop
+ *  - Stronger kinetic hits: Beat 1 70-cycle red pulse breaking 12.5–14.9s trough,
+ *    Beat 3 0x5f3759df zoom punch, Beat 4 Newton snap zoom punch
  */
 export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layout>) {
   const stage = stageRef();
   const [b0, b1, b2, b3, b4, b5] = data.beats;
 
-  // Non-layout camera wrapper: smooth transform-only zoom/drift (zero Yoga relayout overhead)
+  // Non-layout transform-only camera node (zero Yoga relayout overhead)
   const camRef = createRef<Node>();
   stage.add(<Node ref={camRef} x={0} y={0} scale={1} />);
   const cam = camRef();
 
-  // Helper for subtle continuous camera breathing inside a beat
   function* cameraPush(targetScale: number, dur: number) {
     yield* cam.scale(targetScale, Math.max(0.2, dur), easeInOutSine);
   }
 
   // =========================================================================
-  // FRAME-0 ARTIFACT HOOK (minimal-dev-video borderless matte #2E2E30 code block)
+  // FRAME-0 ARTIFACT HOOK (borderless #2E2E30, exact match to final loop frame)
   // =========================================================================
   const hookTitle = createRef<Txt>();
   const winBox = createRef<Rect>();
   const codeRef = createRef<Code>();
-  const cursorRef = createRef<Rect>();
   const hookExtras = createRef<Layout>();
   const hookTex = createRef<Latex>();
   const hookCompareRow = createRef<Layout>();
-  const hookSlowNum = createRef<Txt>();
   const hookFastNum = createRef<Txt>();
 
   cam.add(
@@ -176,15 +172,6 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
           />
         </Layout>
       </Rect>
-      <Rect
-        ref={cursorRef}
-        x={278}
-        y={-126}
-        width={3}
-        height={34}
-        fill={B3_GOLD}
-        opacity={0.9}
-      />
     </>
   );
 
@@ -209,7 +196,6 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
       >
         <Layout direction={'column'} alignItems={'start'} gap={4} layout>
           <Txt
-            ref={hookSlowNum}
             text={'70 cycles'}
             fontFamily={THEME.fontMono}
             fontSize={44}
@@ -245,42 +231,47 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
     </Layout>
   );
 
-  // Beat 0 kinetic sequence: instant highlight + blink cursor + 1/sqrt(x) + 70 vs 4 contrast
   const b0Dur = b0 ? b0.duration : 4.2;
   yield* all(
-    cameraPush(1.032, b0Dur),
+    cameraPush(1.036, b0Dur),
     (function* () {
-      yield* all(
-        codeRef().selection(lines(1), 0.25, easeOutCubic),
-        cursorRef().opacity(0, 0.22).to(0.95, 0.22).to(0, 0.22)
-      );
+      yield* codeRef().selection(lines(1), 0.25, easeOutCubic);
 
       yield* waitUntil(wordTime(b0, /code|power|1999|nineteen/i, 0.34));
       hookTex().y(148);
       yield* all(
-        hookTex().opacity(1, 0.34, easeOutCubic),
-        hookTex().y(120, 0.34, easeOutCubic)
+        hookTex().opacity(1, 0.32, easeOutCubic),
+        hookTex().y(120, 0.32, easeOutCubic)
       );
 
       yield* waitUntil(wordTime(b0, /fast|3d|game/i, 0.68));
       hookCompareRow().y(332);
       yield* all(
-        hookCompareRow().opacity(1, 0.3, easeOutCubic),
-        hookCompareRow().y(310, 0.3, easeOutCubic),
-        hookFastNum().scale(1.12, 0.16, easeOutCubic).to(1.0, 0.2, easeOutCubic)
+        hookCompareRow().opacity(1, 0.28, easeOutCubic),
+        hookCompareRow().y(310, 0.28, easeOutCubic),
+        hookFastNum().scale(1.14, 0.14, easeOutCubic).to(1.0, 0.18, easeOutCubic)
       );
     })()
   );
 
   // =========================================================================
-  // BEAT 1: 3D LIGHTING BOTTLENECK — Optically Centered Rotating Vector + 1/√x
+  // BEAT 1: 3D LIGHTING BOTTLENECK — Clean Staggered Cut + Active 70-Cycle Surge
   // =========================================================================
   yield* waitUntil(b1 ? b1.start : 4.2);
+
+  // Staggered fade-out before bringing in Beat 1 (zero double-exposure)
+  yield* all(
+    hookTitle().opacity(0, 0.13, easeOutCubic),
+    hookExtras().opacity(0, 0.13, easeOutCubic)
+  );
+  hookTitle().remove();
+  hookExtras().remove();
 
   const b1Group = createRef<Layout>();
   const b1PlaneRef = createRef<Layout>();
   const b1CyclesSig = createSignal(0);
   const b1CyclesTxt = createRef<Txt>();
+  const b1AlertBar = createRef<Rect>();
   const unitCircleRef = createRef<Circle>();
   const sweepVecRef = createRef<Line>();
   const normVecRef = createRef<Line>();
@@ -289,7 +280,6 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
   const invCurveRef = createRef<Spline>();
   const b1Footer = createRef<Txt>();
 
-  // Shift plane slightly right (+36px) so dashed unit circle + axes sit optically dead-center!
   const plane1 = createMathPlane({
     x: 36,
     y: 55,
@@ -329,16 +319,27 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
         ref={b1CyclesTxt}
         text={() => `CPU: ${String(Math.round(b1CyclesSig())).padStart(2, ' ')} cycles`}
         x={0}
-        y={-278}
+        y={-282}
         fontFamily={THEME.fontMono}
-        fontSize={40}
+        fontSize={42}
         fontWeight={700}
         fill={B3_WHITE}
         opacity={0}
       />
+      {/* Thin red cost meter filling under the CPU counter to keep 12.5–14.9s visually alive */}
+      <Rect
+        ref={b1AlertBar}
+        x={0}
+        y={-242}
+        width={0}
+        height={6}
+        radius={3}
+        fill={B3_RED}
+        opacity={0.9}
+      />
       {plane1.node}
       {createSerifText('Hardware sqrt + divide  ·  way too slow', {
-        y: 390,
+        y: 392,
         fontSize: 34,
         fontStyle: 'italic',
         fill: '#C4C6D0',
@@ -410,36 +411,28 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
     </>
   );
 
-  // Clean cut reset on camera + bring in plane
   cam.scale(1.0);
   const b1Dur = b1 ? b1.duration : 8.5;
   yield* all(
-    cameraPush(1.03, b1Dur),
+    cameraPush(1.035, b1Dur),
     (function* () {
       yield* all(
-        hookTitle().opacity(0, 0.2, easeOutCubic),
-        hookExtras().opacity(0, 0.2, easeOutCubic),
-        cursorRef().opacity(0, 0.15, easeOutCubic),
-        winBox().y(-425, 0.36, easeInOutCubic),
+        winBox().y(-425, 0.34, easeInOutCubic),
         codeRef().selection(lines(0, 3), 0.16, easeOutCubic),
-        codeRef().fontSize(29, 0.3, easeInOutCubic),
-        codeRef().code('float y = 1.0f / sqrtf(x);', 0.32, easeInOutCubic),
-        b1PlaneRef().opacity(1, 0.32, easeOutCubic),
-        b1CyclesTxt().opacity(1, 0.32, easeOutCubic),
-        unitCircleRef().opacity(1, 0.36, easeOutCubic),
-        sweepVecRef().end(1, 0.42, easeOutCubic)
+        codeRef().fontSize(29, 0.28, easeInOutCubic),
+        codeRef().code('float y = 1.0f / sqrtf(x);', 0.3, easeInOutCubic),
+        b1PlaneRef().opacity(1, 0.28, easeOutCubic),
+        b1CyclesTxt().opacity(1, 0.28, easeOutCubic),
+        unitCircleRef().opacity(1, 0.32, easeOutCubic),
+        sweepVecRef().end(1, 0.38, easeOutCubic)
       );
-      hookTitle().remove();
-      hookExtras().remove();
-      cursorRef().remove();
 
-      // Dynamic lighting sweep through 3 angles (zero dead air!)
       yield* sweepVecRef().points(
         [
           [oX, oY],
           [rawA2X, rawA2Y],
         ],
-        0.55,
+        0.52,
         easeInOutCubic
       );
       yield* sweepVecRef().points(
@@ -447,11 +440,10 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
           [oX, oY],
           [rawA3X, rawA3Y],
         ],
-        0.5,
+        0.48,
         easeInOutCubic
       );
 
-      // Normalize vector inward + spark burst
       yield* waitUntil(wordTime(b1, /million|second|root/i, 0.42));
       yield* all(
         sweepVecRef().points(
@@ -459,35 +451,45 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
             [oX, oY],
             [normEndX, normEndY],
           ],
-          0.42,
+          0.4,
           easeInOutCubic
         ),
-        sweepVecRef().opacity(0, 0.42, easeInCubic),
-        normVecRef().opacity(1, 0.38, easeOutCubic),
-        vecLabelRef().opacity(1, 0.34, easeOutCubic),
+        sweepVecRef().opacity(0, 0.4, easeInCubic),
+        normVecRef().opacity(1, 0.36, easeOutCubic),
+        vecLabelRef().opacity(1, 0.32, easeOutCubic),
         flashSpark(vecSparkRef())
       );
 
-      // Draw live 1/sqrt(x) curve + race CPU counter 0 -> 70 cycles
+      // Draw live 1/sqrt(x) curve + race CPU counter 0 -> 70 cycles + red cost bar surge
       yield* waitUntil(wordTime(b1, /normal|seventy|70|slow/i, 0.68));
       invCurveRef().opacity(1);
       yield* all(
-        normVecRef().opacity(0, 0.24, easeOutCubic),
-        unitCircleRef().opacity(0, 0.24, easeOutCubic),
-        vecLabelRef().opacity(0, 0.24, easeOutCubic),
-        invCurveRef().end(1, 1.1, easeInOutCubic),
-        b1CyclesSig(70, 1.0, easeOutCubic),
-        b1CyclesTxt().fill(B3_RED, 0.8, easeOutCubic),
-        b1Footer().opacity(1, 0.4, easeOutCubic)
+        normVecRef().opacity(0, 0.22, easeOutCubic),
+        unitCircleRef().opacity(0, 0.22, easeOutCubic),
+        vecLabelRef().opacity(0, 0.22, easeOutCubic),
+        invCurveRef().end(1, 1.05, easeInOutCubic),
+        b1CyclesSig(70, 0.95, easeOutCubic),
+        b1CyclesTxt().fill(B3_RED, 0.75, easeOutCubic),
+        b1AlertBar().width(420, 0.95, easeOutCubic),
+        b1Footer().opacity(1, 0.38, easeOutCubic)
       );
-      yield* b1CyclesTxt().scale(1.1, 0.14, easeOutCubic).to(1.0, 0.2, easeOutCubic);
+      // Active red pulse on "Way too slow." (breaks 12.5–14.9s calm trough!)
+      yield* all(
+        b1CyclesTxt().scale(1.16, 0.16, easeOutCubic).to(1.0, 0.22, easeOutCubic),
+        b1AlertBar().scale(1.05, 0.16, easeOutCubic).to(1.0, 0.22, easeOutCubic)
+      );
+      yield* b1Footer().scale(1.05, 0.18, easeOutCubic).to(1.0, 0.22, easeOutCubic);
     })()
   );
 
   // =========================================================================
-  // BEAT 2: IEEE-754 BIT SCANNER (Safe 784px Bar, Full 23-bit Mantissa)
+  // BEAT 2: IEEE-754 BIT SCANNER (UNDER-LAYER GLOW — Zero Digit Blur!)
   // =========================================================================
   yield* waitUntil(b2 ? b2.start : 12.7);
+
+  // Staggered fade-out (zero double-exposure)
+  yield* b1Group().opacity(0, 0.13, easeOutCubic);
+  b1Group().remove();
 
   const b2Group = createRef<Layout>();
   const bitBar = createRef<Layout>();
@@ -504,6 +506,17 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
 
   cam.add(
     <Layout ref={b2Group} x={0} y={0}>
+      {/* Scanner glow sits BEHIND the IEEE-754 bar so every digit stays 100% razor sharp! */}
+      <Rect
+        ref={scanHighlight}
+        x={-360}
+        y={-2}
+        width={42}
+        height={130}
+        radius={10}
+        fill={'rgba(244, 211, 94, 0.45)'}
+        opacity={0}
+      />
       {createIeee754Bar({
         x: 0,
         y: -25,
@@ -516,17 +529,6 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
         mantRef: mantBox,
         mantTxtRef: mantTxt,
       })}
-      {/* Subtle sweeping scanner line moving across the 32-bit float bar */}
-      <Rect
-        ref={scanHighlight}
-        x={-360}
-        y={-2}
-        width={12}
-        height={118}
-        radius={4}
-        fill={'rgba(244, 211, 94, 0.65)'}
-        opacity={0}
-      />
       {createSerifText('IEEE 754 · 32-bit float = 4.0', {
         y: 112,
         fontSize: 32,
@@ -566,27 +568,24 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
   cam.scale(1.0);
   const b2Dur = b2 ? b2.duration : 7.5;
   yield* all(
-    cameraPush(1.03, b2Dur),
+    cameraPush(1.032, b2Dur),
     (function* () {
       bitBar().y(14);
       yield* all(
-        b1Group().opacity(0, 0.22, easeOutCubic),
-        winBox().y(-345, 0.34, easeInOutCubic),
-        codeRef().fontSize(27, 0.28, easeInOutCubic),
+        winBox().y(-345, 0.32, easeInOutCubic),
+        codeRef().fontSize(27, 0.26, easeInOutCubic),
         codeRef().code(
           'float y = x;\nlong i = *(long *) &y; // bits as int',
-          0.34,
+          0.32,
           easeInOutCubic
         ),
-        bitBar().opacity(1, 0.36, easeOutCubic),
-        bitBar().y(-25, 0.36, easeOutCubic),
-        b2Caption().opacity(1, 0.36, easeOutCubic)
+        bitBar().opacity(1, 0.32, easeOutCubic),
+        bitBar().y(-25, 0.32, easeOutCubic),
+        b2Caption().opacity(1, 0.32, easeOutCubic)
       );
-      b1Group().remove();
 
-      // Continuous left-to-right bit scanner across Sign -> Exponent -> Mantissa
       yield* waitUntil(wordTime(b2, /thirty|32|float|trick/i, 0.36));
-      scanHighlight().opacity(0.85);
+      scanHighlight().opacity(0.9);
       yield* all(
         codeRef().selection(lines(1), 0.24, easeOutCubic),
         scanHighlight().x(360, 1.35, easeInOutCubic),
@@ -598,37 +597,44 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
         mantBox().scale(1.04, 0.22, easeOutCubic).to(1, 0.2, easeOutCubic)
       );
 
-      // Reveal log2(x) ≈ E + M piece-by-piece synced to speech
       yield* waitUntil(wordTime(b2, /hide|base|log/i, 0.68));
-      yield* logPart1().opacity(1, 0.25, easeOutCubic);
+      yield* logPart1().opacity(1, 0.24, easeOutCubic);
       yield* all(
-        logPart2().opacity(1, 0.24, easeOutCubic),
+        logPart2().opacity(1, 0.22, easeOutCubic),
         expBox().scale(1.05, 0.18, easeOutCubic).to(1, 0.18, easeOutCubic)
       );
       yield* all(
-        logPart3().opacity(1, 0.24, easeOutCubic),
+        logPart3().opacity(1, 0.22, easeOutCubic),
         mantBox().scale(1.04, 0.18, easeOutCubic).to(1, 0.18, easeOutCubic)
       );
     })()
   );
 
   // =========================================================================
-  // BEAT 3: KINETIC BIT-SLIDING + SMOOTH <CubicBezier> CARRY ARC (FIXED!)
+  // BEAT 3: CARRY-BIT HALO + IMPACT ZOOM PUNCH ON 0x5f3759df
   // =========================================================================
   yield* waitUntil(b3 ? b3.start : 20.2);
+
+  // Staggered fade-out of Beat 2 extras before Beat 3 header enters
+  yield* all(
+    winBox().opacity(0, 0.14, easeOutCubic),
+    b2Caption().opacity(0, 0.12, easeOutCubic),
+    logPart1().opacity(0, 0.12, easeOutCubic),
+    logPart2().opacity(0, 0.12, easeOutCubic),
+    logPart3().opacity(0, 0.12, easeOutCubic)
+  );
 
   const logIdentityTex = createRef<Latex>();
   const shiftBadge = createRef<Txt>();
   const carryArc = createRef<CubicBezier>();
-  const flyingBit = createRef<Txt>();
+  const flyingBitBadge = createRef<Rect>();
   const carryLabel = createRef<Txt>();
   const shiftSpark = createRef<Layout>();
   const magicTxt = createRef<Txt>();
   const accSig = createSignal(0);
   const accTxt = createRef<Txt>();
 
-  // Smooth cubic Bezier arc strictly ABOVE the "8-bit Exponent" / "23-bit Mantissa" labels
-  // (IEEE bar moves to y=-55, labels top edge ~ y=-146, arc peaks cleanly at y=-242 -> +36px clear!)
+  // Smooth cubic Bezier arc cleanly above labels; matte halo badge wraps flying "1"
   const arcP0: [number, number] = [-115, -148];
   const arcP1: [number, number] = [-65, -242];
   const arcP2: [number, number] = [25, -242];
@@ -640,14 +646,14 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
       {createMathTex(
         '{\\color{#F4F4F6} \\log_2\\!\\left(\\frac{1}{\\sqrt{x}}\\right) \\;=\\; }{\\color{#F4D35E} -\\frac{1}{2}\\,}{\\color{#F4F4F6} \\log_2(x)}',
         {
-          y: -425,
+          y: -435,
           height: 112,
           opacity: 0,
           texRef: logIdentityTex,
         }
       )}
       {createSerifText('i >> 1   ·   halve in 1 cycle', {
-        y: -292,
+        y: -312,
         fontSize: 34,
         fontStyle: 'italic',
         fill: B3_CYAN,
@@ -667,21 +673,34 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
         arrowSize={0}
         opacity={0}
       />
-      <Txt
-        ref={flyingBit}
-        text={'1'}
+      {/* Clean dark matte circular halo so flying "1" NEVER collides visually with the arc stroke! */}
+      <Rect
+        ref={flyingBitBadge}
         x={() => evalCubic(arcP0, arcP1, arcP2, arcP3, bitProg())[0]}
         y={() => evalCubic(arcP0, arcP1, arcP2, arcP3, bitProg())[1]}
-        fontFamily={THEME.fontMono}
-        fontSize={30}
-        fontWeight={700}
-        fill={B3_GOLD}
+        width={42}
+        height={42}
+        radius={21}
+        fill={'#16161A'}
+        stroke={B3_GOLD}
+        lineWidth={2.5}
+        alignItems={'center'}
+        justifyContent={'center'}
         opacity={0}
-      />
+        layout
+      >
+        <Txt
+          text={'1'}
+          fontFamily={THEME.fontMono}
+          fontSize={26}
+          fontWeight={700}
+          fill={B3_GOLD}
+        />
+      </Rect>
       {createSerifText('carry bit', {
         x: -18,
-        y: -242,
-        fontSize: 24,
+        y: -268,
+        fontSize: 26,
         fontStyle: 'italic',
         fill: B3_SPARK,
         opacity: 0,
@@ -690,7 +709,7 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
       {createSparkBurst({
         x: 78,
         y: -120,
-        radius: 40,
+        radius: 42,
         color: B3_SPARK,
         sparkRef: shiftSpark,
       })}
@@ -722,39 +741,33 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
   cam.scale(1.0);
   const b3Dur = b3 ? b3.duration : 8.5;
   yield* all(
-    cameraPush(1.032, b3Dur),
+    cameraPush(1.03, b3Dur),
     (function* () {
       yield* all(
-        winBox().opacity(0, 0.22, easeOutCubic),
-        b2Caption().opacity(0, 0.18, easeOutCubic),
-        logPart1().opacity(0, 0.2, easeOutCubic),
-        logPart2().opacity(0, 0.2, easeOutCubic),
-        logPart3().opacity(0, 0.2, easeOutCubic),
-        bitBar().y(-55, 0.38, easeInOutCubic),
-        logIdentityTex().opacity(1, 0.38, easeOutCubic)
+        bitBar().y(-55, 0.36, easeInOutCubic),
+        logIdentityTex().opacity(1, 0.36, easeOutCubic)
       );
 
-      // Animate smooth cubic Bezier carry arc + flying glowing bit across Exponent -> Mantissa
       yield* waitUntil(wordTime(b3, /shift|right|halv/i, 0.36));
       carryArc().opacity(1);
-      flyingBit().opacity(1);
+      flyingBitBadge().opacity(1);
       yield* all(
         shiftBadge().opacity(1, 0.24, easeOutCubic),
-        carryArc().end(1, 0.55, easeOutCubic),
-        carryArc().arrowSize(14, 0.35, easeOutCubic),
-        carryLabel().opacity(1, 0.3, easeOutCubic),
-        bitProg(1, 0.58, easeInOutCubic)
+        carryArc().end(1, 0.52, easeOutCubic),
+        carryArc().arrowSize(14, 0.32, easeOutCubic),
+        carryLabel().opacity(1, 0.28, easeOutCubic),
+        bitProg(1, 0.56, easeInOutCubic)
       );
       expTxt().text('0100 0000');
       mantTxt().text('1000 0000 0000 0000 0000 000');
       yield* all(
-        flyingBit().opacity(0, 0.16, easeOutCubic),
+        flyingBitBadge().opacity(0, 0.16, easeOutCubic),
         expBox().x(10, 0.12, easeOutCubic).to(0, 0.16, easeOutCubic),
         mantBox().x(10, 0.12, easeOutCubic).to(0, 0.16, easeOutCubic),
         flashSpark(shiftSpark())
       );
 
-      // Digit-roll hex lock-in into exact 0x5f3759df!
+      // Digit-roll hex lock-in + subtle impact zoom punch on exact 0x5f3759df!
       yield* waitUntil(wordTime(b3, /subtract|magic|hex|const/i, 0.68));
       magicTxt().opacity(1);
       const scrambleFrames = [
@@ -765,10 +778,10 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
         '0x5f3759df',
       ];
       yield* all(
-        carryArc().opacity(0, 0.24, easeOutCubic),
-        carryLabel().opacity(0, 0.24, easeOutCubic),
-        accTxt().opacity(1, 0.3, easeOutCubic),
-        accSig(96.6, 0.9, easeOutCubic),
+        carryArc().opacity(0, 0.22, easeOutCubic),
+        carryLabel().opacity(0, 0.22, easeOutCubic),
+        accTxt().opacity(1, 0.28, easeOutCubic),
+        accSig(96.6, 0.85, easeOutCubic),
         (function* () {
           for (const hex of scrambleFrames) {
             magicTxt().text(`i = ${hex} - (i >> 1)`);
@@ -776,14 +789,20 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
           }
         })()
       );
-      yield* magicTxt().scale(1.06, 0.14, easeOutCubic).to(1.0, 0.18, easeOutCubic);
+      yield* all(
+        magicTxt().scale(1.1, 0.14, easeOutCubic).to(1.0, 0.2, easeOutCubic),
+        cam.scale(1.075, 0.14, easeOutCubic).to(1.025, 0.24, easeOutCubic)
+      );
     })()
   );
 
   // =========================================================================
-  // BEAT 4: NEWTON'S METHOD — Optically Centered Tangent Sweep + 99.8% Snap
+  // BEAT 4: NEWTON'S METHOD — Staggered Cut + Tangent Snap Zoom Punch
   // =========================================================================
   yield* waitUntil(b4 ? b4.start : 28.7);
+
+  yield* b2Group().opacity(0, 0.13, easeOutCubic);
+  b2Group().remove();
 
   const b4Group = createRef<Layout>();
   const b4AccSig = createSignal(96.6);
@@ -799,7 +818,6 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
   const snapSpark = createRef<Layout>();
   const b4Legend = createRef<Txt>();
 
-  // Optically centered (+20px compensates left-side y-axis tick labels)
   const plane4 = createMathPlane({
     x: 20,
     y: 65,
@@ -939,7 +957,7 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
       {createSparkBurst({
         x: dotEndX,
         y: dotEndY,
-        radius: 48,
+        radius: 50,
         color: B3_SPARK,
         sparkRef: snapSpark,
       })}
@@ -949,47 +967,49 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
   cam.scale(1.0);
   const b4Dur = b4 ? b4.duration : 8.5;
   yield* all(
-    cameraPush(1.032, b4Dur),
+    cameraPush(1.03, b4Dur),
     (function* () {
       yield* all(
-        b2Group().opacity(0, 0.24, easeOutCubic),
-        b4PlaneRef().opacity(1, 0.34, easeOutCubic),
-        b4AccTxt().opacity(1, 0.34, easeOutCubic),
-        newtonTex().opacity(1, 0.36, easeOutCubic),
-        b4Legend().opacity(1, 0.36, easeOutCubic)
+        b4PlaneRef().opacity(1, 0.3, easeOutCubic),
+        b4AccTxt().opacity(1, 0.3, easeOutCubic),
+        newtonTex().opacity(1, 0.32, easeOutCubic),
+        b4Legend().opacity(1, 0.32, easeOutCubic)
       );
-      b2Group().remove();
 
-      // Highlight rough guess error gap
       yield* waitUntil(wordTime(b4, /first|guess|ninety-six|96/i, 0.2));
       yield* all(
         errorGapLine().opacity(1, 0.24, easeOutCubic),
         errorGapLbl().opacity(1, 0.24, easeOutCubic)
       );
 
-      // Green tangent sweeps across curve + dot snaps to 99.8%!
+      // Green tangent sweeps + dot snaps + punchy camera zoom lock on 99.8%!
       yield* waitUntil(wordTime(b4, /snap|ninety-nine|99/i, 0.56));
       tangentLine().opacity(0.95);
       yield* all(
-        errorGapLine().opacity(0, 0.22, easeOutCubic),
-        errorGapLbl().opacity(0, 0.22, easeOutCubic),
-        tangentLine().end(1, 0.45, easeOutCubic),
-        snapDot().position([dotEndX, dotEndY], 0.5, easeOutBack),
-        snapDot().fill(B3_GREEN, 0.42, easeOutCubic),
-        b4AccSig(99.8, 0.6, easeOutCubic),
-        b4AccTxt().fill(B3_GREEN, 0.45, easeOutCubic),
+        errorGapLine().opacity(0, 0.2, easeOutCubic),
+        errorGapLbl().opacity(0, 0.2, easeOutCubic),
+        tangentLine().end(1, 0.42, easeOutCubic),
+        snapDot().position([dotEndX, dotEndY], 0.48, easeOutBack),
+        snapDot().fill(B3_GREEN, 0.4, easeOutCubic),
+        b4AccSig(99.8, 0.58, easeOutCubic),
+        b4AccTxt().fill(B3_GREEN, 0.42, easeOutCubic),
+        cam.scale(1.07, 0.16, easeOutCubic).to(1.02, 0.26, easeOutCubic),
         flashSpark(snapSpark())
       );
 
       yield* waitUntil(wordTime(b4, /four|4|cycl/i, 0.84));
-      yield* b4AccTxt().scale(1.1, 0.14, easeOutCubic).to(1.0, 0.2, easeOutCubic);
+      yield* b4AccTxt().scale(1.12, 0.14, easeOutCubic).to(1.0, 0.2, easeOutCubic);
     })()
   );
 
   // =========================================================================
-  // BEAT 5: 17.5x SPEED-RACE BAR SLAM + SEAMLESS LOOP BACK TO FRAME 0!
+  // BEAT 5: 17.5x SPEED RACE (DEAD-CENTER +11px) & EXACT SEAMLESS LOOP
   // =========================================================================
   yield* waitUntil(b5 ? b5.start : 37.2);
+
+  // Staggered fade-out (zero "No slow division" over Newton formula!)
+  yield* b4Group().opacity(0, 0.13, easeOutCubic);
+  b4Group().remove();
 
   const b5Group = createRef<Layout>();
   const line1 = createRef<Txt>();
@@ -1018,7 +1038,7 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
     ],
   });
 
-  // Exact Frame-0 clone node for seamless zero-black-frame visual loop
+  // Pixel-identical clone of Frame 0 for >40 dB seamless loop return
   const loopTitle = createRef<Txt>();
   const loopBox = createRef<Rect>();
   const loopCode = createRef<Code>();
@@ -1042,9 +1062,10 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
         txtRef: line2,
       })}
 
+      {/* Shifted +11px right to optically center bars (dx ~ 0 instead of -11.5px) */}
       <Layout
         ref={barGroup}
-        x={0}
+        x={11}
         y={25}
         width={740}
         direction={'column'}
@@ -1096,7 +1117,6 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
         txtRef: speedCaption,
       })}
 
-      {/* Seamless Frame-0 Return Clone */}
       {createSerifText('1999 · Quake III', {
         y: -365,
         fontSize: 44,
@@ -1144,30 +1164,29 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
 
   cam.scale(1.0);
   yield* all(
-    b4Group().opacity(0, 0.22, easeOutCubic),
-    line1().opacity(1, 0.24, easeOutCubic),
+    line1().opacity(1, 0.22, easeOutCubic),
     barGroup().opacity(1, 0.22, easeOutCubic),
-    // 4 cycles finishes instantly while 70 cycles crawls across!
-    fastBar().width(44, 0.22, easeOutCubic),
-    slowBar().width(720, 0.95, linear),
-    speedCaption().opacity(1, 0.45, easeOutCubic)
+    fastBar().width(44, 0.2, easeOutCubic),
+    slowBar().width(720, 0.92, linear),
+    speedCaption().opacity(1, 0.42, easeOutCubic)
   );
-  b4Group().remove();
 
   yield* waitUntil(wordTime(b5, /lookup|table/i, 0.36));
   yield* all(
-    line2().opacity(1, 0.24, easeOutCubic),
-    speedCaption().scale(1.06, 0.16, easeOutCubic).to(1.0, 0.2, easeOutCubic)
+    line2().opacity(1, 0.22, easeOutCubic),
+    speedCaption().scale(1.08, 0.14, easeOutCubic).to(1.0, 0.18, easeOutCubic)
   );
 
-  // Seamless visual loop back to exact Frame-0 artifact right on "And that is how"
+  // Staggered exit into pixel-identical Frame-0 return (zero cross-fade overlap!)
   yield* waitUntil(wordTime(b5, /that|how/i, 0.72));
   yield* all(
-    line1().opacity(0, 0.38, easeOutCubic),
-    line2().opacity(0, 0.38, easeOutCubic),
-    barGroup().opacity(0, 0.38, easeOutCubic),
-    speedCaption().opacity(0, 0.38, easeOutCubic),
-    loopTitle().opacity(1, 0.42, easeInOutCubic),
-    loopBox().opacity(1, 0.42, easeInOutCubic)
+    line1().opacity(0, 0.16, easeOutCubic),
+    line2().opacity(0, 0.16, easeOutCubic),
+    barGroup().opacity(0, 0.16, easeOutCubic),
+    speedCaption().opacity(0, 0.16, easeOutCubic)
+  );
+  yield* all(
+    loopTitle().opacity(1, 0.28, easeOutCubic),
+    loopBox().opacity(1, 0.28, easeOutCubic)
   );
 }
