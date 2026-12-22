@@ -4,7 +4,7 @@
   "format": "short",
   "scene": "math01FastInvSqrt",
   "fps": 60,
-  "engine": "qwen3",
+  "engine": "fish",
   "voice": "my_voice",
   "qwenModel": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
   "qwenLanguage": "English",
@@ -27,5 +27,7 @@
     "c programming",
     "math animation",
     "computer science"
-  ]
+  ],
+  "fishModel": "s3-pro-free",
+  "fishSpeed": 1.0
 }

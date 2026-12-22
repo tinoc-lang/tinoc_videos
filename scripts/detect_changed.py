@@ -107,7 +107,7 @@ def episode_hash(slug: str) -> str:
         if p.is_file() and "generated" not in p.parts and p.suffix.lower() not in (".md", ".txt")
     ]
     voice_files: list[Path] = []
-    if episode_engine(slug) in ("pocket", "qwen3"):
+    if episode_engine(slug) in ("pocket", "qwen3", "fish"):
         voices_dir = ROOT / "voices"
         if voices_dir.exists():
             voice_files = [

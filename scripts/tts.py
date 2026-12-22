@@ -1495,7 +1495,7 @@ async def process_episode(
     hash_inputs = [meta_path, script_path]
     if custom_audio and custom_audio.exists():
         hash_inputs.append(custom_audio)
-    if engine in ("pocket", "qwen3"):
+    if engine in ("pocket", "qwen3", "fish"):
         voice_prompt = resolve_voice_prompt(ep_dir, meta)
         if voice_prompt and voice_prompt.exists():
             hash_inputs.append(voice_prompt)
@@ -1503,7 +1503,7 @@ async def process_episode(
         hash_inputs.append(bg_music)
 
     cur_hash = hashlib.sha256(
-        f"sync-v21:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
+        f"sync-v22:{engine}:".encode("utf-8") + sha256_files(hash_inputs).encode("utf-8")
     ).hexdigest()
 
     cache = load_cache()
@@ -1665,6 +1665,57 @@ async def process_episode(
                 os.environ.get("KAGGLE_USERNAME")
                 and (os.environ.get("KAGGLE_API_TOKEN") or os.environ.get("KAGGLE_KEY"))
             )
+            if active_engine == "fish":
+                sys.path.insert(0, str(ROOT / "scripts"))
+                fish_key = (os.environ.get("FISH_API_KEY") or "").strip()
+                if fish_key:
+                    vp = resolve_voice_prompt(ep_dir, meta)
+                    if vp is None or vp.suffix.lower() == ".safetensors":
+                        for vn in ("my_voice.wav", "my_voice.mp3", "my_voice.m4a", "my_voice.flac"):
+                            cand = ROOT / "voices" / vn
+                            if cand.exists():
+                                vp = cand
+                                break
+                    ref_text = (meta.get("voicePromptText") or "").strip()
+                    if not ref_text and vp is not None and vp.with_suffix(".txt").exists():
+                        ref_text = vp.with_suffix(".txt").read_text(encoding="utf-8").strip()
+                    if not ref_text and vp is not None and not (meta.get("fishVoiceId") or os.environ.get("FISH_VOICE_ID")):
+                        ref_15 = tmp / "fish_ref_15s.wav"
+                        subprocess.run(
+                            ["ffmpeg", "-y", "-v", "error", "-i", str(vp), "-t", "15.0", "-ar", "24000", "-ac", "1", "-c:a", "pcm_s16le", str(ref_15)],
+                            check=True,
+                        )
+                        cache_txt = ROOT / ".cache" / f"fish_{vp.stem}_{sha256_files([vp])[:12]}_15s.ref_text.txt"
+                        ref_text = _transcribe_ref_audio(ref_15, cache_txt)
+
+                    beats_spec = []
+                    for idx, b in enumerate(beats_in):
+                        spoken = apply_spoken_fixes(b["narration"])
+                        sents = _split_pocket_sentences(spoken)
+                        beats_spec.append({
+                            "id": b.get("id", f"beat_{idx:02d}"),
+                            "sentences": [
+                                {"text": (s if s[-1] in ".!?" else f"{s}."), "pause": float(p)}
+                                for s, p in sents
+                            ],
+                        })
+                    try:
+                        from fish_audio_tts import run_fish_audio_batch
+                        remote_gpu_wavs = run_fish_audio_batch(
+                            beats_spec=beats_spec,
+                            ref_wav=vp,
+                            ref_text=ref_text,
+                            meta=meta,
+                            out_dir=tmp / "fish_out",
+                        )
+                    except Exception as exc:
+                        print(f"[tts] Fish Audio unavailable ({exc}); falling back cleanly to qwen3...")
+                        remote_gpu_wavs = None
+                        active_engine = "qwen3"
+                else:
+                    print("[tts] FISH_API_KEY not set; falling back cleanly to qwen3...")
+                    active_engine = "qwen3"
+
             if active_engine == "qwen3" and qwen_backend != "cpu":
                 sys.path.insert(0, str(ROOT / "scripts"))
                 vp = resolve_voice_prompt(ep_dir, meta)
@@ -1858,7 +1909,7 @@ async def process_episode(
                 for idx, b in enumerate(beats_in):
                     narration = b["narration"]
                     gap = float(b.get("pause_after", 0.25))
-                    if active_engine == "qwen3" and remote_gpu_wavs is not None:
+                    if active_engine in ("qwen3", "fish") and remote_gpu_wavs is not None:
                         out_file = _compress_long_pauses(remote_gpu_wavs[idx])
                         words = align_words_whisper(out_file, narration)
                         last_end = words[-1]["end"] if words else 0.0
@@ -1898,9 +1949,9 @@ async def process_episode(
                     apply_studio_eq=(engine == "kokoro"),
                     bg_music=bg_music,
                     bg_db=bg_db,
-                    voice_clone=(engine in ("pocket", "qwen3")),
+                    voice_clone=(engine in ("pocket", "qwen3", "fish")),
                 )
-                if engine in ("pocket", "qwen3"):
+                if engine in ("pocket", "qwen3", "fish"):
                     vp = resolve_voice_prompt(ep_dir, meta)
                     if vp and vp.exists() and vp.suffix.lower() != ".safetensors":
                         run_voice_similarity_qa(vp, public_mp3, slug)

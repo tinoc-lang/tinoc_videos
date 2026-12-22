@@ -14,6 +14,7 @@ on:
       - 'public/fonts/**'
       - 'public/sfx/**'
       - 'scripts/tts.py'
+      - 'scripts/fish_audio_tts.py'
       - 'scripts/hf_qwen3_gpu.py'
       - 'scripts/kaggle_tts_bridge.py'
       - 'scripts/render.mjs'
@@ -35,7 +36,7 @@ on:
         type: boolean
         default: false
       engine_override:
-        description: 'Optional TTS engine override (leave blank to use meta.json, or set qwen3/pocket/kokoro/edge)'
+        description: 'Optional TTS engine override (leave blank to use meta.json, or set fish/qwen3/pocket/kokoro/edge)'
         required: false
         default: ''
 
@@ -126,9 +127,9 @@ jobs:
             public/audio
             episodes/*/generated
             .cache
-          key: tts-audio-v1-${{ runner.os }}-${{ hashFiles('episodes/**/script.json', 'episodes/**/meta.json', 'voices/**', 'scripts/tts.py') }}
+          key: tts-audio-v2-${{ runner.os }}-${{ hashFiles('episodes/**/script.json', 'episodes/**/meta.json', 'voices/**', 'scripts/tts.py', 'scripts/fish_audio_tts.py') }}
           restore-keys: |
-            tts-audio-v1-${{ runner.os }}-
+            tts-audio-v2-${{ runner.os }}-
 
       - name: Cache Python TTS virtualenv (.venv)
         id: venv_cache
@@ -136,7 +137,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .venv
-          key: py-venv-v1-${{ runner.os }}-${{ hashFiles('.github/workflows/render.yml') }}
+          key: py-venv-v2-${{ runner.os }}-${{ hashFiles('.github/workflows/render.yml') }}
 
       - name: Install system deps (FFmpeg + Chromium libs when rendering video)
         if: steps.detect.outputs.episodes != ''
@@ -155,15 +156,13 @@ jobs:
               libxkbcommon0 libxrandr2
           fi
 
-      - name: Install Python TTS deps into cached .venv (skipped when cached)
+      - name: Install lightweight Python TTS deps into cached .venv (skipped when cached)
         if: steps.detect.outputs.episodes != '' && steps.venv_cache.outputs.cache-hit != 'true'
         run: |
           python3 -m venv .venv
           .venv/bin/python -m pip install --quiet --upgrade pip
-          .venv/bin/python -m pip install --quiet edge-tts numpy scipy soundfile faster-whisper gradio_client kaggle six
-          .venv/bin/python -m pip install --quiet torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-          .venv/bin/python -m pip install --quiet qwen-tts --extra-index-url https://download.pytorch.org/whl/cpu
-          .venv/bin/python -c "import torch, torchaudio, qwen_tts, gradio_client, faster_whisper; print('TTS Stack OK:', torch.__version__, 'gradio_client:', gradio_client.__version__)"
+          .venv/bin/python -m pip install --quiet fish-audio-sdk faster-whisper numpy scipy soundfile edge-tts gradio_client kaggle six
+          .venv/bin/python -c "import fishaudio, faster_whisper, scipy, soundfile; print('Fast TTS Stack OK (Fish Audio + faster-whisper)')"
 
       - name: Install Node dependencies
         if: steps.detect.outputs.episodes != '' && inputs.voice_only != true && steps.cache.outputs.cache-hit != 'true'
@@ -177,6 +176,8 @@ jobs:
         if: steps.detect.outputs.episodes != ''
         env:
           DISABLE_TELEMETRY: 'true'
+          FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
+          FISH_VOICE_ID: ${{ secrets.FISH_VOICE_ID }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
@@ -201,7 +202,7 @@ jobs:
 
             if [ "${{ inputs.voice_only }}" != "true" ]; then
               echo "::group::Revideo Render for $ep"
-              node scripts/render.mjs --only "$ep" $FORCE_FLAG --workers 4
+              node scripts/render.mjs --only "$ep" $FORCE_FLAG --workers 2
               echo "::endgroup::"
               if [ ! -s "output/${ep}.mp4" ]; then
                 echo "::error::Expected output/${ep}.mp4 was not generated!"

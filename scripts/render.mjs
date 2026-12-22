@@ -160,35 +160,62 @@ async function main() {
       `[render] Rendering ${slug} (${format} ${size.x}x${size.y} @ ${fps}fps, ${renderData.totalDuration.toFixed(2)}s, workers=${opts.workers})...`
     );
 
-    await renderVideo({
-      projectFile,
-      variables: {
-        renderDataJson: JSON.stringify({
-          ...renderData,
-          meta: {
-            slug: renderData.meta?.slug,
-            episode: renderData.meta?.episode,
-            format: renderData.meta?.format,
-            scene: renderData.meta?.scene,
-            fps: renderData.meta?.fps,
-          },
-        }),
+    const renderVars = {
+      renderDataJson: JSON.stringify({
+        ...renderData,
+        meta: {
+          slug: renderData.meta?.slug,
+          episode: renderData.meta?.episode,
+          format: renderData.meta?.format,
+          scene: renderData.meta?.scene,
+          fps: renderData.meta?.fps,
+        },
+      }),
+    };
+    const makeRenderSettings = (workerCount) => ({
+      outDir: './output',
+      outFile,
+      workers: workerCount,
+      logProgress: true,
+      projectSettings: {
+        size,
+        fps,
       },
-      settings: {
-        outDir: './output',
-        outFile,
-        workers: opts.workers,
-        logProgress: true,
-        projectSettings: {
-          size,
-          fps,
-        },
-        puppeteer: {
-          ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}),
-          args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--force-color-profile=srgb'],
-        },
+      puppeteer: {
+        ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}),
+        protocolTimeout: 120000,
+        args: [
+          '--no-sandbox',
+          '--disable-setuid-sandbox',
+          '--disable-dev-shm-usage',
+          '--force-color-profile=srgb',
+          '--disable-background-timer-throttling',
+          '--disable-renderer-backgrounding',
+          '--disable-backgrounding-occluded-windows',
+          '--disable-ipc-flooding-protection',
+        ],
       },
     });
+
+    try {
+      await renderVideo({
+        projectFile,
+        variables: renderVars,
+        settings: makeRenderSettings(opts.workers),
+      });
+    } catch (err) {
+      const msg = String(err?.message || err || '');
+      if (opts.workers > 1 && /timeout|navigation|target closed|protocol/i.test(msg)) {
+        console.warn(`[render] Transient Puppeteer error with workers=${opts.workers} (${msg}); retrying safely with workers=1...`);
+        await renderVideo({
+          projectFile,
+          variables: renderVars,
+          settings: makeRenderSettings(1),
+        });
+      } else {
+        throw err;
+      }
+    }
 
     // Dark-scene BT.709 + aq-mode=3 polish pass + direct studio voiceover mux.
     // Muxing public/audio/<slug>.mp3 directly bypasses Revideo's internal FFmpeg amix
@@ -202,7 +229,7 @@ async function main() {
     }
     ffArgs.push(
       '-vf', 'scale=in_color_matrix=bt709:out_color_matrix=bt709',
-      '-c:v', 'libx264', '-crf', '16', '-preset', 'fast',
+      '-c:v', 'libx264', '-crf', '16', '-preset', 'veryfast',
       '-pix_fmt', 'yuv420p',
       '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
       '-x264-params', 'aq-mode=3:deblock=-1,-1:no-dct-decimate=1',
