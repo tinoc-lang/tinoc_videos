@@ -320,7 +320,7 @@ export function createSparkBurst(opts: {
 }
 
 /**
- * Clean metallic IEEE-754 32-bit block bar (safe-zone width <= 784 px, zero x=940 overhang,
+ * Clean metallic IEEE-754 32-bit block bar (safe-zone width <= 768 px, zero x=940 overhang,
  * full 23-bit mantissa displayed cleanly without ellipsis truncation).
  */
 export function createIeee754Bar(opts: {
@@ -335,7 +335,7 @@ export function createIeee754Bar(opts: {
   mantRef?: ReturnType<typeof createRef<Rect>>;
   mantTxtRef?: ReturnType<typeof createRef<Txt>>;
 } = {}) {
-  const w = opts.width ?? 784;
+  const w = opts.width ?? 768;
   const signW = 72;
   const expW = 248;
   const mantW = w - signW - expW - 16;

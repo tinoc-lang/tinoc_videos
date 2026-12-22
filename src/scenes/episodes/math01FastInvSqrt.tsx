@@ -143,7 +143,7 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
         ref={winBox}
         x={0}
         y={-150}
-        width={784}
+        width={768}
         opacity={1}
         radius={22}
         fill={'#2E2E30'}
@@ -520,7 +520,7 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
       {createIeee754Bar({
         x: 0,
         y: -25,
-        width: 784,
+        width: 768,
         opacity: 0,
         barRef: bitBar,
         signRef: signBox,
@@ -791,7 +791,7 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
       );
       yield* all(
         magicTxt().scale(1.1, 0.14, easeOutCubic).to(1.0, 0.2, easeOutCubic),
-        cam.scale(1.075, 0.14, easeOutCubic).to(1.025, 0.24, easeOutCubic)
+        cam.scale(1.036, 0.14, easeOutCubic).to(1.015, 0.24, easeOutCubic)
       );
     })()
   );
@@ -1130,7 +1130,7 @@ export function* runMath01FastInvSqrt(data: RenderData, stageRef: Reference<Layo
         ref={loopBox}
         x={0}
         y={-150}
-        width={784}
+        width={768}
         opacity={0}
         radius={22}
         fill={'#2E2E30'}

@@ -299,8 +299,24 @@ async function main() {
         ffArgs.push('-i', path.join(SFX_DIR, ev.file));
       }
 
-      // Softer gate + warmth EQ matching my_voice.wav (+2dB @ 130Hz, -3dB highshelf @ 6.5kHz) + 8ms loop-tail fade
-      const loopFadeStart = Math.max(0.1, (Number(renderData.totalDuration) || 45.7) - 0.012).toFixed(3);
+      // Measure ACTUAL audio stream duration via ffprobe (logged for diagnostics)
+      let actualVoDur = Number(renderData.totalDuration) || 45.7;
+      try {
+        const probed = execFileSync(
+          'ffprobe',
+          ['-v', 'error', '-select_streams', 'a:0', '-show_entries', 'stream=duration', '-of', 'default=noprint_wrappers=1:nokey=1', studioAudioPath],
+          { cwd: ROOT, encoding: 'utf-8' }
+        ).trim();
+        const parsedDur = Number(probed);
+        if (Number.isFinite(parsedDur) && parsedDur > 0.5) {
+          actualVoDur = parsedDur;
+        }
+      } catch {
+        // Fallback to renderData.totalDuration if ffprobe fails
+      }
+      // Softer gate + warmth EQ matching my_voice.wav (+2dB @ 130Hz, -3dB highshelf @ 6.5kHz) + exact 8ms EOF fade to true zero
+      const loopFadeStart = Math.max(0.1, actualVoDur - 0.008).toFixed(4);
+      console.log(`[render] Audio stream duration=${actualVoDur.toFixed(4)}s (loop fade anchor=${loopFadeStart}s, 8ms true-zero tail)`);
       const voChain = [
         '[1:a]aresample=48000',
         'highpass=f=80:poles=2',
@@ -313,7 +329,8 @@ async function main() {
       ].join(',');
 
       const filterParts = [voChain];
-      const tailFade = `afade=t=out:st=${loopFadeStart}:d=0.008`;
+      // areverse+afade+areverse guarantees the final 8ms of the decoded PCM buffer fades to exact 0 despite MP3/AAC padding
+      const tailFade = 'areverse,afade=t=in:st=0:d=0.008:curve=qsin,areverse';
       if (sfxEvents.length > 0) {
         const mixLabels = ['[vo]'];
         sfxEvents.forEach((ev, idx) => {
@@ -354,10 +371,21 @@ async function main() {
     execFileSync('ffmpeg', ffArgs, { cwd: ROOT, stdio: 'inherit' });
     fs.renameSync(tmpPolish, outPath);
 
-    // Clamp final SRT cue end strictly <= actual video EOF so captions never overhang loop cut
+    // Regenerate/clean SRT cleanly: merge orphan 1-word flash cues (<0.50s like "percent.")
+    // AND clamp final cue strictly <= actual rendered MP4 video duration (probed via ffprobe).
     const srtOutPath = path.join(OUTPUT_DIR, `${slug}.srt`);
     if (fs.existsSync(srtOutPath)) {
-      const maxDurSec = Number(renderData.totalDuration) || 0;
+      let maxDurSec = Number(renderData.totalDuration) || 0;
+      try {
+        const probedV = execFileSync(
+          'ffprobe',
+          ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=duration', '-of', 'default=noprint_wrappers=1:nokey=1', outPath],
+          { cwd: ROOT, encoding: 'utf-8' }
+        ).trim();
+        const vDur = Number(probedV);
+        if (Number.isFinite(vDur) && vDur > 0.5) maxDurSec = vDur;
+      } catch {}
+
       if (maxDurSec > 0.5) {
         const pad = (n, w = 2) => String(n).padStart(w, '0');
         const fmt = (sec) => {
@@ -372,15 +400,44 @@ async function main() {
           const m = ts.match(/(\d+):(\d+):(\d+),(\d+)/);
           return m ? (+m[1]) * 3600 + (+m[2]) * 60 + (+m[3]) + (+m[4]) / 1000 : 0;
         };
-        const clamped = fs.readFileSync(srtOutPath, 'utf-8').replace(
-          /(\d{2}:\d{2}:\d{2},\d{3}) --> (\d{2}:\d{2}:\d{2},\d{3})/g,
-          (_, a, b) => {
-            const sa = parse(a);
-            const sb = Math.min(parse(b), maxDurSec);
-            return `${fmt(sa)} --> ${fmt(Math.max(sa + 0.05, sb))}`;
+        const rawBlocks = fs.readFileSync(srtOutPath, 'utf-8').trim().split(/\r?\n\r?\n/);
+        const cues = [];
+        for (const blk of rawBlocks) {
+          const lines = blk.split(/\r?\n/).filter(Boolean);
+          if (lines.length < 3) continue;
+          const tm = lines[1].match(/(\d{2}:\d{2}:\d{2},\d{3}) --> (\d{2}:\d{2}:\d{2},\d{3})/);
+          if (!tm) continue;
+          cues.push({ start: parse(tm[1]), end: parse(tm[2]), text: lines.slice(2).join(' ').trim() });
+        }
+        // Merge orphan 1-word flash cues (<0.50s) into previous cue when gap <= 0.25s
+        const merged = [];
+        for (const c of cues) {
+          const dur = c.end - c.start;
+          const wordCount = c.text.split(/\s+/).filter(Boolean).length;
+          if (
+            merged.length > 0 &&
+            wordCount === 1 &&
+            dur < 0.50 &&
+            c.start - merged[merged.length - 1].end <= 0.25 &&
+            merged[merged.length - 1].text.length + 1 + c.text.length <= 36
+          ) {
+            merged[merged.length - 1].text = `${merged[merged.length - 1].text} ${c.text}`;
+            merged[merged.length - 1].end = c.end;
+          } else {
+            merged.push({ ...c });
           }
-        );
-        fs.writeFileSync(srtOutPath, clamped, 'utf-8');
+        }
+        const outLines = [];
+        for (let i = 0; i < merged.length; i++) {
+          const c = merged[i];
+          const clampedEnd = Math.min(c.end, maxDurSec);
+          const clampedStart = Math.min(c.start, Math.max(0, clampedEnd - 0.05));
+          outLines.push(String(i + 1));
+          outLines.push(`${fmt(clampedStart)} --> ${fmt(Math.max(clampedStart + 0.05, clampedEnd))}`);
+          outLines.push(c.text);
+          outLines.push('');
+        }
+        fs.writeFileSync(srtOutPath, outLines.join('\n'), 'utf-8');
       }
     }
 
