@@ -320,7 +320,8 @@ export function createSparkBurst(opts: {
 }
 
 /**
- * 3Blue1Brown metallic gradient IEEE-754 32-bit block bar with grouped readable bits.
+ * Clean metallic IEEE-754 32-bit block bar (safe-zone width <= 784 px, zero x=940 overhang,
+ * full 23-bit mantissa displayed cleanly without ellipsis truncation).
  */
 export function createIeee754Bar(opts: {
   x?: number;
@@ -334,11 +335,11 @@ export function createIeee754Bar(opts: {
   mantRef?: ReturnType<typeof createRef<Rect>>;
   mantTxtRef?: ReturnType<typeof createRef<Txt>>;
 } = {}) {
-  const w = opts.width ?? 920;
-  const signW = 92;
-  const expW = 316;
+  const w = opts.width ?? 784;
+  const signW = 72;
+  const expW = 248;
   const mantW = w - signW - expW - 16;
-  const blockH = 104;
+  const blockH = 98;
 
   const signGrad = new Gradient({
     type: 'linear',
@@ -346,7 +347,7 @@ export function createIeee754Bar(opts: {
     to: [0, blockH / 2],
     stops: [
       { offset: 0, color: '#EAEAF0' },
-      { offset: 1, color: '#9C9CA8' },
+      { offset: 1, color: '#A3A3B0' },
     ],
   });
 
@@ -378,7 +379,7 @@ export function createIeee754Bar(opts: {
       opacity={opts.opacity ?? 0}
       direction={'column'}
       alignItems={'center'}
-      gap={16}
+      gap={18}
       layout
     >
       <Layout direction={'row'} gap={8} width={w} layout>
@@ -387,23 +388,23 @@ export function createIeee754Bar(opts: {
           text={'Sign'}
           textAlign={'center'}
           fontFamily={THEME.fontSerif}
-          fontSize={30}
+          fontSize={28}
           fill={B3_WHITE}
         />
         <Txt
           width={expW}
-          text={'8-bit Exponent (E)'}
+          text={'8-bit Exponent'}
           textAlign={'center'}
           fontFamily={THEME.fontSerif}
-          fontSize={30}
+          fontSize={28}
           fill={B3_CYAN}
         />
         <Txt
           width={mantW}
-          text={'23-bit Mantissa (M)'}
+          text={'23-bit Mantissa'}
           textAlign={'center'}
           fontFamily={THEME.fontSerif}
-          fontSize={30}
+          fontSize={28}
           fill={B3_GOLD}
         />
       </Layout>
@@ -416,15 +417,16 @@ export function createIeee754Bar(opts: {
           radius={6}
           fill={signGrad}
           stroke={B3_WHITE}
-          lineWidth={2.4}
+          lineWidth={2.0}
           alignItems={'center'}
           justifyContent={'center'}
+          clip
           layout
         >
           <Txt
             text={'0'}
             fontFamily={THEME.fontMono}
-            fontSize={38}
+            fontSize={36}
             fontWeight={700}
             fill={'#111114'}
           />
@@ -436,16 +438,17 @@ export function createIeee754Bar(opts: {
           radius={6}
           fill={expGrad}
           stroke={B3_WHITE}
-          lineWidth={2.4}
+          lineWidth={2.0}
           alignItems={'center'}
           justifyContent={'center'}
+          clip
           layout
         >
           <Txt
             ref={opts.expTxtRef}
             text={'1000 0001'}
             fontFamily={THEME.fontMono}
-            fontSize={34}
+            fontSize={30}
             fontWeight={700}
             fill={'#09141A'}
           />
@@ -457,16 +460,17 @@ export function createIeee754Bar(opts: {
           radius={6}
           fill={mantGrad}
           stroke={B3_WHITE}
-          lineWidth={2.4}
+          lineWidth={2.0}
           alignItems={'center'}
           justifyContent={'center'}
+          clip
           layout
         >
           <Txt
             ref={opts.mantTxtRef}
-            text={'0000 0000 0000 …'}
+            text={'0000 0000 0000 0000 0000 000'}
             fontFamily={THEME.fontMono}
-            fontSize={31}
+            fontSize={20}
             fontWeight={700}
             fill={'#1A1405'}
           />

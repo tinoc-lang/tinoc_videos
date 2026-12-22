@@ -3,62 +3,62 @@
     {
       "id": "hook",
       "badge": "1999 · QUAKE III",
-      "headline": "The Bit Hack That\nBeat Calculus",
+      "headline": "One Line Beat Calculus",
       "filename": "q_rsqrt.c",
       "code": "i = 0x5f3759df - (i >> 1);",
       "highlightLines": [0],
-      "pause_after": 0.2,
-      "narration": "In 1999, one strange line of C code did something impossible. It beat calculus."
+      "pause_after": 0.12,
+      "narration": "This single line of code powered nineteen ninety-nine's fastest 3D game."
     },
     {
       "id": "bottleneck",
       "badge": "3D LIGHTING",
-      "headline": "Dividing by Square Root\nWas Painfully Slow",
+      "headline": "70 Cycles Was Way Too Slow",
       "filename": "q_rsqrt.c",
       "code": "float y = 1.0f / sqrtf(x);",
       "highlightLines": [0],
-      "pause_after": 0.2,
-      "narration": "To light a 3D world, a game engine normalizes millions of vectors every second. Normally that needs a slow square root and division."
+      "pause_after": 0.12,
+      "narration": "To light every frame, Quake Three needed one over the square root of x millions of times a second. Normal math took seventy cycles. Way too slow."
     },
     {
       "id": "ieee754",
       "badge": "IEEE 754 BITS",
-      "headline": "Floating-Point Bits Are\nAlready a Logarithm",
+      "headline": "Bits Hide a Logarithm",
       "filename": "q_rsqrt.c",
       "code": "long i = *(long *) &y;",
       "highlightLines": [0],
-      "pause_after": 0.2,
-      "narration": "So the programmer broke the rules. They copied the raw thirty-two bits into a plain integer. Why? Because inside memory, floating-point bits already store a base-two logarithm."
+      "pause_after": 0.12,
+      "narration": "So the coders used a binary trick. A thirty-two-bit float already hides a base-two logarithm right inside its raw bits."
     },
     {
       "id": "bitshift",
-      "badge": "LOGARITHM SPACE",
-      "headline": "Shift Right by One.\nSubtract the Constant.",
+      "badge": "BIT SHIFT HACK",
+      "headline": "Shift Right. Subtract Constant.",
       "filename": "q_rsqrt.c",
       "code": "i = 0x5f3759df - (i >> 1);",
       "highlightLines": [0],
-      "pause_after": 0.2,
-      "narration": "In logarithm space, an inverse square root is just negative one-half. Shifting the bits right by one halves the number in one cycle. Subtracting from the magic constant flips the sign."
+      "pause_after": 0.12,
+      "narration": "Copy those bits into an integer. Shift it right by one to halve the number. Then subtract from one magic hex constant."
     },
     {
       "id": "newton",
       "badge": "NEWTON'S METHOD",
-      "headline": "One Step Snaps to\n99.8% Accuracy",
+      "headline": "96.6% → 99.8% in 1 Step",
       "filename": "q_rsqrt.c",
       "code": "y = y * (1.5f - (x2 * y * y));",
       "highlightLines": [0],
-      "pause_after": 0.2,
-      "narration": "One single step of Newton's method polishes that rough estimate, snapping straight onto the exact curve at ninety-nine point eight percent accuracy."
+      "pause_after": 0.10,
+      "narration": "That first guess hits ninety-six point six percent accuracy. One quick Newton step snaps it to ninety-nine point eight percent. All in four cycles."
     },
     {
       "id": "payoff",
       "badge": "MATH INSIDE CODE",
-      "headline": "Four Instructions.\nZero Division.",
+      "headline": "4 Cycles. Zero Division.",
       "filename": "q_rsqrt.c",
-      "code": "// 70 cycles -> 4 cycles",
+      "code": "i = 0x5f3759df - (i >> 1);",
       "highlightLines": [0],
-      "pause_after": 0.4,
-      "narration": "Four instructions. Zero division. A math hack that powered 3D gaming history. Like and subscribe for more math inside code."
+      "pause_after": 0.0,
+      "narration": "No slow division. No lookup tables. And that is how"
     }
   ]
 }

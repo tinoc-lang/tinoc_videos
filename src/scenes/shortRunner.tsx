@@ -113,28 +113,29 @@ export default makeScene2D('shortRunner', function* (view) {
 
   const sceneKey = data.meta?.scene || data.slug;
   if (sceneKey === 'math01FastInvSqrt' || sceneKey === 'math01-short-fast-inv-sqrt') {
-    // Neutral matte dark (#141416) matching minimal-dev-video & cpp01-short aesthetic.
-    // Dead-centered stage (x=0, y=-55) + borderless minimal typography captions (zero pill/box).
-    view.fill('#141416');
+    // Neutral matte dark (#16161A) matching minimal-dev-video aesthetic.
+    // Dead-centered stage (x=0, y=-55) + borderless active-word highlighted captions (ZERO pill/box).
+    view.fill('#16161A');
     if (data.audioSrc) {
       view.add(<Audio src={data.audioSrc} play={true} />);
     }
     const stageRef = createRef<Layout>();
-    const capTxtRef = createRef<Txt>();
+    const capRowRef = createRef<Layout>();
     view.add(
       <>
         <Layout ref={stageRef} x={0} y={-55} />
-        <Txt
-          ref={capTxtRef}
+        <Layout
+          ref={capRowRef}
           x={0}
-          y={535}
-          text={''}
-          fontFamily={THEME.fontSerif}
-          fontSize={38}
-          fontWeight={600}
-          fill={'#F2F2F5'}
-          textAlign={'center'}
+          y={470}
+          width={860}
+          direction={'row'}
+          wrap={'wrap'}
+          gap={12}
+          alignItems={'center'}
+          justifyContent={'center'}
           opacity={0}
+          layout
         />
       </>
     );
@@ -143,17 +144,53 @@ export default makeScene2D('shortRunner', function* (view) {
       const caps = data.captions || [];
       for (const c of caps) {
         const waitStart = c.start - useThread().time();
-        if (waitStart > 0.01) {
+        if (waitStart > 0.008) {
           yield* waitFor(waitStart);
         }
-        capTxtRef().text(c.text);
-        if (capTxtRef().opacity() < 0.9) {
-          capTxtRef().opacity(1);
+
+        capRowRef().removeChildren();
+        const wordNodes: Txt[] = [];
+        const hasWords = c.words && c.words.length > 0;
+        const tokens = hasWords
+          ? c.words.map((w) => w.word)
+          : c.text.split(/\s+/).filter(Boolean);
+
+        for (const tok of tokens) {
+          const wRef = createRef<Txt>();
+          capRowRef().add(
+            <Txt
+              ref={wRef}
+              text={tok}
+              fontFamily={THEME.fontSerif}
+              fontSize={38}
+              fontWeight={600}
+              fill={'#E4E4EA'}
+            />
+          );
+          wordNodes.push(wRef());
         }
-        const hold = Math.max(0.18, c.end - useThread().time());
+
+        capRowRef().opacity(1);
+
+        if (hasWords) {
+          for (let wi = 0; wi < c.words.length; wi++) {
+            const w = c.words[wi];
+            const delta = w.start - useThread().time();
+            if (delta > 0.006) {
+              yield* waitFor(delta);
+            }
+            for (let k = 0; k < wordNodes.length; k++) {
+              const isActive = k === wi;
+              wordNodes[k].fill(isActive ? '#F4D35E' : '#E4E4EA');
+              wordNodes[k].scale(isActive ? 1.06 : 1.0);
+            }
+          }
+        }
+
+        const hold = Math.max(0.08, c.end - useThread().time());
         yield* waitFor(hold);
       }
-      capTxtRef().opacity(0);
+      capRowRef().opacity(0);
     };
 
     yield* all(

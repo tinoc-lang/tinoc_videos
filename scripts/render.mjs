@@ -4,6 +4,10 @@
  * - Renders ONLY new/changed episodes by default (SHA-256 cached per episode).
  * - Automatically selects ./src/projectWide.ts (1920x1080) when meta.format === 'wide',
  *   and ./src/project.ts (1080x1920) for vertical Shorts.
+ * - Single-pass FFmpeg studio mastering:
+ *     1. Voiceover cleanup (afftdn + gentle agate + loudnorm -15 LUFS)
+ *     2. Deterministic SFX mixing (adelay + amix=normalize=0 + 4x oversampled alimiter)
+ *     3. Full BT.709 color tagging (container + libx264 VUI NAL units)
  * - Supports: --only <slug>, --force, --workers <N>
  */
 
@@ -20,6 +24,7 @@ const ROOT = path.resolve(__dirname, '..');
 const EPISODES_DIR = path.join(ROOT, 'episodes');
 const SRC_DIR = path.join(ROOT, 'src');
 const OUTPUT_DIR = path.join(ROOT, 'output');
+const SFX_DIR = path.join(ROOT, 'public', 'sfx');
 const CACHE_FILE = path.join(ROOT, '.cache', 'render_hashes.json');
 
 const SCENE_MODULE_BY_SLUG = {
@@ -28,6 +33,66 @@ const SCENE_MODULE_BY_SLUG = {
   'cpp01-short-better-c': 'src/scenes/episodes/cpp01ShortBetterC.tsx',
   'math01-short-fast-inv-sqrt': 'src/scenes/episodes/math01FastInvSqrt.tsx',
 };
+
+function findWordTimeMs(beat, regex, fallbackRatio) {
+  if (!beat) return 0;
+  if (Array.isArray(beat.words) && beat.words.length > 0) {
+    const match = beat.words.find((w) => regex.test(w.word || ''));
+    if (match && Number.isFinite(match.start)) {
+      return Math.max(0, Math.round(match.start * 1000));
+    }
+  }
+  return Math.max(0, Math.round((beat.start + beat.duration * fallbackRatio) * 1000));
+}
+
+/**
+ * Deterministic word-synced SFX cue sheet for math01-short-fast-inv-sqrt.
+ * All levels are relative to -3.0 dBFS peak-normalized WAVs in public/sfx/.
+ * Returns [{ file, delayMs, gainDb }].
+ */
+function buildSfxEvents(slug, renderData) {
+  if (slug !== 'math01-short-fast-inv-sqrt') return [];
+  const beats = renderData.beats || [];
+  const [b0, b1, b2, b3, b4, b5] = beats;
+  if (!b0 || !b1 || !b2 || !b3 || !b4 || !b5) return [];
+
+  const events = [
+    // Beat 0: Hook — soft sub-bass impact + crisp key click on "1999" / "fastest"
+    { file: 'sub_hit.wav', delayMs: 20, gainDb: -15 },
+    { file: 'click.wav', delayMs: findWordTimeMs(b0, /code|power|1999|nineteen/i, 0.38), gainDb: -16 },
+    { file: 'snap.wav', delayMs: findWordTimeMs(b0, /fast|game/i, 0.72), gainDb: -17 },
+
+    // Beat 1: 3D lighting bottleneck — silky whoosh + vector snap + red 70-cycle alert
+    { file: 'whoosh.wav', delayMs: Math.round(b1.start * 1000), gainDb: -18 },
+    { file: 'click.wav', delayMs: findWordTimeMs(b1, /million|second/i, 0.42), gainDb: -17 },
+    { file: 'snap.wav', delayMs: findWordTimeMs(b1, /seventy|70|slow/i, 0.76), gainDb: -16 },
+
+    // Beat 2: IEEE-754 bits — transition whoosh + bit scanner clicks + log reveal snap
+    { file: 'whoosh.wav', delayMs: Math.round(b2.start * 1000), gainDb: -18 },
+    { file: 'click.wav', delayMs: findWordTimeMs(b2, /thirty|32|float/i, 0.42), gainDb: -17 },
+    { file: 'click.wav', delayMs: findWordTimeMs(b2, /log|base/i, 0.72), gainDb: -16 },
+
+    // Beat 3: Bit shift + magic constant — shift clicks + carry snap + hex lock-in sub_hit
+    { file: 'whoosh.wav', delayMs: Math.round(b3.start * 1000), gainDb: -18 },
+    { file: 'click.wav', delayMs: findWordTimeMs(b3, /shift|right|halv/i, 0.38), gainDb: -16 },
+    { file: 'snap.wav', delayMs: findWordTimeMs(b3, /subtract|magic|hex|const/i, 0.74), gainDb: -15 },
+
+    // Beat 4: Newton snap — gentle riser into harmonic chime on 99.8% lock-in
+    { file: 'whoosh.wav', delayMs: Math.round(b4.start * 1000), gainDb: -18 },
+    { file: 'riser.wav', delayMs: Math.max(0, findWordTimeMs(b4, /snap|ninety-nine|99/i, 0.56) - 560), gainDb: -19 },
+    { file: 'chime.wav', delayMs: findWordTimeMs(b4, /snap|ninety-nine|99/i, 0.56), gainDb: -16 },
+    { file: 'snap.wav', delayMs: findWordTimeMs(b4, /four|4|cycl/i, 0.86), gainDb: -16 },
+
+    // Beat 5: Fast payoff & seamless loop glide back to Frame 0
+    { file: 'sub_hit.wav', delayMs: Math.round(b5.start * 1000), gainDb: -17 },
+    { file: 'click.wav', delayMs: findWordTimeMs(b5, /lookup|table/i, 0.45), gainDb: -18 },
+  ];
+
+  const maxMs = Math.max(0, Math.round((renderData.totalDuration || 60) * 1000) - 50);
+  return events
+    .filter((ev) => ev.delayMs >= 0 && ev.delayMs <= maxMs && fs.existsSync(path.join(SFX_DIR, ev.file)))
+    .sort((a, b) => a.delayMs - b.delayMs);
+}
 
 function walkFiles(dir, skipGenerated = true) {
   const out = [];
@@ -73,6 +138,7 @@ function computeEpisodeHash(slug) {
   if (fs.existsSync(path.join(ROOT, directScene))) {
     scopedSrc.push(directScene);
   }
+  scopedSrc.push('scripts/render.mjs');
 
   for (const rel of scopedSrc) {
     const full = path.join(ROOT, rel);
@@ -217,22 +283,62 @@ async function main() {
       }
     }
 
-    // Dark-scene BT.709 + aq-mode=3 polish pass + direct studio voiceover mux.
-    // Muxing public/audio/<slug>.mp3 directly bypasses Revideo's internal FFmpeg amix
-    // gain-pumping bug (which blew LRA from 4.2 LU up to 9.7 LU and clipped True Peak).
+    // Single-pass studio mastering:
+    //  - Voiceover cleanup (mild afftdn + soft agate range=0.25 + loudnorm -15 LUFS)
+    //  - Deterministic SFX mixing via adelay + amix=normalize=0 + 4x oversampled alimiter (level=0)
+    //  - Full BT.709 color tagging (both MP4 colr atom and H.264 VUI NAL units)
     const tmpPolish = path.join(OUTPUT_DIR, `${slug}.bt709.mp4`);
     const studioAudioPath = path.join(ROOT, 'public', 'audio', `${slug}.mp3`);
     const hasStudioAudio = fs.existsSync(studioAudioPath);
+    const sfxEvents = hasStudioAudio ? buildSfxEvents(slug, renderData) : [];
+
     const ffArgs = ['-y', '-v', 'error', '-i', outPath];
     if (hasStudioAudio) {
-      ffArgs.push('-i', studioAudioPath, '-map', '0:v:0', '-map', '1:a:0');
+      ffArgs.push('-i', studioAudioPath);
+      for (const ev of sfxEvents) {
+        ffArgs.push('-i', path.join(SFX_DIR, ev.file));
+      }
+
+      const voChain = [
+        '[1:a]aresample=48000',
+        'highpass=f=80:poles=2',
+        'afftdn=nr=8:nf=-39:tn=0:gs=4',
+        'agate=threshold=0.012:ratio=2.2:attack=8:release=220:knee=4:range=0.25:makeup=1',
+        'loudnorm=I=-15:TP=-2.0:LRA=11',
+        'aresample=48000[vo]',
+      ].join(',');
+
+      const filterParts = [voChain];
+      if (sfxEvents.length > 0) {
+        const mixLabels = ['[vo]'];
+        sfxEvents.forEach((ev, idx) => {
+          const inputIdx = 2 + idx;
+          const label = `[s${idx}]`;
+          filterParts.push(
+            `[${inputIdx}:a]aresample=48000,volume=${ev.gainDb}dB,adelay=${ev.delayMs}:all=1${label}`
+          );
+          mixLabels.push(label);
+        });
+        filterParts.push(
+          `${mixLabels.join('')}amix=inputs=${mixLabels.length}:duration=first:dropout_transition=0:normalize=0,` +
+            'aresample=192000,alimiter=limit=0.8414:attack=5:release=50:level=0:latency=1,aresample=48000[aout]'
+        );
+      } else {
+        filterParts.push(
+          '[vo]aresample=192000,alimiter=limit=0.8414:attack=5:release=50:level=0:latency=1,aresample=48000[aout]'
+        );
+      }
+
+      ffArgs.push('-filter_complex', filterParts.join(';'), '-map', '0:v:0', '-map', '[aout]');
+      console.log(`[render] Mastering audio with ${sfxEvents.length} FFmpeg-mixed SFX cues (TP <= -1.0 dBTP, zero pumping)...`);
     }
+
     ffArgs.push(
-      '-vf', 'scale=in_color_matrix=bt709:out_color_matrix=bt709',
+      '-vf', 'scale=in_color_matrix=bt709:out_color_matrix=bt709:out_range=tv,format=yuv420p',
       '-c:v', 'libx264', '-crf', '16', '-preset', 'veryfast',
       '-pix_fmt', 'yuv420p',
       '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
-      '-x264-params', 'aq-mode=3:deblock=-1,-1:no-dct-decimate=1',
+      '-x264-params', 'colorprim=bt709:transfer=bt709:colormatrix=bt709:range=tv:aq-mode=3:deblock=-1,-1:no-dct-decimate=1',
     );
     if (hasStudioAudio) {
       ffArgs.push('-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2', '-shortest');
@@ -245,7 +351,7 @@ async function main() {
 
     cache[slug] = hash;
     saveCache(cache);
-    console.log(`[render] DONE (BT.709 dark-scene polished): output/${outFile}`);
+    console.log(`[render] DONE (BT.709 + studio SFX mastered): output/${outFile}`);
   }
 }
 

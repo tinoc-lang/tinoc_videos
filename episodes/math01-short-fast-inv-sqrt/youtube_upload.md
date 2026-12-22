@@ -1,14 +1,14 @@
 # YouTube Shorts Upload Pack — `math01-short-fast-inv-sqrt`
 
-## Title
-`0x5f3759df — The Bit Hack That Beat Calculus #math #coding #shorts`
+## Title (53 chars — mobile-safe, no hashtags)
+`0x5f3759df: The 1999 Code Hack That Beat Square Roots`
 
 ## Description
-In 1999, Quake III needed $1/\sqrt{x}$ millions of times a second to normalize 3D lighting vectors — and hardware division was painfully slow.
+In 1999, Quake III needed millions of inverse square roots every second to light 3D frames. Instead of slow hardware division, it treated raw IEEE 754 float bits as a base-two logarithm, shifted them right by one, and subtracted from `0x5f3759df`. One Newton step snaps the guess from 96.6% to 99.8% accuracy in just 4 CPU cycles.
 
-So the engine read a 32-bit IEEE 754 float's raw bits as an integer (which approximates $\log_2(x)$), shifted right by 1 (`i >> 1`) to divide the exponent by 2 in 1 CPU cycle, subtracted from `0x5f3759df`, and finished with one step of Newton's method — hitting 99.8% accuracy with zero division.
+Watch the loop again to see how the whole trick fits inside one line of C.
 
-#math #programming #coding #cprogramming #computerscience #shorts #algorithms
+#Shorts #programming #math #gamedev
 
-## Pinned Comment
-Fun fact: modern CPUs now have a dedicated `rsqrtss` hardware instruction that does this even faster — but `0x5f3759df` is still one of the cleanest bridges between pure math and systems code ever written. What math + code hack should we animate next?
+## Pinned Comment (CTA lives here so the Short loops cleanly)
+What's the craziest bit hack or math trick you've seen in real-world code? Next episode: why sorting an array can make a loop run 6× faster.
