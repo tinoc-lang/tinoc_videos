@@ -32,6 +32,7 @@ const SCENE_MODULE_BY_SLUG = {
   'cpp01-why-cpp-failed-better-c': 'src/scenes/episodes/cpp01WhyCppFailed.tsx',
   'cpp01-short-better-c': 'src/scenes/episodes/cpp01ShortBetterC.tsx',
   'math01-short-fast-inv-sqrt': 'src/scenes/episodes/math01FastInvSqrt.tsx',
+  'math02-short-coin-paradox': 'src/scenes/episodes/math02CoinParadox.tsx',
 };
 
 function findWordTimeMs(beat, regex, fallbackRatio) {
@@ -51,6 +52,31 @@ function findWordTimeMs(beat, regex, fallbackRatio) {
  * Returns [{ file, delayMs, gainDb }].
  */
 function buildSfxEvents(slug, renderData) {
+  if (slug === 'math02-short-coin-paradox') {
+    const beats = renderData.beats || [];
+    const [b0, b1, b2, b3, b4, b5] = beats;
+    if (!b0 || !b1 || !b2 || !b3 || !b4 || !b5) return [];
+    const events = [
+      { file: 'sub_hit.wav', delayMs: 20, gainDb: -12 },
+      { file: 'click.wav', delayMs: findWordTimeMs(b0, /wrong|circle/i, 0.72), gainDb: -15 },
+      { file: 'whoosh.wav', delayMs: findWordTimeMs(b1, /unroll|flat/i, 0.38), gainDb: -16 },
+      { file: 'snap.wav', delayMs: findWordTimeMs(b1, /picked|everyone/i, 0.80), gainDb: -14 },
+      { file: 'whoosh.wav', delayMs: Math.round(b2.start * 1000), gainDb: -16 },
+      { file: 'chime.wav', delayMs: findWordTimeMs(b2, /four|radius/i, 0.68), gainDb: -15 },
+      { file: 'click.wav', delayMs: Math.round(b3.start * 1000) + 950, gainDb: -15 },
+      { file: 'click.wav', delayMs: Math.round(b3.start * 1000) + 1900, gainDb: -15 },
+      { file: 'click.wav', delayMs: Math.round(b3.start * 1000) + 2850, gainDb: -15 },
+      { file: 'snap.wav', delayMs: Math.round(b3.start * 1000) + 3800, gainDb: -13 },
+      { file: 'riser.wav', delayMs: Math.max(0, findWordTimeMs(b4, /option|thousand/i, 0.45) - 560), gainDb: -17 },
+      { file: 'chime.wav', delayMs: findWordTimeMs(b4, /option|thousand/i, 0.45), gainDb: -15 },
+      { file: 'sub_hit.wav', delayMs: findWordTimeMs(b4, /hundred|recalculat/i, 0.65), gainDb: -14 },
+      { file: 'click.wav', delayMs: Math.round(b5.start * 1000) + 120, gainDb: -16 },
+    ];
+    const maxMs = Math.max(0, Math.round((renderData.totalDuration || 35) * 1000) - 50);
+    return events
+      .filter((ev) => ev.delayMs >= 0 && ev.delayMs <= maxMs && fs.existsSync(path.join(SFX_DIR, ev.file)))
+      .sort((a, b) => a.delayMs - b.delayMs);
+  }
   if (slug !== 'math01-short-fast-inv-sqrt') return [];
   const beats = renderData.beats || [];
   const [b0, b1, b2, b3, b4, b5] = beats;
@@ -324,7 +350,7 @@ async function main() {
         'agate=threshold=0.010:ratio=1.8:attack=10:release=260:knee=4:range=0.35:makeup=1',
         'equalizer=f=130:t=q:w=1.0:g=2.0',
         'highshelf=f=6500:g=-3.0',
-        'loudnorm=I=-14.8:TP=-1.8:LRA=10',
+        'loudnorm=I=-13.8:TP=-1.2:LRA=10',
         'aresample=48000[vo]',
       ].join(',');
 

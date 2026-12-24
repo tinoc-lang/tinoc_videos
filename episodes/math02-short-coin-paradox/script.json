@@ -1,0 +1,64 @@
+{
+  "beats": [
+    {
+      "id": "hook",
+      "badge": "MAY 1, 1982 · SAT",
+      "headline": "None of These Are Right",
+      "filename": "paradox.tex",
+      "code": "N = (R / r) + 1",
+      "pause_after": 0.08,
+      "narration": "The SAT got this circle question wrong.",
+      "fish_narration": "[curious] The SAT got this circle question [emphasis] wrong."
+    },
+    {
+      "id": "setup",
+      "badge": "R = 3r",
+      "headline": "Three Times Wider",
+      "filename": "paradox.tex",
+      "code": "r_A = (1/3) r_B",
+      "pause_after": 0.08,
+      "narration": "Circle B is three times wider than circle A. Unroll B flat, and A spins three times. So everyone picked three.",
+      "fish_narration": "[confident] Circle B is three times wider than circle A. [break] Unroll B flat, and A spins three times. So everyone picked three."
+    },
+    {
+      "id": "shift",
+      "badge": "THE TRAP",
+      "headline": "Watch A's Center",
+      "filename": "paradox.tex",
+      "code": "R + r = 4r",
+      "pause_after": 0.08,
+      "narration": "But wrap B back up. Watch A's center. It travels a circle of radius four, not radius three.",
+      "fish_narration": "But wrap B back up. [emphasis] Watch A's center. It travels a circle of radius four, not radius three."
+    },
+    {
+      "id": "proof",
+      "badge": "LIVE COUNT",
+      "headline": "4 Total Spins",
+      "filename": "paradox.tex",
+      "code": "theta = 4 * phi",
+      "pause_after": 0.08,
+      "narration": "One full spin by ninety degrees. Two. Three. Four. Four total spins.",
+      "fish_narration": "[confident] One full spin by ninety degrees. [break] Two. [break] Three. [break] Four. [emphasis] Four total spins."
+    },
+    {
+      "id": "payoff",
+      "badge": "300,000 SCORES",
+      "headline": "4 Wasn't Even Listed",
+      "filename": "paradox.tex",
+      "code": "Choices: 3/2, 3, 6, 9/2, 9",
+      "pause_after": 0.06,
+      "narration": "Four wasn't even an option. Three hundred thousand SAT scores got recalculated.",
+      "fish_narration": "[surprised] Four wasn't even an option. Three hundred thousand SAT scores got recalculated."
+    },
+    {
+      "id": "loop",
+      "badge": "FORMULA",
+      "headline": "Outside: R/r + 1",
+      "filename": "paradox.tex",
+      "code": "N_out = R/r + 1  |  N_in = R/r - 1",
+      "pause_after": 0.0,
+      "narration": "Roll outside: R over r, plus one. That's the exact reason",
+      "fish_narration": "[satisfied] Roll outside: R over r, plus one. [break] That's the exact reason"
+    }
+  ]
+}

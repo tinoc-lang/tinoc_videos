@@ -88,19 +88,20 @@ def _call_fish_http(
         "text": text,
         "format": "wav",
         "normalize": True,
-        "latency": "balanced",
+        "language": "en",
+        "latency": "normal",
     }
     if abs(speed - 1.0) > 0.01:
         payload["prosody"] = {"speed": max(0.5, min(2.0, float(speed))), "volume": 0}
     if voice_id:
         payload["reference_id"] = voice_id
     elif ref_bytes:
-        payload["references"] = [
-            {
-                "audio": base64.b64encode(ref_bytes).decode("ascii"),
-                "text": ref_text or "",
-            }
-        ]
+        # Fish Audio HTTP JSON endpoint rejects base64 inline references (HTTP 400).
+        # Set FISH_VOICE_ID (preferred) or install `fish-audio-sdk` for inline cloning.
+        raise RuntimeError(
+            "Inline voice cloning over JSON HTTP is unsupported by Fish Audio API (requires messagepack). "
+            "Set FISH_VOICE_ID or use the official fish-audio-sdk."
+        )
 
     body = json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(
@@ -196,8 +197,11 @@ def run_fish_audio_batch(
     wav_paths: list[Path] = []
     t0 = time.time()
     for idx, beat in enumerate(beats_spec):
-        sents = beat.get("sentences") or []
-        beat_text = " ".join((item.get("text") or "").strip() for item in sents if (item.get("text") or "").strip())
+        # Prefer Fish Audio s3-pro tagged text (e.g. [curious], [emphasis], [break]) when provided
+        beat_text = (beat.get("fish_narration") or "").strip()
+        if not beat_text:
+            sents = beat.get("sentences") or []
+            beat_text = " ".join((item.get("text") or "").strip() for item in sents if (item.get("text") or "").strip())
         if not beat_text:
             beat_text = (beat.get("text") or "").strip()
 

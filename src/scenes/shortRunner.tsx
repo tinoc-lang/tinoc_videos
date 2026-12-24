@@ -17,6 +17,7 @@ import defaultData from '../../episodes/ep00-meet-tinoc/script.json';
 import defaultMeta from '../../episodes/ep00-meet-tinoc/meta.json';
 import { runCpp01ShortBetterC } from './episodes/cpp01ShortBetterC';
 import { runMath01FastInvSqrt } from './episodes/math01FastInvSqrt';
+import { runMath02CoinParadox } from './episodes/math02CoinParadox';
 
 function buildFallbackRenderData(): RenderData {
   let cursor = 0;
@@ -112,7 +113,8 @@ export default makeScene2D('shortRunner', function* (view) {
     : buildFallbackRenderData();
 
   const sceneKey = data.meta?.scene || data.slug;
-  if (sceneKey === 'math01FastInvSqrt' || sceneKey === 'math01-short-fast-inv-sqrt') {
+  const isMath02 = sceneKey === 'math02CoinParadox' || sceneKey === 'math02-short-coin-paradox';
+  if (isMath02 || sceneKey === 'math01FastInvSqrt' || sceneKey === 'math01-short-fast-inv-sqrt') {
     // Neutral matte dark (#16161A) matching minimal-dev-video aesthetic.
     // Dead-centered stage (x=0, y=-55) + borderless active-word highlighted captions (ZERO pill/box).
     view.fill('#16161A');
@@ -127,7 +129,7 @@ export default makeScene2D('shortRunner', function* (view) {
         <Layout
           ref={capRowRef}
           x={0}
-          y={470}
+          y={isMath02 ? 430 : 470}
           width={860}
           direction={'row'}
           wrap={'wrap'}
@@ -200,7 +202,7 @@ export default makeScene2D('shortRunner', function* (view) {
     };
 
     yield* all(
-      runMath01FastInvSqrt(data, stageRef),
+      isMath02 ? runMath02CoinParadox(data, stageRef) : runMath01FastInvSqrt(data, stageRef),
       runCaptions()
     );
     const remaining = Math.max(0, data.totalDuration - useThread().time());

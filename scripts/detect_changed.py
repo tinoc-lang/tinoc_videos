@@ -27,6 +27,7 @@ SCENE_MODULE_TO_SLUG = {
     "src/scenes/episodes/cpp01WhyCppFailed.tsx": "cpp01-why-cpp-failed-better-c",
     "src/scenes/episodes/cpp01ShortBetterC.tsx": "cpp01-short-better-c",
     "src/scenes/episodes/math01FastInvSqrt.tsx": "math01-short-fast-inv-sqrt",
+    "src/scenes/episodes/math02CoinParadox.tsx": "math02-short-coin-paradox",
 }
 
 
@@ -188,7 +189,7 @@ def detect_via_git_diff() -> list[str]:
             touched.add(slug)
         elif fmt != "wide" and rebuild_short:
             touched.add(slug)
-        if rebuild_pocket and episode_engine(slug) in ("pocket", "qwen3"):
+        if rebuild_pocket and episode_engine(slug) in ("pocket", "qwen3", "fish"):
             touched.add(slug)
 
     return sorted(touched)

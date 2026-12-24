@@ -1716,6 +1716,7 @@ async def process_episode(
                         sents = _split_pocket_sentences(spoken)
                         beats_spec.append({
                             "id": b.get("id", f"beat_{idx:02d}"),
+                            "fish_narration": b.get("fish_narration", ""),
                             "sentences": [
                                 {"text": (s if s[-1] in ".!?" else f"{s}."), "pause": float(p)}
                                 for s, p in sents

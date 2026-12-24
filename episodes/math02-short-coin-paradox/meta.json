@@ -1,0 +1,24 @@
+{
+  "slug": "math02-short-coin-paradox",
+  "episodeBadge": "SHORT · MATH PARADOX",
+  "format": "short",
+  "scene": "math02CoinParadox",
+  "fps": 60,
+  "engine": "fish",
+  "voice": "my_voice",
+  "fishModel": "s3-pro-free",
+  "fishSpeed": 1.06,
+  "audioFloorGate": true,
+  "title": "The 1982 SAT Question With No Right Answer",
+  "youtubeTitle": "The SAT Question That Fooled Everyone",
+  "youtubeDescription": "On May 1, 1982, the SAT asked how many times Circle A (radius 1/3 of Circle B) revolves when rolling around Circle B.\n\nETS keyed 3 — but the true answer is 4, which wasn't even listed. Three students proved it, and 300,000 math scores were recalculated.\n\nOutside rolling formula: (R / r) + 1. Inside: (R / r) - 1.\n\n#math #sat #shorts",
+  "tags": [
+    "coin rotation paradox",
+    "1982 sat math question",
+    "math shorts",
+    "math paradox",
+    "geometry",
+    "math animation",
+    "sat question"
+  ]
+}
