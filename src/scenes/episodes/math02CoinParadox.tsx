@@ -17,6 +17,7 @@ import {
   easeOutCubic,
   linear,
   ThreadGenerator,
+  tween,
   useThread,
   waitFor,
 } from '@revideo/core';
@@ -87,7 +88,7 @@ function* flashSpark(spark: Layout) {
 }
 
 /**
- * Math Short 02 (v2) — The 1982 SAT Coin Rotation Paradox (R = 3r -> 4 spins, NOT 3)
+ * Math Short 02 (v2.2) — The 1982 SAT Coin Rotation Paradox (R = 3r -> 4 spins, NOT 3)
  *
  * v2 fixes applied:
  *  - Ensures STIX Two Text fonts & pre-mounted MathJax <Latex> SVGs load cleanly before Frame 0.
@@ -141,9 +142,6 @@ export function* runMath02CoinParadox(data: RenderData, stageRef: Reference<Layo
   const coinCenterX = () => orbitR * Math.sin((phiDeg() * Math.PI) / 180);
   const coinCenterY = () => cy - orbitR * Math.cos((phiDeg() * Math.PI) / 180);
 
-  // Beat 4 counter signal
-  const scoresSig = createSignal(0);
-
   // =========================================================================
   // SHARED HERO ELEMENTS (LIVE ON FRAME 0 AT OPACITY 1 — ZERO FADE-IN)
   // =========================================================================
@@ -151,6 +149,7 @@ export function* runMath02CoinParadox(data: RenderData, stageRef: Reference<Layo
   const hookSub = createRef<Txt>();
   const orbitGroup = createRef<Node>();
   const circleB = createRef<Circle>();
+  const labelBRef = createRef<Txt>();
   const orbitTrack = createRef<Circle>();
   const orbitLabel = createRef<Txt>();
   const radiusLineB = createRef<Line>();
@@ -236,6 +235,7 @@ export function* runMath02CoinParadox(data: RenderData, stageRef: Reference<Layo
           lineWidth={5}
         />
         <Txt
+          ref={labelBRef}
           text={'B'}
           x={0}
           y={cy}
@@ -243,6 +243,7 @@ export function* runMath02CoinParadox(data: RenderData, stageRef: Reference<Layo
           fontSize={64}
           fontWeight={700}
           fill={'#7B7D89'}
+          opacity={1}
         />
 
         {/* Angled radius line for B (-40 deg, starts outside "B" glyph) */}
@@ -347,13 +348,12 @@ export function* runMath02CoinParadox(data: RenderData, stageRef: Reference<Layo
         y={-82}
         width={920}
         textAlign={'center'}
-        text={() => formatThousands(scoresSig())}
+        text={'0'}
         fontFamily={THEME.fontMono}
         fontSize={114}
         fontWeight={700}
         fill={B3_GOLD}
         opacity={0}
-        fontVariant={'tabular-nums'}
       />
       {createSerifText('SAT math scores recalculated', {
         x: 0,
@@ -394,10 +394,13 @@ export function* runMath02CoinParadox(data: RenderData, stageRef: Reference<Layo
         layout
       >
         <Txt text={'A: 3/2'} fontFamily={THEME.fontMono} fontSize={32} fontWeight={600} fill={'#C4C6D0'} />
-        <Node>
+        <Rect width={92} height={48} layout={false}>
           <Txt
             ref={choice3Ref}
+            x={0}
+            y={0}
             text={'B: 3'}
+            textAlign={'center'}
             fontFamily={THEME.fontMono}
             fontSize={32}
             fontWeight={700}
@@ -405,16 +408,19 @@ export function* runMath02CoinParadox(data: RenderData, stageRef: Reference<Layo
           />
           <Line
             ref={strike3Ref}
+            x={0}
+            y={0}
             points={[
               [-44, 0],
               [44, 0],
             ]}
             stroke={B3_RED}
             lineWidth={5}
+            lineCap={'round'}
             end={0}
             opacity={0}
           />
-        </Node>
+        </Rect>
         <Rect
           ref={missing4Ref}
           width={0}
@@ -615,6 +621,7 @@ export function* runMath02CoinParadox(data: RenderData, stageRef: Reference<Layo
   // =========================================================================
   yield* waitUntil(b3Start);
   cam.scale(1.0);
+  labelBRef().opacity(0);
   spinCounterTxt().opacity(1);
   spinCounterTxt().text('0');
   spinCounterTxt().fill(B3_WHITE);
@@ -655,7 +662,7 @@ export function* runMath02CoinParadox(data: RenderData, stageRef: Reference<Layo
   // =========================================================================
   yield* waitUntil(b4 ? b4.start : 17.5);
   cam.scale(1.0);
-  scoresSig(0);
+  scoresTxt().text('0');
   missing4Ref().opacity(1);
 
   yield* all(
@@ -670,8 +677,11 @@ export function* runMath02CoinParadox(data: RenderData, stageRef: Reference<Layo
     missing4Ref().width(112, 0.3, easeOutBack),
     scoresTxt().opacity(1, 0.22, easeOutCubic),
     scoresSub().opacity(1, 0.25, easeOutCubic),
-    scoresSig(300000, 1.15, easeOutCubic)
+    tween(1.15, (v) => {
+      scoresTxt().text(formatThousands(easeOutCubic(v) * 300000));
+    })
   );
+  scoresTxt().text('300,000');
   // Subtle emphasis pulse once 300,000 lands
   yield* pulseNode(scoresTxt(), 1.07, 0.26);
 
@@ -704,6 +714,7 @@ export function* runMath02CoinParadox(data: RenderData, stageRef: Reference<Layo
   orbitTrack().end(0);
   orbitLabel().opacity(0);
   spinCounterTxt().opacity(0);
+  labelBRef().opacity(1);
   circleB().opacity(1);
   strike3Ref().opacity(0);
   strike3Ref().end(0);
