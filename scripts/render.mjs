@@ -230,14 +230,23 @@ async function main() {
       continue;
     }
 
-    // Ensure voiceover & render_data.json exist (cached if unchanged)
+    // Ensure voiceover & render_data.json exist (do NOT re-run TTS when CI already generated it!)
     const renderDataPath = path.join(epDir, 'generated', 'render_data.json');
-    if (!fs.existsSync(renderDataPath) || opts.force) {
+    const studioMp3Path = path.join(ROOT, 'public', 'audio', `${slug}.mp3`);
+    const needTts =
+      process.env.FORCE_TTS === '1' ||
+      !fs.existsSync(renderDataPath) ||
+      !fs.existsSync(studioMp3Path);
+    if (needTts) {
+      const venvPy = path.join(ROOT, '.venv', 'bin', 'python');
+      const ttsPython = process.env.TTS_PYTHON || (fs.existsSync(venvPy) ? venvPy : 'python3');
       execFileSync(
-        'python3',
-        ['scripts/tts.py', `episodes/${slug}`, ...(opts.force ? ['--force'] : [])],
+        ttsPython,
+        ['scripts/tts.py', `episodes/${slug}`, ...(process.env.FORCE_TTS === '1' ? ['--force'] : [])],
         { cwd: ROOT, stdio: 'inherit' }
       );
+    } else if (opts.force) {
+      console.log(`[render] Reusing already-generated audio & render_data.json for ${slug} (skipping duplicate TTS run).`);
     }
 
     const renderData = JSON.parse(fs.readFileSync(renderDataPath, 'utf-8'));
