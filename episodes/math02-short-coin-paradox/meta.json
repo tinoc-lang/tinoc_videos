@@ -9,16 +9,21 @@
   "fishModel": "s3-pro-free",
   "fishSpeed": 0.96,
   "audioFloorGate": true,
-  "title": "The 1982 SAT Question With No Right Answer",
-  "youtubeTitle": "The 1982 SAT Question With No Right Answer",
-  "youtubeDescription": "On May 1, 1982, the SAT asked how many times Circle A (radius 1/3 of Circle B) revolves when rolling around Circle B without slipping.\n\nETS keyed 3 — but relative to the page, the true answer is 4, which wasn't even listed. Three students proved it, and about 300,000 math scores were recalculated.\n\nOutside rolling formula: (R / r) + 1. Inside: (R / r) - 1.\n\n#math #sat #shorts",
+  "title": "The SAT Question 3 Students Proved Wrong",
+  "youtubeTitle": "The SAT Question 3 Students Proved Wrong",
+  "youtubeDescription": "On May 1, 1982, the SAT asked a geometry question with no right answer — and three students proved it wrong.\nThat single coin rotation paradox forced ~300,000 SAT math scores to be recalculated.\n\nThe problem:\nCircle A (radius 1/3 of Circle B) rolls once around the outside of Circle B without slipping. How many complete revolutions does Circle A make?\nChoices: 3/2, 3, 6, 9/2, 9\nETS answer key: 3\nActual answer (relative to the page): 4 — missing from the choices.\n\nWhy the extra turn happens:\n• Rolling outside a circle: N = R/r + 1\n• Rolling inside a circle: N = R/r - 1\n\nAfter three students — Doug Jungreis, Shivan Kartha, and Bruce Taub — challenged the question, the College Board dropped it and recalculated roughly 300,000 math scores.\n\n#Math #Geometry #CoinRotationParadox",
   "tags": [
     "coin rotation paradox",
-    "1982 sat math question",
-    "math shorts",
+    "1982 SAT math question",
+    "SAT scoring error",
+    "circle rolling around circle",
     "math paradox",
-    "geometry",
-    "math animation",
-    "sat question"
+    "geometry puzzle",
+    "3 students proved SAT wrong",
+    "300000 SAT scores recalculated",
+    "SAT math mistake",
+    "circle revolution formula",
+    "STEM shorts",
+    "StaticCast"
   ]
 }

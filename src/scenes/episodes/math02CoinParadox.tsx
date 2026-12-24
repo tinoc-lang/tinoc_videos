@@ -88,7 +88,7 @@ function* flashSpark(spark: Layout) {
 }
 
 /**
- * Math Short 02 (v2.2) — The 1982 SAT Coin Rotation Paradox (R = 3r -> 4 spins, NOT 3)
+ * Math Short 02 (v3.1 FINAL) — The 1982 SAT Coin Rotation Paradox (R = 3r -> 4 spins, NOT 3)
  *
  * v2 fixes applied:
  *  - Ensures STIX Two Text fonts & pre-mounted MathJax <Latex> SVGs load cleanly before Frame 0.
@@ -163,10 +163,15 @@ export function* runMath02CoinParadox(data: RenderData, stageRef: Reference<Layo
   const spinCounterTxt = createRef<Txt>();
   const spinSpark = createRef<Layout>();
 
-  const choicesRow = createRef<Layout>();
+  const choicesRow = createRef<Node>();
+  const choiceARef = createRef<Txt>();
+  const choiceBWrap = createRef<Node>();
   const choice3Ref = createRef<Txt>();
   const strike3Ref = createRef<Line>();
   const missing4Ref = createRef<Rect>();
+  const choiceCRef = createRef<Txt>();
+  const choiceDRef = createRef<Txt>();
+  const choiceERef = createRef<Txt>();
 
   // Pre-mounted Beat 4 payoff texts (non-<Layout> absolute positioning fixes invisible counter!)
   const scoresTxt = createRef<Txt>();
@@ -381,20 +386,10 @@ export function* runMath02CoinParadox(data: RenderData, stageRef: Reference<Layo
         texRef: formulaSub,
       })}
 
-      {/* Original 1982 SAT Choices Row (generous spacing, clears orbitLabel at y=273) */}
-      <Layout
-        ref={choicesRow}
-        x={0}
-        y={355}
-        direction={'row'}
-        alignItems={'center'}
-        justifyContent={'center'}
-        gap={42}
-        opacity={1}
-        layout
-      >
-        <Txt text={'A: 3/2'} fontFamily={THEME.fontMono} fontSize={32} fontWeight={600} fill={'#C4C6D0'} />
-        <Rect width={92} height={48} layout={false}>
+      {/* Original 1982 SAT Choices Row — pure absolute coordinates (zero flex collision!) */}
+      <Node ref={choicesRow} x={0} y={355} opacity={1}>
+        <Txt ref={choiceARef} x={-320} y={0} text={'A: 3/2'} textAlign={'center'} fontFamily={THEME.fontMono} fontSize={32} fontWeight={600} fill={'#C4C6D0'} />
+        <Node ref={choiceBWrap} x={-160} y={0}>
           <Txt
             ref={choice3Ref}
             x={0}
@@ -420,28 +415,26 @@ export function* runMath02CoinParadox(data: RenderData, stageRef: Reference<Layo
             end={0}
             opacity={0}
           />
-        </Rect>
+        </Node>
         <Rect
           ref={missing4Ref}
-          width={0}
-          height={58}
+          x={-75}
+          y={0}
+          width={98}
+          height={56}
           radius={12}
-          padding={[6, 14]}
           fill={'rgba(131, 193, 103, 0.16)'}
           stroke={B3_GREEN}
           lineWidth={3}
-          alignItems={'center'}
-          justifyContent={'center'}
+          scale={0}
           opacity={0}
-          clip
-          layout
         >
-          <Txt text={'4?'} fontFamily={THEME.fontMono} fontSize={32} fontWeight={700} fill={B3_GREEN} />
+          <Txt text={'4?'} x={0} y={1} textAlign={'center'} fontFamily={THEME.fontMono} fontSize={32} fontWeight={700} fill={B3_GREEN} />
         </Rect>
-        <Txt text={'C: 6'} fontFamily={THEME.fontMono} fontSize={32} fontWeight={600} fill={'#C4C6D0'} />
-        <Txt text={'D: 9/2'} fontFamily={THEME.fontMono} fontSize={32} fontWeight={600} fill={'#C4C6D0'} />
-        <Txt text={'E: 9'} fontFamily={THEME.fontMono} fontSize={32} fontWeight={600} fill={'#C4C6D0'} />
-      </Layout>
+        <Txt ref={choiceCRef} x={0} y={0} text={'C: 6'} textAlign={'center'} fontFamily={THEME.fontMono} fontSize={32} fontWeight={600} fill={'#C4C6D0'} />
+        <Txt ref={choiceDRef} x={160} y={0} text={'D: 9/2'} textAlign={'center'} fontFamily={THEME.fontMono} fontSize={32} fontWeight={600} fill={'#C4C6D0'} />
+        <Txt ref={choiceERef} x={320} y={0} text={'E: 9'} textAlign={'center'} fontFamily={THEME.fontMono} fontSize={32} fontWeight={600} fill={'#C4C6D0'} />
+      </Node>
     </>
   );
 
@@ -674,7 +667,12 @@ export function* runMath02CoinParadox(data: RenderData, stageRef: Reference<Layo
       0.12
     ),
     orbitGroup().opacity(0, 0.2, easeOutCubic),
-    missing4Ref().width(112, 0.3, easeOutBack),
+    choiceARef().x(-375, 0.3, easeOutCubic),
+    choiceBWrap().x(-225, 0.3, easeOutCubic),
+    missing4Ref().scale(1, 0.32, easeOutBack),
+    choiceCRef().x(75, 0.3, easeOutCubic),
+    choiceDRef().x(225, 0.3, easeOutCubic),
+    choiceERef().x(375, 0.3, easeOutCubic),
     scoresTxt().opacity(1, 0.22, easeOutCubic),
     scoresSub().opacity(1, 0.25, easeOutCubic),
     tween(1.15, (v) => {
@@ -719,8 +717,13 @@ export function* runMath02CoinParadox(data: RenderData, stageRef: Reference<Layo
   strike3Ref().opacity(0);
   strike3Ref().end(0);
   choice3Ref().fill(B3_WHITE);
-  missing4Ref().width(0);
+  missing4Ref().scale(0);
   missing4Ref().opacity(0);
+  choiceARef().x(-320);
+  choiceBWrap().x(-160);
+  choiceCRef().x(0);
+  choiceDRef().x(160);
+  choiceERef().x(320);
   phiDeg(0);
 
   yield* all(
