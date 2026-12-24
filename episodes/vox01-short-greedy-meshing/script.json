@@ -1,0 +1,78 @@
+{
+  "target_duration_seconds": 85,
+  "target_wpm": 200,
+  "beats": [
+    {
+      "id": "hook",
+      "start": 0.0,
+      "end": 8.0,
+      "badge": "3,072 QUADS",
+      "headline": "Every Block Lies to You",
+      "counter_label": "8×8×8 SOLID CUBE",
+      "counter_value": "3,072 quads",
+      "pause_after": 0.05,
+      "narration": "Minecraft looks simple, right? Just cubes. Yet drawing every single cube face turns one tiny eight-by-eight-by-eight box into three thousand seventy-two quads.",
+      "fish_narration": "[curious] Minecraft looks simple, right? Just cubes. [break] Yet drawing every single cube face turns one tiny eight-by-eight-by-eight box into [emphasis] three thousand seventy-two quads."
+    },
+    {
+      "id": "naive_cull",
+      "start": 8.0,
+      "end": 24.0,
+      "badge": "FIX 1 · FACE CULLING",
+      "headline": "87.5% Were Invisible",
+      "counter_label": "AFTER CULLING",
+      "counter_value": "384 quads",
+      "pause_after": 0.05,
+      "narration": "That's over six thousand triangles for a solid block nobody can even see inside. Crack it open and look: almost every face is completely buried against a neighbor. So fix one is simple. Before you draw a face, check if a solid block is touching it. If it is, throw it away. Instantly, three thousand seventy-two drops to three hundred eighty-four.",
+      "fish_narration": "That's over six thousand triangles for a solid block nobody can even see inside. [break] Crack it open and look: almost every face is completely buried against a neighbor. So fix one is simple. Before you draw a face, check if a solid block is touching it. If it is, throw it away. [emphasis] Instantly, three thousand seventy-two drops to three hundred eighty-four."
+    },
+    {
+      "id": "greedy_sweep",
+      "start": 24.0,
+      "end": 44.0,
+      "badge": "FIX 2 · GREEDY MESHING",
+      "headline": "Merge Every Match",
+      "counter_label": "GREEDY MESH",
+      "counter_value": "6 quads",
+      "pause_after": 0.06,
+      "narration": "That cuts eighty-seven point five percent, and your GPU still hates it. Look at the flat grass floor. Hundreds of identical squares sit side by side doing the exact same job. So you run a trick called greedy meshing. Grab one unvisited face, stretch it wide across every matching neighbor, then stretch it tall until you hit a different block. On our solid cube, three hundred eighty-four quads collapse into just six.",
+      "fish_narration": "That cuts eighty-seven point five percent, and your GPU still hates it. [break] Look at the flat grass floor. Hundreds of identical squares sit side by side doing the exact same job. So you run a trick called [emphasis] greedy meshing. Grab one unvisited face, stretch it wide across every matching neighbor, then stretch it tall until you hit a different block. [surprised] On our solid cube, three hundred eighty-four quads collapse into just six."
+    },
+    {
+      "id": "chunk_proof",
+      "start": 44.0,
+      "end": 55.0,
+      "badge": "REAL 32³ CHUNK",
+      "headline": "94.38% Fewer Vertices",
+      "counter_label": "VERTICES SAVED",
+      "counter_value": "72,792 → 4,092",
+      "pause_after": 0.06,
+      "narration": "That's a ninety-nine point eight percent cut. On a real thirty-two-cubed terrain chunk, vertices crash from seventy-two thousand seven hundred ninety-two down to just four thousand ninety-two. Ninety-four point three eight percent gone.",
+      "fish_narration": "That's a ninety-nine point eight percent cut. [break] On a real thirty-two-cubed terrain chunk, vertices crash from seventy-two thousand seven hundred ninety-two down to just [emphasis] four thousand ninety-two. Ninety-four point three eight percent gone."
+    },
+    {
+      "id": "ao_twist",
+      "start": 55.0,
+      "end": 69.0,
+      "badge": "SECOND PROBLEM",
+      "headline": "Lighting Just Broke",
+      "counter_label": "SHADING ARTIFACT",
+      "counter_value": "BAD DIAGONAL",
+      "pause_after": 0.05,
+      "narration": "Nice, right? Problem solved. Except the second you turn on soft corner shadows, your terrain looks broken. Look at that ugly dark crease cutting straight across the corner. Because every rectangle splits into two triangles, and stretched faces interpolate shadow brightness diagonally across the wrong edge.",
+      "fish_narration": "Nice, right? Problem solved. [break] Except the second you turn on soft corner shadows, your terrain looks [emphasis] broken. Look at that ugly dark crease cutting straight across the corner. Because every rectangle splits into two triangles, and stretched faces interpolate shadow brightness diagonally across the wrong edge."
+    },
+    {
+      "id": "payoff_loop",
+      "start": 69.0,
+      "end": 85.0,
+      "badge": "1-LINE FIX",
+      "headline": "Flip the Diagonal",
+      "counter_label": "FINAL RESULT",
+      "counter_value": "−94.38% · CLEAN",
+      "pause_after": 0.0,
+      "narration": "The fix is literally one if-statement. Compare opposite corners' shadow sums, and flip the diagonal toward the brighter pair. Seam gone, lighting smooth, and your world runs at a fraction of the triangles. Which is why",
+      "fish_narration": "The fix is literally one if-statement. [break] Compare opposite corners' shadow sums, and flip the diagonal toward the brighter pair. [emphasis] Seam gone, lighting smooth, and your world runs at a fraction of the triangles. Which is why"
+    }
+  ]
+}
