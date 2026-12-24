@@ -90,6 +90,8 @@ def _call_fish_http(
         "normalize": True,
         "language": "en",
         "latency": "normal",
+        "temperature": 0.55,
+        "top_p": 0.65,
     }
     if abs(speed - 1.0) > 0.01:
         payload["prosody"] = {"speed": max(0.5, min(2.0, float(speed))), "volume": 0}
@@ -182,7 +184,7 @@ def run_fish_audio_batch(
 
     model = (meta.get("fishModel") or os.environ.get("FISH_MODEL") or "s3-pro-free").strip()
     voice_id = (meta.get("fishVoiceId") or os.environ.get("FISH_VOICE_ID") or "").strip() or None
-    speed = float(meta.get("fishSpeed", meta.get("qwenSpeed", 1.0)))
+    speed = float(meta.get("fishSpeed", meta.get("qwenSpeed", 0.96)))
 
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -218,11 +220,19 @@ def run_fish_audio_batch(
         out_wav = out_dir / f"beat_{idx:02d}.wav"
         raw_wav.write_bytes(raw_bytes)
 
-        # Convert cleanly to 48kHz mono 16-bit PCM for sample-accurate concatenation & mastering
+        # Trim dead edge silence per-beat (-45dB, keeping 30ms safety pad) BEFORE concatenation
+        # so inter-beat pauses stay tight without breaking SRT/wordTime sync.
+        trim_af = (
+            "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03,"
+            "areverse,"
+            "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03,"
+            "areverse"
+        )
         subprocess.run(
             [
                 "ffmpeg", "-y", "-v", "error",
                 "-i", str(raw_wav),
+                "-af", trim_af,
                 "-ar", "48000", "-ac", "1", "-c:a", "pcm_s16le",
                 str(out_wav),
             ],

@@ -6,7 +6,7 @@
       "headline": "None of These Are Right",
       "filename": "paradox.tex",
       "code": "N = (R / r) + 1",
-      "pause_after": 0.08,
+      "pause_after": 0.06,
       "narration": "The SAT got this circle question wrong.",
       "fish_narration": "[curious] The SAT got this circle question [emphasis] wrong."
     },
@@ -16,9 +16,9 @@
       "headline": "Three Times Wider",
       "filename": "paradox.tex",
       "code": "r_A = (1/3) r_B",
-      "pause_after": 0.08,
-      "narration": "Circle B is three times wider than circle A. Unroll B flat, and A spins three times. So everyone picked three.",
-      "fish_narration": "[confident] Circle B is three times wider than circle A. [break] Unroll B flat, and A spins three times. So everyone picked three."
+      "pause_after": 0.06,
+      "narration": "Circle B is three times wider than A. Roll A flat along B's rim, and it spins three times. So the SAT picked three.",
+      "fish_narration": "Circle B is three times wider than A. [break] Roll A flat along B's rim, and it spins three times. So the SAT picked three."
     },
     {
       "id": "shift",
@@ -26,9 +26,9 @@
       "headline": "Watch A's Center",
       "filename": "paradox.tex",
       "code": "R + r = 4r",
-      "pause_after": 0.08,
-      "narration": "But wrap B back up. Watch A's center. It travels a circle of radius four, not radius three.",
-      "fish_narration": "But wrap B back up. [emphasis] Watch A's center. It travels a circle of radius four, not radius three."
+      "pause_after": 0.06,
+      "narration": "Now wrap B back up, without slipping. Watch A's center. It travels radius four, not three.",
+      "fish_narration": "Now wrap B back up, without slipping. [emphasis] Watch A's center. It travels radius four, not three."
     },
     {
       "id": "proof",
@@ -36,9 +36,9 @@
       "headline": "4 Total Spins",
       "filename": "paradox.tex",
       "code": "theta = 4 * phi",
-      "pause_after": 0.08,
-      "narration": "One full spin by ninety degrees. Two. Three. Four. Four total spins.",
-      "fish_narration": "[confident] One full spin by ninety degrees. [break] Two. [break] Three. [break] Four. [emphasis] Four total spins."
+      "pause_after": 0.06,
+      "narration": "One full spin by ninety degrees. Two. Three. Four. Four spins relative to the screen.",
+      "fish_narration": "One full spin by ninety degrees. [break] Two. [break] Three. [break] Four. Four spins relative to the screen."
     },
     {
       "id": "payoff",
@@ -46,9 +46,9 @@
       "headline": "4 Wasn't Even Listed",
       "filename": "paradox.tex",
       "code": "Choices: 3/2, 3, 6, 9/2, 9",
-      "pause_after": 0.06,
-      "narration": "Four wasn't even an option. Three hundred thousand SAT scores got recalculated.",
-      "fish_narration": "[surprised] Four wasn't even an option. Three hundred thousand SAT scores got recalculated."
+      "pause_after": 0.05,
+      "narration": "Four wasn't even listed. Three hundred thousand SAT scores got recalculated.",
+      "fish_narration": "[surprised] Four wasn't even listed. Three hundred thousand SAT scores got recalculated."
     },
     {
       "id": "loop",
@@ -57,8 +57,8 @@
       "filename": "paradox.tex",
       "code": "N_out = R/r + 1  |  N_in = R/r - 1",
       "pause_after": 0.0,
-      "narration": "Roll outside: R over r, plus one. That's the exact reason",
-      "fish_narration": "[satisfied] Roll outside: R over r, plus one. [break] That's the exact reason"
+      "narration": "Outside: R over r, plus one. Inside? Minus one. Forget that plus one, and",
+      "fish_narration": "Outside: R over r, plus one. Inside? Minus one. Forget that plus one, and"
     }
   ]
 }

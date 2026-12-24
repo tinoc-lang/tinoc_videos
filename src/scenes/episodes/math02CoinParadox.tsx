@@ -16,6 +16,7 @@ import {
   easeOutBack,
   easeOutCubic,
   linear,
+  ThreadGenerator,
   useThread,
   waitFor,
 } from '@revideo/core';
@@ -51,6 +52,31 @@ function* waitUntil(targetSec: number) {
   }
 }
 
+/** Safe thousands formatter (avoids locale/ICU quirks inside headless Chromium). */
+function formatThousands(val: number): string {
+  const safe = Number.isFinite(val) ? Math.max(0, Math.round(val)) : 0;
+  return String(safe).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+/** Fade out -> instant swap while invisible -> fade in (ZERO character-scramble gibberish!). */
+function* swapTextPair(
+  title: Txt,
+  nextTitle: string,
+  sub: Txt,
+  nextSub: string,
+  fadeDur = 0.12
+): ThreadGenerator {
+  yield* all(title.opacity(0, fadeDur, easeOutCubic), sub.opacity(0, fadeDur, easeOutCubic));
+  title.text(nextTitle);
+  sub.text(nextSub);
+  yield* all(title.opacity(1, fadeDur, easeOutCubic), sub.opacity(1, fadeDur, easeOutCubic));
+}
+
+function* pulseNode(node: Node, peak = 1.055, halfDur = 0.35): ThreadGenerator {
+  yield* node.scale(peak, halfDur, easeInOutSine);
+  yield* node.scale(1.0, halfDur, easeInOutSine);
+}
+
 function* flashSpark(spark: Layout) {
   spark.opacity(1);
   spark.scale(0.45);
@@ -61,31 +87,48 @@ function* flashSpark(spark: Layout) {
 }
 
 /**
- * Math Short 02 — The 1982 SAT Coin Rotation Paradox (R = 3r -> 4 spins, NOT 3)
+ * Math Short 02 (v2) — The 1982 SAT Coin Rotation Paradox (R = 3r -> 4 spins, NOT 3)
  *
- * Exact parametric kinematics (clockwise orbit from 12 o'clock):
- *   Fixed Circle B: center (0, 0), radius R = 3r
- *   Rolling Circle A: radius r
- *   Center path: C(phi) = ((R + r) * sin(phi), -(R + r) * cos(phi))  [screen Y down]
- *   Total CW spin: theta(phi) = phi * (1 + R / r) = 4 * phi
- *
- * At every quarter-orbit checkpoint (90°, 180°, 270°, 360° CW),
- * Circle A completes EXACTLY 1 full spin (arrow points straight UP ↑).
- *
- * Visual design:
- *  - Frame 0 is 100% populated & moving at opacity=1 (zero fade-in, zero code box).
- *  - Safe zone kept cleanly inside 1080x1920 mobile bounds.
- *  - Pixel-identical return to Frame 0 on final beat for seamless replay loops.
+ * v2 fixes applied:
+ *  - Ensures STIX Two Text fonts & pre-mounted MathJax <Latex> SVGs load cleanly before Frame 0.
+ *  - Bigger, bolder mobile Frame-0 headline (74px bold gold) + non-italic 36px sub.
+ *  - Immediate Frame-0 rolling motion (phiDeg rock + subtle scale pulse).
+ *  - Zero Revideo character-scramble morphs (uses swapTextPair everywhere).
+ *  - Bulletproof absolute-positioned 300,000 counter (removed <Layout layout> flex wrapper).
+ *  - Strict exit -> 0.08s clear gap -> enter transition from Beat 4 to Beat 5 (zero overlap).
+ *  - Angled radiusLineB (-40 deg, rInner=46) clears centered "B" glyph.
+ *  - orbitLabel moved to y = cy + orbitR + r + 38 (273) — clears Coin A bottom (235).
+ *  - Widened [4?] green badge (112x58) + choicesRow gap=42 at y=355.
+ *  - Tightened static holds with continuous micro-motion (no dead hold > 1.6s).
+ *  - Exact 0.72s quarter-orbit checkpoint ticks synced with scripts/render.mjs SFX.
  */
 export function* runMath02CoinParadox(data: RenderData, stageRef: Reference<Layout>) {
+  // Ensure bundled STIX Two Text serif fonts are loaded before rendering Frame 0
+  if (typeof document !== 'undefined' && document.fonts?.ready) {
+    yield document.fonts.ready;
+  }
+
   const stage = stageRef();
   const [b0, b1, b2, b3, b4, b5] = data.beats;
 
-  // Geometry constants (px) — scaled cleanly to fit inside x: [-400, +400], y: [-320, +250]
+  // Geometry constants (px) — scaled cleanly inside 1080x1920 Shorts safe zone
   const r = 56;
   const R = 3 * r; // 168 px
   const orbitR = R + r; // 224 px
-  const cy = -45; // slight vertical lift so bottom choices + captions stay clean
+  const cy = -45;
+
+  // Angled upper-right radius line for Circle B (clears centered "B" glyph completely)
+  const radAngle = (-40 * Math.PI) / 180;
+  const rInner = 46;
+  const cosA = Math.cos(radAngle);
+  const sinA = Math.sin(radAngle);
+  const rx0 = rInner * cosA;
+  const ry0 = cy + rInner * sinA;
+  const rx1 = R * cosA;
+  const ry1 = cy + R * sinA;
+  const rMid = (rInner + R) * 0.52;
+  const rLabelX = rMid * cosA + sinA * 32;
+  const rLabelY = cy + rMid * sinA - cosA * 32;
 
   // Transform-only camera node
   const camRef = createRef<Node>();
@@ -95,9 +138,11 @@ export function* runMath02CoinParadox(data: RenderData, stageRef: Reference<Layo
   // Animated signals for exact zero-slip rolling motion
   const phiDeg = createSignal(0); // CW orbit angle around B (degrees)
   const spinDeg = () => phiDeg() * 4; // theta = 4 * phi (CW)
-
   const coinCenterX = () => orbitR * Math.sin((phiDeg() * Math.PI) / 180);
   const coinCenterY = () => cy - orbitR * Math.cos((phiDeg() * Math.PI) / 180);
+
+  // Beat 4 counter signal
+  const scoresSig = createSignal(0);
 
   // =========================================================================
   // SHARED HERO ELEMENTS (LIVE ON FRAME 0 AT OPACITY 1 — ZERO FADE-IN)
@@ -124,22 +169,32 @@ export function* runMath02CoinParadox(data: RenderData, stageRef: Reference<Layo
   const strike3Ref = createRef<Line>();
   const missing4Ref = createRef<Rect>();
 
+  // Pre-mounted Beat 4 payoff texts (non-<Layout> absolute positioning fixes invisible counter!)
+  const scoresTxt = createRef<Txt>();
+  const scoresSub = createRef<Txt>();
+
+  // Pre-mounted Beat 5 MathJax <Latex> SVGs (compiles before Frame 0 so zero pop-in!)
+  const formulaTex = createRef<Latex>();
+  const formulaSub = createRef<Latex>();
+
   cam.add(
     <>
-      {/* Top Hook Headline — visible immediately at Frame 0 */}
-      {createSerifText('1982 SAT: NONE ARE RIGHT', {
-        y: -465,
-        fontSize: 48,
+      {/* Top Hook Headline — large, high-contrast, readable muted on mobile */}
+      {createSerifText('1982 SAT: NONE RIGHT', {
+        y: -472,
+        width: 960,
+        fontSize: 70,
         fontWeight: 700,
         fill: B3_GOLD,
         opacity: 1,
         txtRef: hookTitle,
       })}
       {createSerifText('How many full spins does A make?', {
-        y: -405,
-        fontSize: 32,
-        fontStyle: 'italic',
-        fill: '#C4C6D0',
+        y: -396,
+        width: 920,
+        fontSize: 36,
+        fontStyle: 'normal',
+        fill: '#D4D6DF',
         opacity: 1,
         txtRef: hookSub,
       })}
@@ -153,15 +208,17 @@ export function* runMath02CoinParadox(data: RenderData, stageRef: Reference<Layo
           y={cy}
           size={orbitR * 2}
           stroke={B3_CYAN}
-          lineWidth={4}
+          lineWidth={4.5}
           lineDash={[14, 12]}
           end={0}
           opacity={0}
         />
+        {/* Placed cleanly BELOW Coin A's 180-deg bottom edge (cy + orbitR + r = 235) */}
         {createSerifText('Center path: R + r = 4r', {
           x: 0,
-          y: cy + orbitR + 42,
-          fontSize: 30,
+          y: cy + orbitR + r + 38,
+          width: 820,
+          fontSize: 32,
           fontStyle: 'italic',
           fill: B3_CYAN,
           opacity: 0,
@@ -185,32 +242,32 @@ export function* runMath02CoinParadox(data: RenderData, stageRef: Reference<Layo
           fontFamily={THEME.fontSerif}
           fontSize={64}
           fontWeight={700}
-          fill={'#6E707C'}
+          fill={'#7B7D89'}
         />
 
-        {/* Radius label for B */}
+        {/* Angled radius line for B (-40 deg, starts outside "B" glyph) */}
         <Line
           ref={radiusLineB}
           points={[
-            [0, cy],
-            [R, cy],
+            [rx0, ry0],
+            [rx1, ry1],
           ]}
-          stroke={B3_WHITE}
-          lineWidth={3}
+          stroke={B3_GOLD}
+          lineWidth={3.5}
           end={0}
           opacity={0}
         />
         {createSerifText('R = 3r', {
-          x: R * 0.52,
-          y: cy - 28,
-          fontSize: 28,
-          fontWeight: 600,
-          fill: B3_WHITE,
+          x: rLabelX,
+          y: rLabelY,
+          fontSize: 30,
+          fontWeight: 700,
+          fill: B3_GOLD,
           opacity: 0,
           txtRef: radiusLabelB,
         })}
 
-        {/* Rolling Circle A (r = 1) with live parametric position & spin */}
+        {/* Rolling Circle A (r = 56) with live parametric position & spin */}
         <Node ref={coinGroup} x={coinCenterX} y={coinCenterY}>
           <Circle
             ref={coinBody}
@@ -262,14 +319,14 @@ export function* runMath02CoinParadox(data: RenderData, stageRef: Reference<Layo
           />
         </Node>
 
-        {/* Live spin counter (center inside B during live proof) */}
+        {/* Live spin counter (center inside B during Beat 3 proof) */}
         <Txt
           ref={spinCounterTxt}
           text={'0'}
           x={0}
           y={cy}
           fontFamily={THEME.fontMono}
-          fontSize={120}
+          fontSize={126}
           fontWeight={700}
           fill={B3_WHITE}
           opacity={0}
@@ -277,21 +334,62 @@ export function* runMath02CoinParadox(data: RenderData, stageRef: Reference<Layo
         {createSparkBurst({
           x: 0,
           y: cy,
-          radius: 95,
+          radius: 100,
           color: B3_SPARK,
           sparkRef: spinSpark,
         })}
       </Node>
 
-      {/* Compact Original 1982 SAT Choices Row (visible at Frame 0!) */}
+      {/* Pre-mounted Beat 4 Counter — ABSOLUTE POSITIONED (no flex <Layout> collapse!) */}
+      <Txt
+        ref={scoresTxt}
+        x={0}
+        y={-82}
+        width={920}
+        textAlign={'center'}
+        text={() => formatThousands(scoresSig())}
+        fontFamily={THEME.fontMono}
+        fontSize={114}
+        fontWeight={700}
+        fill={B3_GOLD}
+        opacity={0}
+        fontVariant={'tabular-nums'}
+      />
+      {createSerifText('SAT math scores recalculated', {
+        x: 0,
+        y: 16,
+        width: 920,
+        textAlign: 'center',
+        fontSize: 40,
+        fontStyle: 'italic',
+        fill: B3_WHITE,
+        opacity: 0,
+        txtRef: scoresSub,
+      })}
+
+      {/* Pre-mounted Beat 5 MathJax <Latex> Formulas (pre-compiled before Frame 0) */}
+      {createMathTex('{\\color{#83C167} N_{\\text{out}} = \\frac{R}{r} + 1}', {
+        y: -115,
+        height: 118,
+        opacity: 0,
+        texRef: formulaTex,
+      })}
+      {createMathTex('{\\color{#9A9CA8} N_{\\text{in}} = \\frac{R}{r} - 1}', {
+        y: 62,
+        height: 96,
+        opacity: 0,
+        texRef: formulaSub,
+      })}
+
+      {/* Original 1982 SAT Choices Row (generous spacing, clears orbitLabel at y=273) */}
       <Layout
         ref={choicesRow}
         x={0}
-        y={315}
-        width={820}
+        y={355}
         direction={'row'}
         alignItems={'center'}
-        justifyContent={'space-between'}
+        justifyContent={'center'}
+        gap={42}
         opacity={1}
         layout
       >
@@ -320,18 +418,19 @@ export function* runMath02CoinParadox(data: RenderData, stageRef: Reference<Layo
         <Rect
           ref={missing4Ref}
           width={0}
-          height={48}
-          radius={8}
+          height={58}
+          radius={12}
+          padding={[6, 14]}
           fill={'rgba(131, 193, 103, 0.16)'}
           stroke={B3_GREEN}
-          lineWidth={2.5}
+          lineWidth={3}
           alignItems={'center'}
           justifyContent={'center'}
           opacity={0}
           clip
           layout
         >
-          <Txt text={'4?'} fontFamily={THEME.fontMono} fontSize={28} fontWeight={700} fill={B3_GREEN} />
+          <Txt text={'4?'} fontFamily={THEME.fontMono} fontSize={32} fontWeight={700} fill={B3_GREEN} />
         </Rect>
         <Txt text={'C: 6'} fontFamily={THEME.fontMono} fontSize={32} fontWeight={600} fill={'#C4C6D0'} />
         <Txt text={'D: 9/2'} fontFamily={THEME.fontMono} fontSize={32} fontWeight={600} fill={'#C4C6D0'} />
@@ -341,18 +440,18 @@ export function* runMath02CoinParadox(data: RenderData, stageRef: Reference<Layo
   );
 
   // =========================================================================
-  // BEAT 0: HOOK (0.0 -> ~2.3s) — immediate subtle roll right on Frame 0!
+  // BEAT 0: HOOK (0.0s -> b1.start) — immediate rolling motion on Frame 0!
   // =========================================================================
-  const b0Dur = b0 ? b0.duration : 2.3;
+  const b0Dur = b0 ? b0.duration : 2.1;
   yield* all(
-    cam.scale(1.03, b0Dur, easeInOutSine),
-    phiDeg(24, b0Dur * 0.72, easeInOutCubic).to(0, b0Dur * 0.28, easeInOutCubic)
+    cam.scale(1.04, b0Dur, easeInOutSine),
+    phiDeg(32, b0Dur * 0.65, easeInOutCubic).to(0, b0Dur * 0.35, easeInOutCubic)
   );
 
   // =========================================================================
   // BEAT 1: SETUP + UNROLLED FLAT-LINE TRAP (3 spins)
   // =========================================================================
-  yield* waitUntil(b1 ? b1.start : 2.3);
+  yield* waitUntil(b1 ? b1.start : 2.1);
   cam.scale(1.0);
 
   const flatGroup = createRef<Node>();
@@ -360,9 +459,9 @@ export function* runMath02CoinParadox(data: RenderData, stageRef: Reference<Layo
   const flatCoin = createRef<Node>();
   const flatArrow = createRef<Node>();
   const flatCountTxt = createRef<Txt>();
-  const flatX = createSignal(-300); // spans [-300, +300] = 600px = 3 * 2pi*r_flat
+  const flatX = createSignal(-300);
   const flatCoinR = 44;
-  const flatSpinDeg = () => ((flatX() + 300) / 600) * 1080; // 3 full spins
+  const flatSpinDeg = () => ((flatX() + 300) / 600) * 1080;
 
   cam.add(
     <Node ref={flatGroup} x={0} y={-20} opacity={0}>
@@ -435,105 +534,116 @@ export function* runMath02CoinParadox(data: RenderData, stageRef: Reference<Layo
     </Node>
   );
 
-  // Show R = 3r & r=1 cleanly first
+  // Show angled R = 3r cleanly (no scramble morph, active radius pulse)
   radiusLineB().opacity(1);
   radiusLineA().opacity(1);
   yield* all(
-    hookTitle().text('Circle B = 3× Circle A', 0.2),
-    hookSub().text('Unroll B flat to count rolls', 0.2),
+    swapTextPair(hookTitle(), 'Circle B = 3× Circle A', hookSub(), 'Unroll B flat to count rolls', 0.12),
     radiusLineB().end(1, 0.35, easeOutCubic),
-    radiusLabelB().opacity(1, 0.3, easeOutCubic)
+    radiusLabelB().opacity(1, 0.28, easeOutCubic),
+    phiDeg(16, 0.55, easeInOutSine).to(0, 0.45, easeInOutSine)
   );
 
-  // Unroll B into flat track when narration says "Unroll"
-  yield* waitUntil(wordTime(b1, /unroll|flat/i, 0.38));
+  // Unroll B into flat track when narration says "Roll" / "flat"
+  yield* waitUntil(wordTime(b1, /roll|unroll|flat/i, 0.36));
   yield* all(
-    orbitGroup().opacity(0, 0.22, easeOutCubic),
-    flatGroup().opacity(1, 0.22, easeOutCubic),
-    flatTrack().end(1, 0.38, easeOutCubic)
+    orbitGroup().opacity(0, 0.2, easeOutCubic),
+    flatGroup().opacity(1, 0.2, easeOutCubic),
+    flatTrack().end(1, 0.34, easeOutCubic)
   );
 
-  // Roll flat coin across 3 full turns
+  // Roll flat coin smoothly across 3 full turns (instant text swap, no scramble!)
+  flatCountTxt().text('1 spin');
+  yield* flatX(-100, 0.55, linear);
+  flatCountTxt().text('2 spins');
+  yield* flatX(100, 0.55, linear);
+  flatCountTxt().text('3 spins');
   yield* all(
-    flatX(-100, 0.62, linear),
-    flatCountTxt().text('1 spin', 0.1)
-  );
-  yield* all(
-    flatX(100, 0.62, linear),
-    flatCountTxt().text('2 spins', 0.1)
-  );
-  yield* all(
-    flatX(300, 0.62, linear),
-    flatCountTxt().text('3 spins', 0.1),
-    flatCountTxt().fill(B3_RED, 0.25, easeOutCubic)
+    flatX(300, 0.55, linear),
+    flatCountTxt().fill(B3_RED, 0.22, easeOutCubic)
   );
 
-  // Strike through B: 3 when narrator says "everyone picked three"
-  yield* waitUntil(wordTime(b1, /picked|everyone/i, 0.8));
+  // Active pulse + strike through B: 3 when narrator says "picked three"
+  yield* waitUntil(wordTime(b1, /picked|sat|three/i, 0.78));
   strike3Ref().opacity(1);
   yield* all(
-    choice3Ref().fill(B3_RED, 0.25, easeOutCubic),
-    strike3Ref().end(1, 0.3, easeOutCubic),
-    choice3Ref().scale(1.16, 0.14, easeOutCubic).to(1.0, 0.2, easeOutCubic)
+    choice3Ref().fill(B3_RED, 0.2, easeOutCubic),
+    strike3Ref().end(1, 0.26, easeOutCubic),
+    choice3Ref().scale(1.18, 0.14, easeOutCubic).to(1.0, 0.18, easeOutCubic),
+    pulseNode(flatCountTxt(), 1.08, 0.22)
   );
 
   // =========================================================================
   // BEAT 2: WRAP BACK UP -> HIGHLIGHT CENTER PATH (R + r = 4r)
   // =========================================================================
-  yield* waitUntil(b2 ? b2.start : 9.2);
+  yield* waitUntil(b2 ? b2.start : 7.8);
   yield* all(
-    flatGroup().opacity(0, 0.18, easeOutCubic),
-    radiusLineB().opacity(0, 0.18, easeOutCubic),
-    radiusLabelB().opacity(0, 0.18, easeOutCubic),
-    radiusLineA().opacity(0, 0.18, easeOutCubic)
+    flatGroup().opacity(0, 0.16, easeOutCubic),
+    radiusLineB().opacity(0, 0.16, easeOutCubic),
+    radiusLabelB().opacity(0, 0.16, easeOutCubic),
+    radiusLineA().opacity(0, 0.16, easeOutCubic)
   );
   flatGroup().remove();
 
   yield* all(
-    hookTitle().text('Watch A’s Center', 0.18),
-    hookSub().text('Not B’s rim', 0.18),
-    orbitGroup().opacity(1, 0.22, easeOutCubic),
-    circleB().opacity(0.38, 0.3, easeOutCubic)
+    swapTextPair(hookTitle(), 'Watch A’s Center', hookSub(), 'Without slipping around B', 0.12),
+    orbitGroup().opacity(1, 0.2, easeOutCubic),
+    circleB().opacity(0.38, 0.26, easeOutCubic)
   );
 
   orbitTrack().opacity(1);
-  yield* waitUntil(wordTime(b2, /center|radius|four/i, 0.42));
+  yield* waitUntil(wordTime(b2, /center|travels|radius|four/i, 0.38));
   yield* all(
-    orbitTrack().end(1, 0.85, easeInOutCubic),
-    orbitLabel().opacity(1, 0.38, easeOutCubic),
-    cam.scale(1.05, 0.6, easeInOutSine)
+    orbitTrack().end(1, 0.75, easeInOutCubic),
+    orbitLabel().opacity(1, 0.34, easeOutCubic),
+    cam.scale(1.045, 0.55, easeInOutSine),
+    phiDeg(28, 0.65, easeInOutSine).to(0, 0.45, easeInOutSine)
   );
+
+  // Keep motion alive before Beat 3 if narration finishes slightly after track completes
+  const b3Start = b3 ? b3.start : 12.6;
+  if (useThread().time() < b3Start - 0.5) {
+    yield* all(
+      pulseNode(orbitLabel(), 1.06, 0.35),
+      coinBody().stroke(B3_GOLD, 0.25).to(B3_CYAN, 0.35)
+    );
+  }
 
   // =========================================================================
   // BEAT 3: LIVE CHECKPOINTS (90° -> 1, 180° -> 2, 270° -> 3, 360° -> 4)
+  // Exact 0.72s per quarter-orbit (synced with scripts/render.mjs SFX!)
   // =========================================================================
-  yield* waitUntil(b3 ? b3.start : 15.0);
+  yield* waitUntil(b3Start);
   cam.scale(1.0);
   spinCounterTxt().opacity(1);
-  yield* all(
-    hookTitle().text('Count Each Full Spin (↑)', 0.18),
-    hookSub().text('Every 90° around B = 1 spin', 0.18)
+  spinCounterTxt().text('0');
+  spinCounterTxt().fill(B3_WHITE);
+  yield* swapTextPair(
+    hookTitle(),
+    'Count Each Full Spin (↑)',
+    hookSub(),
+    'Every 90° around B = 1 spin',
+    0.12
   );
 
-  // Exact parametric quarter-orbits: arrow points straight UP at every stop!
-  yield* phiDeg(90, 0.95, easeInOutCubic);
+  yield* phiDeg(90, 0.72, easeInOutCubic);
   spinCounterTxt().text('1');
-  yield* spinCounterTxt().scale(1.22, 0.12, easeOutCubic).to(1.0, 0.16, easeOutCubic);
+  yield* spinCounterTxt().scale(1.22, 0.1, easeOutCubic).to(1.0, 0.14, easeOutCubic);
 
-  yield* phiDeg(180, 0.95, easeInOutCubic);
+  yield* phiDeg(180, 0.72, easeInOutCubic);
   spinCounterTxt().text('2');
-  yield* spinCounterTxt().scale(1.22, 0.12, easeOutCubic).to(1.0, 0.16, easeOutCubic);
+  yield* spinCounterTxt().scale(1.22, 0.1, easeOutCubic).to(1.0, 0.14, easeOutCubic);
 
-  yield* phiDeg(270, 0.95, easeInOutCubic);
+  yield* phiDeg(270, 0.72, easeInOutCubic);
   spinCounterTxt().text('3');
-  yield* spinCounterTxt().scale(1.22, 0.12, easeOutCubic).to(1.0, 0.16, easeOutCubic);
+  yield* spinCounterTxt().scale(1.22, 0.1, easeOutCubic).to(1.0, 0.14, easeOutCubic);
 
-  yield* phiDeg(360, 0.95, easeInOutCubic);
+  yield* phiDeg(360, 0.72, easeInOutCubic);
   spinCounterTxt().text('4');
   spinCounterTxt().fill(B3_GREEN);
   yield* all(
-    spinCounterTxt().scale(1.32, 0.16, easeOutBack).to(1.08, 0.2, easeOutCubic),
-    cam.scale(1.06, 0.16, easeOutCubic).to(1.02, 0.24, easeOutCubic),
+    spinCounterTxt().scale(1.34, 0.14, easeOutBack).to(1.08, 0.18, easeOutCubic),
+    cam.scale(1.06, 0.14, easeOutCubic).to(1.02, 0.22, easeOutCubic),
     flashSpark(spinSpark())
   );
 
@@ -541,83 +651,57 @@ export function* runMath02CoinParadox(data: RenderData, stageRef: Reference<Layo
   phiDeg(0);
 
   // =========================================================================
-  // BEAT 4: 4 WASN'T LISTED + 300,000 SCORES RECALCULATED
+  // BEAT 4: 4 WASN'T LISTED + BULLETPROOF 300,000 COUNTER
   // =========================================================================
-  yield* waitUntil(b4 ? b4.start : 20.0);
+  yield* waitUntil(b4 ? b4.start : 17.5);
   cam.scale(1.0);
-  const scoresSig = createSignal(0);
-  const scoresTxt = createRef<Txt>();
-  const scoresSub = createRef<Txt>();
-
-  cam.add(
-    <Layout x={0} y={-40} direction={'column'} alignItems={'center'} gap={16} layout>
-      <Txt
-        ref={scoresTxt}
-        text={() => Math.round(scoresSig()).toLocaleString('en-US')}
-        fontFamily={THEME.fontMono}
-        fontSize={96}
-        fontWeight={700}
-        fill={B3_GOLD}
-        opacity={0}
-      />
-      {createSerifText('SAT math scores recalculated', {
-        fontSize: 38,
-        fontStyle: 'italic',
-        fill: B3_WHITE,
-        opacity: 0,
-        txtRef: scoresSub,
-      })}
-    </Layout>
-  );
-
+  scoresSig(0);
   missing4Ref().opacity(1);
-  yield* all(
-    hookTitle().text('4 Wasn’t Even Listed', 0.16),
-    hookSub().text('3 students caught ETS’s mistake', 0.16),
-    orbitGroup().opacity(0, 0.22, easeOutCubic),
-    missing4Ref().width(76, 0.3, easeOutBack),
-    scoresTxt().opacity(1, 0.28, easeOutCubic),
-    scoresSub().opacity(1, 0.3, easeOutCubic),
-    scoresSig(300000, 1.35, easeOutCubic)
-  );
-
-  // =========================================================================
-  // BEAT 5: FORMULA REVEAL + SEAMLESS MATCH-CUT TO FRAME 0
-  // =========================================================================
-  yield* waitUntil(b5 ? b5.start : 24.2);
-
-  const formulaTex = createRef<Latex>();
-  const formulaSub = createRef<Latex>();
-
-  cam.add(
-    <>
-      {createMathTex('{\\color{#83C167} N_{\\text{out}} = \\frac{R}{r} + 1}', {
-        y: -115,
-        height: 112,
-        opacity: 0,
-        texRef: formulaTex,
-      })}
-      {createMathTex('{\\color{#9A9CA8} N_{\\text{in}} = \\frac{R}{r} - 1}', {
-        y: 55,
-        height: 92,
-        opacity: 0,
-        texRef: formulaSub,
-      })}
-    </>
-  );
 
   yield* all(
-    scoresTxt().opacity(0, 0.16, easeOutCubic),
-    scoresSub().opacity(0, 0.16, easeOutCubic),
-    hookTitle().text('General Formula', 0.16),
-    hookSub().text('Outside adds +1 full revolution', 0.16),
-    formulaTex().opacity(1, 0.32, easeOutCubic),
-    formulaSub().opacity(1, 0.38, easeOutCubic)
+    swapTextPair(
+      hookTitle(),
+      '4 Wasn’t Even Listed',
+      hookSub(),
+      '3 students proved ETS wrong',
+      0.12
+    ),
+    orbitGroup().opacity(0, 0.2, easeOutCubic),
+    missing4Ref().width(112, 0.3, easeOutBack),
+    scoresTxt().opacity(1, 0.22, easeOutCubic),
+    scoresSub().opacity(1, 0.25, easeOutCubic),
+    scoresSig(300000, 1.15, easeOutCubic)
+  );
+  // Subtle emphasis pulse once 300,000 lands
+  yield* pulseNode(scoresTxt(), 1.07, 0.26);
+
+  // =========================================================================
+  // BEAT 5: STAGGERED FORMULA REVEAL (ZERO OVERLAP!) + SEAMLESS LOOP RETURN
+  // =========================================================================
+  yield* waitUntil(b5 ? b5.start : 21.8);
+
+  // Strict exit -> 0.08s clear gap -> enter (eliminates Beat 4/5 text overlap!)
+  yield* all(
+    scoresTxt().opacity(0, 0.2, easeOutCubic),
+    scoresSub().opacity(0, 0.2, easeOutCubic)
+  );
+  yield* waitFor(0.08);
+  yield* all(
+    swapTextPair(
+      hookTitle(),
+      'General Formula',
+      hookSub(),
+      'Outside adds +1 · Inside subtracts −1',
+      0.12
+    ),
+    formulaTex().opacity(1, 0.26, easeOutCubic),
+    formulaSub().opacity(1, 0.32, easeOutCubic)
   );
 
-  // Seamless return to pixel-identical Frame 0 right on final words ("exact reason")
-  yield* waitUntil(wordTime(b5, /exact|reason/i, 0.72));
+  // Seamless return to pixel-identical Frame 0 right on final words ("plus one, and")
+  yield* waitUntil(wordTime(b5, /forget|and$/i, 0.78));
   orbitTrack().opacity(0);
+  orbitTrack().end(0);
   orbitLabel().opacity(0);
   spinCounterTxt().opacity(0);
   circleB().opacity(1);
@@ -631,8 +715,13 @@ export function* runMath02CoinParadox(data: RenderData, stageRef: Reference<Layo
   yield* all(
     formulaTex().opacity(0, 0.14, easeOutCubic),
     formulaSub().opacity(0, 0.14, easeOutCubic),
-    hookTitle().text('1982 SAT: NONE ARE RIGHT', 0.14),
-    hookSub().text('How many full spins does A make?', 0.14),
-    orbitGroup().opacity(1, 0.24, easeOutCubic)
+    swapTextPair(
+      hookTitle(),
+      '1982 SAT: NONE RIGHT',
+      hookSub(),
+      'How many full spins does A make?',
+      0.1
+    ),
+    orbitGroup().opacity(1, 0.22, easeOutCubic)
   );
 }

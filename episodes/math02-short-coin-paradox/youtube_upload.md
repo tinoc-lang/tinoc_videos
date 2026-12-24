@@ -1,40 +1,34 @@
-# Upload Pack — `math02-short-coin-paradox`
+# YouTube Upload Package — `math02-short-coin-paradox` (v2)
 
-## YouTube Title (37 chars · zero hashtags)
-`The SAT Question That Fooled Everyone`
+## Title (Under 50 chars, zero jargon)
+`The 1982 SAT Question With No Right Answer`
 
-Backup A/B test title (34 chars):
-`Why This Coin Spins 4 Times, Not 3`
+*(Alternative: `300,000 Students Failed a Broken SAT Question`)*
 
 ## Description
 ```text
-On May 1, 1982, the SAT asked how many times Circle A (radius 1/3 of Circle B) revolves when rolling around Circle B.
+On May 1, 1982, the SAT asked how many times Circle A (radius 1/3 of Circle B) revolves when rolling around Circle B without slipping.
 
-ETS keyed 3 — but the true answer is 4, which wasn't even listed. Three students proved it, and 300,000 math scores were recalculated.
+ETS keyed 3 — but relative to the page, the true answer is 4, which wasn't even listed. Three students proved it, and about 300,000 math scores were recalculated.
 
-Outside rolling formula: (R / r) + 1. Inside: (R / r) - 1.
+Outside rolling formula: (R / r) + 1
+Inside rolling formula: (R / r) - 1
 
 #math #sat #shorts
 ```
 
-## Tags (paste into Studio)
-`coin rotation paradox, 1982 sat math question, math shorts, math paradox, geometry, math animation, sat question`
-
-## Pinned Comment (post within 1 minute of publishing)
+## Pinned Comment (Pin immediately at T+0)
 ```text
-Did you guess 3 or 4 before the circle wrapped back up? If both coins are the exact same size (R = r), how many full spins does the outer coin make?
+Quick test before you swipe:
+If Circle A rolls **INSIDE** Circle B (still R = 3r), how many full spins does it make relative to the page?
+Most people guess 3 or 4 and miss the sign flip!
+Drop 2, 3, or 4 below 👇 (Next Short shows the animation proof.)
 ```
-*(Reply later confirming the answer is `2`.)*
 
-## Upload Settings
-- **Audience:** No, it's not made for kids
-- **Category:** Education (or Science & Technology)
-- **Language:** English
-- **Captions:** Upload `math02-short-coin-paradox.srt`
-- **Custom 9:16 Thumbnail:** Export `f = 0` frame (or `1080×1920` Frame-0 showing `SAT 1982: NONE ARE RIGHT`, Circle B + Circle A with cyan `↑` arrow, and choices `A: 3/2 B: 3 C: 6 D: 9/2 E: 9`).
-- **Best IST Publish Slot:** `7:30 PM – 9:30 PM IST`
-
-## 24-Hour Check (Track Only 3 Numbers)
-1. **Stayed to watch %:** Target **`70–85%+`** (your `math01` baseline was `39.0%`).
-2. **Average Percentage Viewed (APV):** Target **`95–115%+`** (seamless loop).
-3. **Shares + Comments:** Reply to the first 5 comments within 1 hour.
+## Upload Checklist
+- [ ] Frame 0 preview check: `1982 SAT: NONE RIGHT` large & crisp in upper safe zone.
+- [ ] Verify `300,000` counter counts up cleanly (`0 → 300,000`, never blank).
+- [ ] Verify zero character-scramble frames between headlines.
+- [ ] Verify audio loop ends cleanly with zero click/pop (`EOF PCM == 0`).
+- [ ] Upload `math02-short-coin-paradox.srt` as English captions (optional backup).
+- [ ] Category: **Education** · Audience: **Not made for kids**.

@@ -14,7 +14,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 process.env.DISABLE_TELEMETRY = process.env.DISABLE_TELEMETRY || 'true';
 import { renderVideo } from '@revideo/renderer';
@@ -63,10 +63,10 @@ function buildSfxEvents(slug, renderData) {
       { file: 'snap.wav', delayMs: findWordTimeMs(b1, /picked|everyone/i, 0.80), gainDb: -14 },
       { file: 'whoosh.wav', delayMs: Math.round(b2.start * 1000), gainDb: -16 },
       { file: 'chime.wav', delayMs: findWordTimeMs(b2, /four|radius/i, 0.68), gainDb: -15 },
-      { file: 'click.wav', delayMs: Math.round(b3.start * 1000) + 950, gainDb: -15 },
-      { file: 'click.wav', delayMs: Math.round(b3.start * 1000) + 1900, gainDb: -15 },
-      { file: 'click.wav', delayMs: Math.round(b3.start * 1000) + 2850, gainDb: -15 },
-      { file: 'snap.wav', delayMs: Math.round(b3.start * 1000) + 3800, gainDb: -13 },
+      { file: 'click.wav', delayMs: Math.round(b3.start * 1000) + 720, gainDb: -15 },
+      { file: 'click.wav', delayMs: Math.round(b3.start * 1000) + 1440, gainDb: -15 },
+      { file: 'click.wav', delayMs: Math.round(b3.start * 1000) + 2160, gainDb: -15 },
+      { file: 'snap.wav', delayMs: Math.round(b3.start * 1000) + 2880, gainDb: -13 },
       { file: 'riser.wav', delayMs: Math.max(0, findWordTimeMs(b4, /option|thousand/i, 0.45) - 560), gainDb: -17 },
       { file: 'chime.wav', delayMs: findWordTimeMs(b4, /option|thousand/i, 0.45), gainDb: -15 },
       { file: 'sub_hit.wav', delayMs: findWordTimeMs(b4, /hundred|recalculat/i, 0.65), gainDb: -14 },
@@ -319,44 +319,70 @@ async function main() {
     const sfxEvents = hasStudioAudio ? buildSfxEvents(slug, renderData) : [];
 
     const ffArgs = ['-y', '-v', 'error', '-i', outPath];
+    let exactVideoDurStr = null;
     if (hasStudioAudio) {
       ffArgs.push('-i', studioAudioPath);
       for (const ev of sfxEvents) {
         ffArgs.push('-i', path.join(SFX_DIR, ev.file));
       }
 
-      // Measure ACTUAL audio stream duration via ffprobe (logged for diagnostics)
-      let actualVoDur = Number(renderData.totalDuration) || 45.7;
+      // Probe ACTUAL rendered VIDEO stream duration (fixes -shortest cutting off EOF tail fade!)
+      let exactVideoDur = Number(renderData.totalDuration) || 28.0;
       try {
-        const probed = execFileSync(
+        const probedV = execFileSync(
           'ffprobe',
-          ['-v', 'error', '-select_streams', 'a:0', '-show_entries', 'stream=duration', '-of', 'default=noprint_wrappers=1:nokey=1', studioAudioPath],
+          ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=duration', '-of', 'default=noprint_wrappers=1:nokey=1', outPath],
           { cwd: ROOT, encoding: 'utf-8' }
         ).trim();
-        const parsedDur = Number(probed);
-        if (Number.isFinite(parsedDur) && parsedDur > 0.5) {
-          actualVoDur = parsedDur;
+        const parsedV = Number.parseFloat(probedV);
+        if (Number.isFinite(parsedV) && parsedV > 0.5) {
+          exactVideoDur = parsedV;
         }
       } catch {
         // Fallback to renderData.totalDuration if ffprobe fails
       }
-      // Softer gate + warmth EQ matching my_voice.wav (+2dB @ 130Hz, -3dB highshelf @ 6.5kHz) + exact 8ms EOF fade to true zero
-      const loopFadeStart = Math.max(0.1, actualVoDur - 0.008).toFixed(4);
-      console.log(`[render] Audio stream duration=${actualVoDur.toFixed(4)}s (loop fade anchor=${loopFadeStart}s, 8ms true-zero tail)`);
-      const voChain = [
-        '[1:a]aresample=48000',
+      exactVideoDurStr = exactVideoDur.toFixed(6);
+      const fadeOutSt = Math.max(0.05, exactVideoDur - 0.016).toFixed(6);
+      console.log(`[render] Video stream duration=${exactVideoDurStr}s (loop fade out=${fadeOutSt}s -> 1ms hard-zero guard band)`);
+
+      // Warm EQ matching my_voice.wav (restores low-mid chest body, tames brightness without mud)
+      const preEqComp = [
+        'aresample=48000',
         'highpass=f=80:poles=2',
-        'afftdn=nr=6:nf=-40:tn=0:gs=4',
-        'agate=threshold=0.010:ratio=1.8:attack=10:release=260:knee=4:range=0.35:makeup=1',
-        'equalizer=f=130:t=q:w=1.0:g=2.0',
-        'highshelf=f=6500:g=-3.0',
-        'loudnorm=I=-13.8:TP=-1.2:LRA=10',
-        'aresample=48000[vo]',
+        'equalizer=f=160:t=q:w=1.2:g=2.0',
+        'equalizer=f=320:t=q:w=1.8:g=-1.5',
+        'highshelf=f=4500:t=q:w=0.7:g=-2.0',
+        'acompressor=threshold=-18dB:ratio=2.2:attack=15:release=120:knee=4:makeup=1.5',
       ].join(',');
 
+      // Pass 1: measure true integrated loudness for linear 2-pass loudnorm (-14.0 LUFS / -1.0 dBTP)
+      let loudnormFilter = 'loudnorm=I=-14.0:TP=-1.0:LRA=7';
+      try {
+        const p1 = spawnSync(
+          'ffmpeg',
+          ['-hide_banner', '-i', studioAudioPath, '-af', `${preEqComp},loudnorm=I=-14.0:TP=-1.0:LRA=7:print_format=json`, '-f', 'null', '-'],
+          { cwd: ROOT, encoding: 'utf-8' }
+        );
+        const jsonMatch = String(p1.stderr || '').match(/\{[\s\S]*?\}\s*$/);
+        if (jsonMatch) {
+          const m = JSON.parse(jsonMatch[0]);
+          loudnormFilter =
+            `loudnorm=I=-14.0:TP=-1.0:LRA=7` +
+            `:measured_I=${m.input_i}:measured_TP=${m.input_tp}` +
+            `:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}` +
+            `:offset=${m.target_offset}:linear=true`;
+        }
+      } catch (err) {
+        console.warn('[render] 2-pass loudnorm probe failed, using single-pass fallback:', err?.message || err);
+      }
+
+      const voChain = `[1:a]${preEqComp},${loudnormFilter},aresample=48000[vo]`;
       const filterParts = [voChain];
-      // areverse+afade+areverse guarantees the final 8ms of the decoded PCM buffer fades to exact 0 despite MP3/AAC padding
-      const tailFade = 'areverse,afade=t=in:st=0:d=0.008:curve=qsin,areverse';
+      // Apply trim + smooth half-sine fade-in/out strictly AFTER loudnorm & resampling onto exact video EOF
+      const exactLoopTail =
+        `aresample=48000,atrim=start=0:duration=${exactVideoDurStr},asetpts=PTS-STARTPTS,` +
+        `afade=t=in:st=0:d=0.005:curve=hsin,afade=t=out:st=${fadeOutSt}:d=0.015:curve=hsin`;
+
       if (sfxEvents.length > 0) {
         const mixLabels = ['[vo]'];
         sfxEvents.forEach((ev, idx) => {
@@ -369,16 +395,16 @@ async function main() {
         });
         filterParts.push(
           `${mixLabels.join('')}amix=inputs=${mixLabels.length}:duration=first:dropout_transition=0:normalize=0,` +
-            `aresample=192000,alimiter=limit=0.8414:attack=5:release=50:level=0:latency=1,aresample=48000,${tailFade}[aout]`
+            `aresample=192000,alimiter=limit=0.8913:attack=5:release=50:level=0:latency=1,${exactLoopTail}[aout]`
         );
       } else {
         filterParts.push(
-          `[vo]aresample=192000,alimiter=limit=0.8414:attack=5:release=50:level=0:latency=1,aresample=48000,${tailFade}[aout]`
+          `[vo]aresample=192000,alimiter=limit=0.8913:attack=5:release=50:level=0:latency=1,${exactLoopTail}[aout]`
         );
       }
 
       ffArgs.push('-filter_complex', filterParts.join(';'), '-map', '0:v:0', '-map', '[aout]');
-      console.log(`[render] Mastering audio with ${sfxEvents.length} FFmpeg-mixed SFX cues (TP <= -1.0 dBTP, zero pumping)...`);
+      console.log(`[render] Mastering audio with 2-pass loudnorm (-14.0 LUFS / -1.0 dBTP), warm EQ, ${sfxEvents.length} SFX cues, zero-click EOF fade...`);
     }
 
     ffArgs.push(
@@ -389,7 +415,7 @@ async function main() {
       '-x264-params', 'colorprim=bt709:transfer=bt709:colormatrix=bt709:range=tv:aq-mode=3:deblock=-1,-1:no-dct-decimate=1',
     );
     if (hasStudioAudio) {
-      ffArgs.push('-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2', '-shortest');
+      ffArgs.push('-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2', ...(exactVideoDurStr ? ['-t', exactVideoDurStr] : ['-shortest']));
     } else {
       ffArgs.push('-c:a', 'copy');
     }
