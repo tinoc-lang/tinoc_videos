@@ -1,4 +1,4 @@
-name: Render Videos (Qwen3-TTS / Pocket Voice Clone + Revideo)
+name: Render Videos (Revideo + HyperFrames Dual-Engine + Cached TTS)
 
 on:
   push:
@@ -11,6 +11,7 @@ on:
       - '!voices/**/*.md'
       - '!voices/**/*.txt'
       - 'src/**'
+      - 'hyperframes/**'
       - 'public/fonts/**'
       - 'public/sfx/**'
       - 'scripts/tts.py'
@@ -18,21 +19,36 @@ on:
       - 'scripts/hf_qwen3_gpu.py'
       - 'scripts/kaggle_tts_bridge.py'
       - 'scripts/render.mjs'
+      - 'scripts/qa.mjs'
+      - 'scripts/srt-to-hf-transcript.mjs'
       - 'scripts/detect_changed.py'
       - '.github/workflows/render.yml'
       - 'package.json'
   workflow_dispatch:
     inputs:
       episode:
-        description: 'Episode slug (e.g. cpp01-why-cpp-failed-better-c), "changed", or "all"'
+        description: 'Episode slug (e.g. math02-short-coin-paradox), "changed", or "all"'
         required: true
-        default: 'math01-short-fast-inv-sqrt'
+        default: 'math02-short-coin-paradox'
+      render_engine:
+        description: 'Animation renderer: auto (from meta.json), revideo, or hyperframes'
+        required: true
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - revideo
+          - hyperframes
+      skip_tts:
+        description: 'Skip TTS generation and reuse cached MP3/SRT (ideal for HyperFrames re-renders!)'
+        type: boolean
+        default: false
       force:
         description: 'Force re-render even if cached hash matches'
         type: boolean
         default: false
       voice_only:
-        description: 'Generate ONLY the cloned voiceover MP3 + SRT (~1-2 min, skips Chromium render)'
+        description: 'Generate ONLY the cloned voiceover MP3 + SRT (~1-2 min, skips video render)'
         type: boolean
         default: false
       engine_override:
@@ -58,11 +74,11 @@ jobs:
         with:
           fetch-depth: 2
 
-      - name: Set up Node.js 22
+      - name: Set up Node.js 22.19
         if: ${{ inputs.voice_only != true }}
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '22.19'
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
@@ -98,12 +114,8 @@ jobs:
           fi
           echo "episodes=$EPISODES" >> "$GITHUB_OUTPUT"
           echo "Episodes queued for render: ${EPISODES:-<none>}"
-          if [ -z "$EPISODES" ]; then
-            echo "### Render Skipped" >> "$GITHUB_STEP_SUMMARY"
-            echo "No new/changed episodes and all episodes already exist in the \`latest-renders\` release." >> "$GITHUB_STEP_SUMMARY"
-          fi
 
-      - name: Cache Node modules, Chromium, Pip & Whisper weights
+      - name: Cache Revideo Node modules, Puppeteer, Pip & Whisper weights
         id: cache
         if: steps.detect.outputs.episodes != ''
         uses: actions/cache@v4
@@ -118,7 +130,19 @@ jobs:
           restore-keys: |
             videos-v8-${{ runner.os }}-
 
-      - name: Cache generated TTS audio & word timings (skips GPU TTS on visual-only edits!)
+      - name: Cache isolated HyperFrames CLI & chrome-headless-shell
+        id: hf_cache
+        if: steps.detect.outputs.episodes != '' && inputs.voice_only != true
+        uses: actions/cache@v4
+        with:
+          path: |
+            hyperframes/node_modules
+            ~/.cache/hyperframes
+          key: hyperframes-v1-${{ runner.os }}-${{ hashFiles('hyperframes/package.json', 'hyperframes/package-lock.json') }}
+          restore-keys: |
+            hyperframes-v1-${{ runner.os }}-
+
+      - name: Cache generated TTS audio & word timings
         id: tts_cache
         if: steps.detect.outputs.episodes != ''
         uses: actions/cache@v4
@@ -139,7 +163,7 @@ jobs:
           path: .venv
           key: py-venv-v2-${{ runner.os }}-${{ hashFiles('.github/workflows/render.yml') }}
 
-      - name: Install system deps (FFmpeg + Chromium libs when rendering video)
+      - name: Install system deps (FFmpeg + Chromium libs + fonts)
         if: steps.detect.outputs.episodes != ''
         run: |
           sudo apt-get update -qq
@@ -156,26 +180,35 @@ jobs:
               libxkbcommon0 libxrandr2
           fi
 
-      - name: Install lightweight Python TTS deps into cached .venv (skipped when cached)
-        if: steps.detect.outputs.episodes != '' && steps.venv_cache.outputs.cache-hit != 'true'
+      - name: Install Python TTS deps into cached .venv (skipped when cached or skip_tts)
+        if: steps.detect.outputs.episodes != '' && inputs.skip_tts != true && steps.venv_cache.outputs.cache-hit != 'true'
         run: |
           python3 -m venv .venv
           .venv/bin/python -m pip install --quiet --upgrade pip
           .venv/bin/python -m pip install --quiet fish-audio-sdk faster-whisper numpy scipy soundfile edge-tts gradio_client kaggle six
-          .venv/bin/python -c "import fishaudio, faster_whisper, scipy, soundfile; print('Fast TTS Stack OK (Fish Audio + faster-whisper)')"
 
-      - name: Install Node dependencies
+      - name: Install Revideo Node dependencies
         if: steps.detect.outputs.episodes != '' && inputs.voice_only != true && steps.cache.outputs.cache-hit != 'true'
         run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
 
-      - name: Ensure Puppeteer Chrome browser is installed
-        if: steps.detect.outputs.episodes != '' && inputs.voice_only != true
+      - name: Install isolated HyperFrames CLI (when needed)
+        if: steps.detect.outputs.episodes != '' && inputs.voice_only != true && (inputs.render_engine == 'hyperframes' || inputs.render_engine == 'auto')
+        run: |
+          if [ -d "hyperframes" ] && [ -f "hyperframes/package.json" ]; then
+            npm --prefix hyperframes install --no-audit --no-fund
+            npx --prefix hyperframes hyperframes browser ensure || true
+          fi
+
+      - name: Ensure Puppeteer Chrome browser is installed (for Revideo)
+        if: steps.detect.outputs.episodes != '' && inputs.voice_only != true && inputs.render_engine != 'hyperframes'
         run: npx puppeteer browsers install chrome
 
-      - name: Generate voiceovers & render ONLY queued episodes
+      - name: Generate voiceovers (or reuse cached) & render queued episodes
         if: steps.detect.outputs.episodes != ''
         env:
           DISABLE_TELEMETRY: 'true'
+          HYPERFRAMES_NO_TELEMETRY: '1'
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
           FISH_VOICE_ID: ${{ secrets.FISH_VOICE_ID }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
@@ -184,36 +217,55 @@ jobs:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           FORCE_FLAG=""
-          if [ "${{ inputs.force }}" = "true" ]; then
-            FORCE_FLAG="--force"
+          [ "${{ inputs.force }}" = "true" ] && FORCE_FLAG="--force"
+          SKIP_TTS_FLAG=""
+          [ "${{ inputs.skip_tts }}" = "true" ] && SKIP_TTS_FLAG="--skip-tts"
+          TTS_ENGINE_FLAG=""
+          [ -n "${{ inputs.engine_override }}" ] && TTS_ENGINE_FLAG="--engine ${{ inputs.engine_override }}"
+          RENDER_ENGINE_FLAG=""
+          if [ -n "${{ inputs.render_engine }}" ] && [ "${{ inputs.render_engine }}" != "auto" ]; then
+            RENDER_ENGINE_FLAG="--engine ${{ inputs.render_engine }}"
           fi
-          ENGINE_FLAG=""
-          if [ -n "${{ inputs.engine_override }}" ]; then
-            ENGINE_FLAG="--engine ${{ inputs.engine_override }}"
-          fi
-          mkdir -p output
+
+          mkdir -p output public/audio
           for ep in ${{ steps.detect.outputs.episodes }}; do
-            echo "::group::Voiceover + Word Timings for $ep"
-            PYBIN=".venv/bin/python"
-            [ -x "$PYBIN" ] || PYBIN="python3"
-            "$PYBIN" scripts/tts.py "episodes/$ep" $FORCE_FLAG $ENGINE_FLAG
-            cp "public/audio/${ep}.mp3" "output/${ep}.mp3"
-            echo "::endgroup::"
+            # If skip_tts is true and local MP3 is missing, pull cached MP3/SRT from latest-renders
+            if [ "${{ inputs.skip_tts }}" = "true" ] && [ ! -s "public/audio/${ep}.mp3" ]; then
+              if [ -s "episodes/${ep}/hyperframes/assets/narration.mp3" ]; then
+                cp "episodes/${ep}/hyperframes/assets/narration.mp3" "public/audio/${ep}.mp3"
+              else
+                gh release download latest-renders --pattern "${ep}.mp3" --output "public/audio/${ep}.mp3" --clobber || true
+                gh release download latest-renders --pattern "${ep}.srt" --output "output/${ep}.srt" --clobber || true
+              fi
+            fi
+
+            if [ "${{ inputs.skip_tts }}" != "true" ]; then
+              echo "::group::Voiceover + Word Timings for $ep"
+              PYBIN=".venv/bin/python"
+              [ -x "$PYBIN" ] || PYBIN="python3"
+              "$PYBIN" scripts/tts.py "episodes/$ep" $FORCE_FLAG $TTS_ENGINE_FLAG
+              cp "public/audio/${ep}.mp3" "output/${ep}.mp3"
+              echo "::endgroup::"
+            else
+              echo "::notice::Skipping TTS for $ep (reusing cached audio)"
+              [ -s "public/audio/${ep}.mp3" ] && cp "public/audio/${ep}.mp3" "output/${ep}.mp3"
+              [ -s "episodes/${ep}/hyperframes/assets/narration.srt" ] && [ ! -s "output/${ep}.srt" ] && cp "episodes/${ep}/hyperframes/assets/narration.srt" "output/${ep}.srt"
+            fi
 
             if [ "${{ inputs.voice_only }}" != "true" ]; then
-              echo "::group::Revideo Render for $ep"
-              node scripts/render.mjs --only "$ep" $FORCE_FLAG --workers 2
+              echo "::group::Video Render for $ep (engine=${{ inputs.render_engine }})"
+              node scripts/render.mjs --only "$ep" $FORCE_FLAG $SKIP_TTS_FLAG $RENDER_ENGINE_FLAG --workers 2
               echo "::endgroup::"
               if [ ! -s "output/${ep}.mp4" ]; then
                 echo "::error::Expected output/${ep}.mp4 was not generated!"
                 exit 1
               fi
-              "$PYBIN" scripts/tts.py "episodes/$ep" --compare-video "output/${ep}.mp4"
+              node scripts/qa.mjs "output/${ep}.mp4" --json "output/${ep}.qa.json"
             fi
           done
           ls -lh output/
 
-      - name: Upload rendered MP4s, voiceover MP3s & SRT captions as Artifacts
+      - name: Upload rendered MP4s, MP3s, SRTs & QA reports as Artifacts
         if: steps.detect.outputs.episodes != ''
         uses: actions/upload-artifact@v4
         with:
@@ -222,6 +274,7 @@ jobs:
             output/*.mp4
             output/*.mp3
             output/*.srt
+            output/*.qa.json
           if-no-files-found: error
           retention-days: 30
 
@@ -232,15 +285,15 @@ jobs:
         run: |
           TAG="latest-renders"
           if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --title "Latest Rendered Videos" --notes "Auto-rendered 1080p60 videos, voiceover MP3s & SRT captions."
+            gh release create "$TAG" --title "Latest Rendered Videos" --notes "Auto-rendered 1080p60 videos, voiceover MP3s, SRT captions & QA reports."
           fi
-          for f in output/*.mp4 output/*.mp3 output/*.srt; do
+          for f in output/*.mp4 output/*.mp3 output/*.srt output/*.qa.json; do
             [ -e "$f" ] && gh release upload "$TAG" "$f" --clobber
           done
 
           echo "### Rendered Output Ready" >> "$GITHUB_STEP_SUMMARY"
-          echo "Download from **Releases -> [latest-renders](https://github.com/${{ github.repository }}/releases/tag/latest-renders)** or run \`./scripts/download_latest.sh\` in Termux." >> "$GITHUB_STEP_SUMMARY"
+          echo "Download from **Releases -> [latest-renders](https://github.com/${{ github.repository }}/releases/tag/latest-renders)**." >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
-          for f in output/*.mp4 output/*.mp3 output/*.srt; do
+          for f in output/*.mp4 output/*.mp3 output/*.srt output/*.qa.json; do
             [ -e "$f" ] && echo "- \`$(basename "$f")\` ($(du -h "$f" | cut -f1))" >> "$GITHUB_STEP_SUMMARY"
           done

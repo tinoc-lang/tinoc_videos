@@ -3,6 +3,8 @@
   "episodeBadge": "SHORT · MATH PARADOX",
   "format": "short",
   "scene": "math02CoinParadox",
+  "renderEngine": "revideo",
+  "hyperframesEntry": "episodes/math02-short-coin-paradox/hyperframes",
   "fps": 60,
   "engine": "fish",
   "voice": "my_voice",

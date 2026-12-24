@@ -1,0 +1,23 @@
+{
+  "name": "tinoc-videos-hyperframes",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Isolated HyperFrames CLI environment for tinoc_videos (prevents puppeteer-core conflicts with Revideo).",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "scripts": {
+    "doctor": "hyperframes doctor",
+    "lint": "hyperframes lint",
+    "check": "hyperframes check",
+    "preview": "hyperframes preview",
+    "render": "hyperframes render",
+    "snapshot": "hyperframes snapshot",
+    "skills:update": "hyperframes skills update",
+    "browser:ensure": "hyperframes browser ensure"
+  },
+  "dependencies": {
+    "hyperframes": "^0.10.59"
+  }
+}

@@ -189,7 +189,7 @@ def detect_via_git_diff() -> list[str]:
             touched.add(slug)
         elif fmt != "wide" and rebuild_short:
             touched.add(slug)
-        if rebuild_pocket and episode_engine(slug) in ("pocket", "qwen3", "fish"):
+        if rebuild_pocket and episode_engine(slug) in ("pocket", "qwen3"):
             touched.add(slug)
 
     return sorted(touched)

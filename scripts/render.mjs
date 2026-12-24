@@ -193,14 +193,71 @@ function saveCache(cache) {
 }
 
 function parseArgs(argv) {
-  const opts = { only: null, force: false, workers: 1 };
+  const opts = { only: null, force: false, workers: 1, engine: null, skipTts: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--force') opts.force = true;
+    else if (a === '--skip-tts') opts.skipTts = true;
     else if (a === '--only' && argv[i + 1]) opts.only = argv[++i];
+    else if (a === '--engine' && argv[i + 1]) opts.engine = argv[++i].toLowerCase();
     else if (a === '--workers' && argv[i + 1]) opts.workers = Number(argv[++i]) || 1;
   }
   return opts;
+}
+
+function getEpisodeRenderEngine(slug, cliOverride) {
+  if (cliOverride && cliOverride !== 'auto') return cliOverride;
+  try {
+    const meta = JSON.parse(fs.readFileSync(path.join(EPISODES_DIR, slug, 'meta.json'), 'utf-8'));
+    const re = String(meta.renderEngine || 'revideo').toLowerCase();
+    return re === 'hyperframes' ? 'hyperframes' : 'revideo';
+  } catch {
+    return 'revideo';
+  }
+}
+
+function syncHyperFramesAssets(slug, epDir, studioMp3Path) {
+  const hfDir = path.join(epDir, 'hyperframes');
+  const hfAssets = path.join(hfDir, 'assets');
+  const hfFonts = path.join(hfAssets, 'fonts');
+  fs.mkdirSync(hfFonts, { recursive: true });
+
+  // Sync cached audio track without regenerating TTS
+  const dstAudio = path.join(hfAssets, 'narration.mp3');
+  if (fs.existsSync(studioMp3Path) && (!fs.existsSync(dstAudio) || fs.statSync(dstAudio).size !== fs.statSync(studioMp3Path).size)) {
+    fs.copyFileSync(studioMp3Path, dstAudio);
+  }
+
+  // Sync STIX Two fonts from public/fonts/ if present
+  const pubFonts = path.join(ROOT, 'public', 'fonts');
+  if (fs.existsSync(pubFonts)) {
+    for (const fname of ['STIXTwoText-Variable.ttf', 'STIXTwoText-Italic-Variable.ttf']) {
+      const src = path.join(pubFonts, fname);
+      const dst = path.join(hfFonts, fname);
+      if (fs.existsSync(src) && !fs.existsSync(dst)) {
+        fs.copyFileSync(src, dst);
+      }
+    }
+  }
+
+  // Sync SRT -> HyperFrames transcript.json if present
+  const srtCandidates = [
+    path.join(OUTPUT_DIR, `${slug}.srt`),
+    path.join(hfAssets, 'narration.srt'),
+  ];
+  const srtSrc = srtCandidates.find((p) => fs.existsSync(p));
+  if (srtSrc) {
+    const dstSrt = path.join(hfAssets, 'narration.srt');
+    if (srtSrc !== dstSrt) fs.copyFileSync(srtSrc, dstSrt);
+    const converter = path.join(ROOT, 'scripts', 'srt-to-hf-transcript.mjs');
+    if (fs.existsSync(converter)) {
+      execFileSync(process.execPath, [converter, dstSrt, path.join(hfAssets, 'transcript.json')], {
+        cwd: ROOT,
+        stdio: 'inherit',
+      });
+    }
+  }
+  return hfDir;
 }
 
 async function main() {
@@ -225,18 +282,29 @@ async function main() {
     const outFile = `${slug}.mp4`;
     const outPath = path.join(OUTPUT_DIR, outFile);
 
-    if (!opts.force && cache[slug] === hash && fs.existsSync(outPath)) {
+    const cacheKey = `${slug}:${getEpisodeRenderEngine(slug, opts.engine)}`;
+    if (!opts.force && cache[cacheKey] === hash && fs.existsSync(outPath)) {
       console.log(`[render] SKIP (cached): ${slug}`);
       continue;
     }
 
     // Ensure voiceover & render_data.json exist (do NOT re-run TTS when CI already generated it!)
+    const renderEngine = getEpisodeRenderEngine(slug, opts.engine);
     const renderDataPath = path.join(epDir, 'generated', 'render_data.json');
+    const cachedHfMp3 = path.join(epDir, 'hyperframes', 'assets', 'narration.mp3');
     const studioMp3Path = path.join(ROOT, 'public', 'audio', `${slug}.mp3`);
+
+    // Allow cached HyperFrames narration.mp3 to seed public/audio/<slug>.mp3 when --skip-tts is set
+    if (!fs.existsSync(studioMp3Path) && fs.existsSync(cachedHfMp3)) {
+      fs.mkdirSync(path.dirname(studioMp3Path), { recursive: true });
+      fs.copyFileSync(cachedHfMp3, studioMp3Path);
+    }
+
     const needTts =
-      process.env.FORCE_TTS === '1' ||
-      !fs.existsSync(renderDataPath) ||
-      !fs.existsSync(studioMp3Path);
+      !opts.skipTts &&
+      (process.env.FORCE_TTS === '1' ||
+        (!fs.existsSync(renderDataPath) && renderEngine === 'revideo') ||
+        !fs.existsSync(studioMp3Path));
     if (needTts) {
       const venvPy = path.join(ROOT, '.venv', 'bin', 'python');
       const ttsPython = process.env.TTS_PYTHON || (fs.existsSync(venvPy) ? venvPy : 'python3');
@@ -245,11 +313,17 @@ async function main() {
         ['scripts/tts.py', `episodes/${slug}`, ...(process.env.FORCE_TTS === '1' ? ['--force'] : [])],
         { cwd: ROOT, stdio: 'inherit' }
       );
-    } else if (opts.force) {
-      console.log(`[render] Reusing already-generated audio & render_data.json for ${slug} (skipping duplicate TTS run).`);
+    } else if (opts.skipTts || opts.force) {
+      console.log(`[render] Reusing cached audio for ${slug} (skipping TTS; engine=${renderEngine}).`);
     }
 
-    const renderData = JSON.parse(fs.readFileSync(renderDataPath, 'utf-8'));
+    let renderData;
+    if (fs.existsSync(renderDataPath)) {
+      renderData = JSON.parse(fs.readFileSync(renderDataPath, 'utf-8'));
+    } else {
+      const metaFallback = JSON.parse(fs.readFileSync(path.join(epDir, 'meta.json'), 'utf-8'));
+      renderData = { meta: metaFallback, beats: [], totalDuration: 36.833333 };
+    }
     const format = renderData.meta?.format || 'short';
     const isWide = format === 'wide';
     const size = isWide ? { x: 1920, y: 1080 } : { x: 1080, y: 1920 };
@@ -298,23 +372,45 @@ async function main() {
       },
     });
 
-    try {
-      await renderVideo({
-        projectFile,
-        variables: renderVars,
-        settings: makeRenderSettings(opts.workers),
-      });
-    } catch (err) {
-      const msg = String(err?.message || err || '');
-      if (opts.workers > 1 && /timeout|navigation|target closed|protocol/i.test(msg)) {
-        console.warn(`[render] Transient Puppeteer error with workers=${opts.workers} (${msg}); retrying safely with workers=1...`);
+    if (renderEngine === 'hyperframes') {
+      const hfDir = syncHyperFramesAssets(slug, epDir, studioMp3Path);
+      const hfPkgDir = path.join(ROOT, 'hyperframes');
+      const hfBinLocal = path.join(hfPkgDir, 'node_modules', '.bin', 'hyperframes');
+      const hfCmd = fs.existsSync(hfBinLocal) ? hfBinLocal : 'npx';
+      const hfArgs = fs.existsSync(hfBinLocal)
+        ? []
+        : ['--yes', 'hyperframes'];
+      hfArgs.push(
+        'render',
+        hfDir,
+        '--output', outPath,
+        '--fps', String(fps),
+        '--quality', 'delivery',
+        '--sdr',
+        '--no-browser-gpu',
+        '--workers', String(Math.max(1, opts.workers))
+      );
+      console.log(`[render] Rendering ${slug} via HyperFrames (${hfDir} -> ${outPath})...`);
+      execFileSync(hfCmd, hfArgs, { cwd: ROOT, stdio: 'inherit' });
+    } else {
+      try {
         await renderVideo({
           projectFile,
           variables: renderVars,
-          settings: makeRenderSettings(1),
+          settings: makeRenderSettings(opts.workers),
         });
-      } else {
-        throw err;
+      } catch (err) {
+        const msg = String(err?.message || err || '');
+        if (opts.workers > 1 && /timeout|navigation|target closed|protocol/i.test(msg)) {
+          console.warn(`[render] Transient Puppeteer error with workers=${opts.workers} (${msg}); retrying safely with workers=1...`);
+          await renderVideo({
+            projectFile,
+            variables: renderVars,
+            settings: makeRenderSettings(1),
+          });
+        } else {
+          throw err;
+        }
       }
     }
 
@@ -502,7 +598,7 @@ async function main() {
       }
     }
 
-    cache[slug] = hash;
+    cache[cacheKey] = hash;
     saveCache(cache);
     console.log(`[render] DONE (BT.709 + studio SFX mastered): output/${outFile}`);
   }
