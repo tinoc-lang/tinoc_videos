@@ -31,7 +31,6 @@ def fit_stack(mob, max_w=8.35, max_h=10.35, y_pos=-0.55):
 
 def build_lines(lines, buff=0.42, max_w=8.35, max_h=10.35, y_pos=-0.55):
     """Left-aligned MathTex equation block with explicit token boundaries."""
-    tex_str = r" \\ ".join(lines)
     # Use a single MathTex with explicit & left-alignment inside align*
     aligned_tokens = []
     for i, parts in enumerate(lines):
