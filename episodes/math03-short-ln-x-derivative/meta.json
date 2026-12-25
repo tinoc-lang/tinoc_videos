@@ -7,7 +7,7 @@
   "width": 1080,
   "height": 1920,
   "fps": 60,
-  "targetDurationSec": 46,
+  "targetDurationSec": 41.3,
   "engine": "fish",
   "voice": "my_voice",
   "fishModel": "s3-pro-free",

@@ -9,8 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
 
 <script>
-// Prevent MathJax v4 from trying to load /input/tex/extensions/color.js or /sre/speech-worker.js
-// from HyperFrames' localhost static server (which caused the 404 + buildReady timeout in CI).
+// Prevent MathJax v4 from fetching extensions or speech workers from HyperFrames' localhost server
 window.MathJax = {
   loader: {
     load: [],
@@ -84,8 +83,8 @@ window.MathJax = {
     position: absolute;
     inset: 0;
     background-image:
-      linear-gradient(to right, rgba(39, 39, 42, 0.16) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(39, 39, 42, 0.16) 1px, transparent 1px);
+      linear-gradient(to right, rgba(39, 39, 42, 0.14) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(39, 39, 42, 0.14) 1px, transparent 1px);
     background-size: 120px 120px;
     pointer-events: none;
   }
@@ -155,7 +154,7 @@ window.MathJax = {
     font-size: 74px;
   }
 
-  /* Zone B: Upper Graph Pane */
+  /* Zone B: Upper Graph Pane (424-824 -> local 136-536) */
   #zone-b {
     position: absolute;
     left: 0;
@@ -202,11 +201,11 @@ window.MathJax = {
     color: var(--amber);
   }
 
-  /* Hairline Sync Divider */
+  /* Hairline Sync Divider (clear breathing room below pane & above Zone C equations) */
   #sync-divider {
     position: absolute;
     left: 0;
-    top: 548px;
+    top: 552px;
     width: 840px;
     height: 1px;
     background: var(--grid-major);
@@ -215,7 +214,7 @@ window.MathJax = {
   #sync-dot {
     position: absolute;
     left: 0;
-    top: 544px;
+    top: 548px;
     width: 9px;
     height: 9px;
     border-radius: 50%;
@@ -223,13 +222,13 @@ window.MathJax = {
     opacity: 0;
   }
 
-  /* Zone C: Lower Equation Pane */
+  /* Zone C: Lower Equation Pane (pushed down to local 582px so sync-dot never touches text) */
   #zone-c {
     position: absolute;
     left: 0;
-    top: 560px;
+    top: 582px;
     width: 840px;
-    height: 400px;
+    height: 378px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -240,12 +239,12 @@ window.MathJax = {
     left: 0;
     top: 0;
     width: 840px;
-    height: 400px;
+    height: 378px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 22px;
+    gap: 24px;
     opacity: 0;
     pointer-events: none;
   }
@@ -254,11 +253,22 @@ window.MathJax = {
     opacity: 1;
   }
 
+  .eq-main-slot {
+    position: relative;
+    width: 840px;
+    height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   .eq-main {
-    font-size: 58px;
+    position: absolute;
+    font-size: 56px;
     line-height: 1.25;
     color: var(--ink);
     text-align: center;
+    white-space: nowrap;
   }
 
   .eq-main.hero {
@@ -295,20 +305,11 @@ window.MathJax = {
     display: inline-block;
     vertical-align: middle;
   }
-
-  #preview-bar {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    height: 6px;
-    width: 0%;
-    background: var(--cyan);
-    opacity: 0;
-  }
 </style>
 </head>
 <body>
-<div id="root" data-composition-id="math03" data-width="1080" data-height="1920" data-duration="42" data-fps="60">
+<!-- Exact duration matched to real Fish Audio s3-pro-free narration (41.304s -> 41.30s, zero dead tail) -->
+<div id="root" data-composition-id="math03" data-width="1080" data-height="1920" data-duration="41.3" data-fps="60">
   <div class="ambient-grid"></div>
 
   <audio id="narration" src="assets/narration.mp3" preload="auto"></audio>
@@ -331,51 +332,56 @@ window.MathJax = {
     <!-- Zone B: Upper Graph Pane -->
     <div id="zone-b">
       <svg id="svg-ln" viewBox="0 0 840 400" xmlns="http://www.w3.org/2000/svg">
-        <line x1="280" y1="24" x2="280" y2="370" stroke="#18181B" stroke-width="1" />
-        <line x1="450" y1="24" x2="450" y2="370" stroke="#18181B" stroke-width="1" />
-        <line x1="620" y1="24" x2="620" y2="370" stroke="#18181B" stroke-width="1" />
+        <line x1="280" y1="24" x2="280" y2="365" stroke="#18181B" stroke-width="1" />
+        <line x1="450" y1="24" x2="450" y2="365" stroke="#18181B" stroke-width="1" />
+        <line x1="620" y1="24" x2="620" y2="365" stroke="#18181B" stroke-width="1" />
         <line x1="110" y1="130" x2="790" y2="130" stroke="#18181B" stroke-width="1" />
 
         <line x1="70" y1="300" x2="790" y2="300" stroke="#27272A" stroke-width="1.5" />
-        <line x1="110" y1="370" x2="110" y2="30" stroke="#27272A" stroke-width="1.5" />
+        <line x1="110" y1="365" x2="110" y2="30" stroke="#27272A" stroke-width="1.5" />
 
-        <text x="772" y="328" fill="#A1A1AA" font-size="26" font-family="Instrument Serif, Georgia, serif" font-style="italic">x</text>
-        <text x="86" y="48" fill="#A1A1AA" font-size="26" font-family="Instrument Serif, Georgia, serif" font-style="italic">y</text>
-        <text x="275" y="330" fill="#A1A1AA" font-size="26" font-family="Instrument Serif, Georgia, serif">1</text>
-        <text x="445" y="330" fill="#A1A1AA" font-size="26" font-family="Instrument Serif, Georgia, serif">2</text>
-        <text x="615" y="330" fill="#A1A1AA" font-size="26" font-family="Instrument Serif, Georgia, serif">3</text>
+        <text x="772" y="330" fill="#A1A1AA" font-size="26" font-family="Instrument Serif, Georgia, serif" font-style="italic">x</text>
+        <text x="84" y="48" fill="#A1A1AA" font-size="26" font-family="Instrument Serif, Georgia, serif" font-style="italic">y</text>
+        <text x="275" y="338" fill="#A1A1AA" font-size="26" font-family="Instrument Serif, Georgia, serif">1</text>
+        <text x="445" y="338" fill="#A1A1AA" font-size="26" font-family="Instrument Serif, Georgia, serif">2</text>
+        <text x="615" y="338" fill="#A1A1AA" font-size="26" font-family="Instrument Serif, Georgia, serif">3</text>
 
         <path id="ln-curve" fill="none" stroke="#F4F4F5" stroke-width="2.5" stroke-linecap="round" d="M 152.5 535.7" />
-        <text id="curve-label" x="645" y="84" fill="#A1A1AA" font-size="28" font-family="Instrument Serif, Georgia, serif" font-style="italic">y = ln x</text>
+        <!-- Cleanly separated above/left of curve — zero overlap -->
+        <text id="curve-label" x="505" y="92" fill="#A1A1AA" font-size="28" font-family="Instrument Serif, Georgia, serif" font-style="italic">y = ln x</text>
 
-        <line id="secant-line" x1="250" y1="300" x2="740" y2="70" stroke="#22D3EE" stroke-width="2" opacity="0" />
-        <line id="run-leg" x1="365" y1="231" x2="705" y2="231" stroke="#22D3EE" stroke-width="2" stroke-dasharray="6 5" opacity="0" />
-        <line id="rise-leg" x1="705" y1="231" x2="705" y2="87" stroke="#F4F4F5" stroke-width="2" stroke-dasharray="6 5" opacity="0" />
-        <text id="lbl-h" x="520" y="264" fill="#22D3EE" font-size="28" font-family="Instrument Serif, Georgia, serif" font-style="italic" opacity="0">h</text>
-        <text id="lbl-rise" x="716" y="166" fill="#F4F4F5" font-size="26" font-family="Instrument Serif, Georgia, serif" font-style="italic" opacity="0">Δy</text>
+        <!-- Secant group starts strictly hidden (fixes orphan h / Δy on Frame 0!) -->
+        <g id="secant-group" opacity="0">
+          <line id="secant-line" x1="250" y1="300" x2="740" y2="70" stroke="#22D3EE" stroke-width="2" />
+          <line id="run-leg" x1="365" y1="231" x2="705" y2="231" stroke="#22D3EE" stroke-width="2" stroke-dasharray="6 5" />
+          <line id="rise-leg" x1="705" y1="231" x2="705" y2="87" stroke="#F4F4F5" stroke-width="2" stroke-dasharray="6 5" />
+          <text id="lbl-h" x="520" y="264" fill="#22D3EE" font-size="28" font-family="Instrument Serif, Georgia, serif" font-style="italic">h</text>
+          <text id="lbl-rise" x="716" y="166" fill="#F4F4F5" font-size="26" font-family="Instrument Serif, Georgia, serif" font-style="italic">Δy</text>
+          <circle id="pt-p" cx="365" cy="231" r="6" fill="#F4F4F5" />
+          <circle id="pt-q" cx="705" cy="87" r="6.5" fill="#22D3EE" />
+        </g>
 
-        <circle id="pt-p" cx="365" cy="231" r="6" fill="#F4F4F5" opacity="0" />
-        <circle id="pt-q" cx="705" cy="87" r="6.5" fill="#22D3EE" opacity="0" />
-
-        <line id="cb-tangent" x1="190" y1="390" x2="370" y2="210" stroke="#34D399" stroke-width="2.5" opacity="0" />
-        <circle id="cb-dot" cx="280" cy="300" r="7" fill="#34D399" opacity="0" />
+        <g id="cb-group" opacity="0">
+          <line id="cb-tangent" x1="190" y1="390" x2="370" y2="210" stroke="#34D399" stroke-width="2.5" />
+          <circle id="cb-dot" cx="280" cy="300" r="7" fill="#34D399" />
+        </g>
       </svg>
 
+      <!-- Beat 6: Exact mathematically sampled convergence plot y = (1 + u)^(1/u) -->
       <svg id="svg-euler" viewBox="0 0 840 400" xmlns="http://www.w3.org/2000/svg" opacity="0">
         <line x1="70" y1="330" x2="780" y2="330" stroke="#27272A" stroke-width="1.5" />
         <line x1="70" y1="330" x2="70" y2="80" stroke="#27272A" stroke-width="1.5" />
 
-        <line id="e-asym" x1="70" y1="126" x2="780" y2="126" stroke="#FBBF24" stroke-width="2" stroke-dasharray="8 6" opacity="0.65" />
+        <!-- y = e (2.71828 -> y=126; 2.000 -> y=300) -->
+        <line id="e-asym" x1="70" y1="126" x2="780" y2="126" stroke="#FBBF24" stroke-width="2" stroke-dasharray="8 6" opacity="0.7" />
         <text x="720" y="114" fill="#FBBF24" font-size="28" font-family="Instrument Serif, Georgia, serif" font-style="italic">y = e</text>
 
-        <text x="120" y="362" fill="#A1A1AA" font-size="26" font-family="Instrument Serif, Georgia, serif">u = 1</text>
-        <text x="315" y="362" fill="#A1A1AA" font-size="26" font-family="Instrument Serif, Georgia, serif">0.1</text>
-        <text x="515" y="362" fill="#A1A1AA" font-size="26" font-family="Instrument Serif, Georgia, serif">0.01</text>
-        <text x="700" y="362" fill="#A1A1AA" font-size="26" font-family="Instrument Serif, Georgia, serif">→ 0</text>
+        <text x="115" y="362" fill="#A1A1AA" font-size="26" font-family="Instrument Serif, Georgia, serif">u = 1</text>
+        <text x="318" y="362" fill="#A1A1AA" font-size="26" font-family="Instrument Serif, Georgia, serif">0.1</text>
+        <text x="512" y="362" fill="#A1A1AA" font-size="26" font-family="Instrument Serif, Georgia, serif">0.01</text>
+        <text x="708" y="362" fill="#A1A1AA" font-size="26" font-family="Instrument Serif, Georgia, serif">→ 0</text>
 
-        <path id="e-curve" fill="none" stroke="#F4F4F5" stroke-width="2.5"
-          d="M 140 300 C 220 210, 270 175, 340 156 C 420 138, 480 132, 540 129 C 620 127, 680 126.2, 740 126" />
-
+        <path id="e-curve" fill="none" stroke="#F4F4F5" stroke-width="2.5" stroke-linecap="round" d="M 140 300" />
         <circle id="e-dot" cx="140" cy="300" r="8" fill="#FBBF24" />
       </svg>
 
@@ -388,61 +394,73 @@ window.MathJax = {
     <div id="sync-divider"></div>
     <div id="sync-dot"></div>
 
-    <!-- Zone C: Lower Equation Pane -->
+    <!-- Zone C: Lower Equation Pane (fixed MathJax {\color{...} ...} scoping!) -->
     <div id="zone-c">
       <!-- Beat 1: Hook -->
       <div class="eq-stage" id="eq-hook">
-        <div class="eq-main hero">$$\dfrac{d}{dx}(\ln x) = \dfrac{1}{x}$$</div>
+        <div class="eq-main-slot">
+          <div class="eq-main hero">$$\dfrac{d}{dx}(\ln x) = \dfrac{1}{x}$$</div>
+        </div>
         <div class="eq-note" id="hook-sub" style="opacity: 0;">power rule fails at $n = -1$</div>
       </div>
 
-      <!-- Beat 2: Limit Definition -->
+      <!-- Beat 2: First principles -->
       <div class="eq-stage" id="eq-setup">
-        <div class="eq-main" id="setup-a">$$f'(x) = \lim_{\color{#22D3EE}{h}\to 0} \dfrac{f(x + \color{#22D3EE}{h}) - f(x)}{\color{#22D3EE}{h}}$$</div>
-        <div class="eq-main" id="setup-b" style="position:absolute; opacity:0;">$$f'(x) = \lim_{\color{#22D3EE}{h}\to 0} \dfrac{\ln(x + \color{#22D3EE}{h}) - \ln x}{\color{#22D3EE}{h}}$$</div>
-        <div class="eq-domain" style="margin-top: 90px;">$x &gt; 0$</div>
+        <div class="eq-main-slot">
+          <div class="eq-main" id="setup-a">$$f'(x) = \lim_{{\color{#22D3EE}h}\to 0} \dfrac{f(x + {\color{#22D3EE}h}) - f(x)}{{\color{#22D3EE}h}}$$</div>
+          <div class="eq-main" id="setup-b" style="opacity:0;">$$f'(x) = \lim_{{\color{#22D3EE}h}\to 0} \dfrac{\ln(x + {\color{#22D3EE}h}) - \ln x}{{\color{#22D3EE}h}}$$</div>
+        </div>
+        <div class="eq-domain">$x &gt; 0$</div>
       </div>
 
       <!-- Beat 3: Log Quotient Rule -->
       <div class="eq-stage" id="eq-quotient">
-        <div class="eq-sub" style="opacity: 0.85;">$$\ln \color{#22D3EE}{a} - \ln \color{#FBBF24}{b} = \ln\!\left(\dfrac{\color{#22D3EE}{a}}{\color{#FBBF24}{b}}\right)$$</div>
-        <div class="eq-main" id="q-step1">$$\lim_{h\to 0} \dfrac{1}{h}\bigl(\ln(\color{#22D3EE}{x+h}) - \ln \color{#FBBF24}{x}\bigr)$$</div>
-        <div class="eq-main" id="q-step2" style="position:absolute; opacity:0; margin-top: 12px;">$$\lim_{h\to 0} \dfrac{1}{h}\ln\!\left(\dfrac{\color{#22D3EE}{x+h}}{\color{#FBBF24}{x}}\right)$$</div>
-        <div class="eq-main" id="q-step3" style="position:absolute; opacity:0; margin-top: 12px;">$$\lim_{h\to 0} \dfrac{1}{h}\ln\!\left(1 + \dfrac{h}{x}\right)$$</div>
+        <div class="eq-sub">$$\ln {\color{#22D3EE}a} - \ln {\color{#FBBF24}b} = \ln\!\left(\dfrac{{\color{#22D3EE}a}}{{\color{#FBBF24}b}}\right)$$</div>
+        <div class="eq-main-slot">
+          <div class="eq-main" id="q-step1">$$\lim_{h\to 0} \dfrac{1}{h}\bigl(\ln({\color{#22D3EE}x+h}) - \ln {\color{#FBBF24}x}\bigr)$$</div>
+          <div class="eq-main" id="q-step2" style="opacity:0;">$$\lim_{h\to 0} \dfrac{1}{h}\ln\!\left(\dfrac{{\color{#22D3EE}x+h}}{{\color{#FBBF24}x}}\right)$$</div>
+          <div class="eq-main" id="q-step3" style="opacity:0;">$$\lim_{h\to 0} \dfrac{1}{h}\ln\!\left(1 + \dfrac{h}{x}\right)$$</div>
+        </div>
         <div class="eq-domain">$x &gt; 0,\;\; 0 &lt; |h| &lt; x$</div>
       </div>
 
-      <!-- Beat 4: Substitution u = h/x -->
+      <!-- Beat 4: Substitution u = h/x (only u amber; fixed x bone white!) -->
       <div class="eq-stage" id="eq-sub">
-        <div class="eq-sub" style="color: #FBBF24;">$$\color{#FBBF24}{u = \dfrac{h}{x}} \iff \color{#FBBF24}{h = u}x$$</div>
-        <div class="eq-main" id="sub-step1">$$\lim_{\color{#FBBF24}{u}\to 0} \dfrac{\ln(1 + \color{#FBBF24}{u})}{\color{#FBBF24}{u}\,x}$$</div>
-        <div class="eq-main" id="sub-step2" style="position:absolute; opacity:0; margin-top: 8px;">$$\dfrac{1}{x} \cdot \lim_{\color{#FBBF24}{u}\to 0} \dfrac{\ln(1 + \color{#FBBF24}{u})}{\color{#FBBF24}{u}}$$</div>
-        <div class="eq-domain">fixed $x &gt; 0$: $h \to 0 \implies \color{#FBBF24}{u \to 0}$</div>
+        <div class="eq-sub">$${\color{#FBBF24}u} = \dfrac{h}{x} \iff h = {\color{#FBBF24}u}\,x$$</div>
+        <div class="eq-main-slot">
+          <div class="eq-main" id="sub-step1">$$\lim_{{\color{#FBBF24}u}\to 0} \dfrac{\ln(1 + {\color{#FBBF24}u})}{{\color{#FBBF24}u}\,x}$$</div>
+          <div class="eq-main" id="sub-step2" style="opacity:0;">$$\dfrac{1}{x} \cdot \lim_{{\color{#FBBF24}u}\to 0} \dfrac{\ln(1 + {\color{#FBBF24}u})}{{\color{#FBBF24}u}}$$</div>
+        </div>
+        <div class="eq-domain">fixed $x &gt; 0$: $h \to 0 \implies {\color{#FBBF24}u \to 0}$</div>
       </div>
 
-      <!-- Beat 5: Log Power Rule -->
+      <!-- Beat 5: Log Power Rule (only 1/u amber!) -->
       <div class="eq-stage" id="eq-power">
-        <div class="eq-main" id="pow-step1">$$\dfrac{1}{x} \lim_{u\to 0} \color{#FBBF24}{\dfrac{1}{u}}\ln(1+u)$$</div>
-        <div class="eq-main" id="pow-step2" style="position:absolute; opacity:0;">$$\dfrac{1}{x} \lim_{u\to 0} \ln\!\Big((1+u)^{\color{#FBBF24}{1/u}}\Big)$$</div>
-        <div class="eq-domain" style="margin-top: 100px;">$1+u &gt; 0$ &middot; $\ln$ continuous on $(0,\infty)$</div>
+        <div class="eq-main-slot">
+          <div class="eq-main" id="pow-step1">$$\dfrac{1}{x} \lim_{u\to 0} {\color{#FBBF24}\dfrac{1}{u}}\ln(1+u)$$</div>
+          <div class="eq-main" id="pow-step2" style="opacity:0;">$$\dfrac{1}{x} \lim_{u\to 0} \ln\!\Big((1+u)^{{\color{#FBBF24}1/u}}\Big)$$</div>
+        </div>
+        <div class="eq-domain">$1+u &gt; 0$ &middot; $\ln$ continuous on $(0,\infty)$</div>
       </div>
 
       <!-- Beat 6: Euler's Number e -->
       <div class="eq-stage" id="eq-euler">
-        <div class="eq-main">$$\lim_{u\to 0}(1+u)^{1/u} = \color{#FBBF24}{e} \approx 2.71828$$</div>
+        <div class="eq-main-slot">
+          <div class="eq-main">$$\lim_{u\to 0}(1+u)^{1/u} = {\color{#FBBF24}e} \approx 2.71828$$</div>
+        </div>
         <div class="eq-note">Formally, $\ln x := \int_1^x \frac{1}{t}\,dt$ avoids circularity.</div>
       </div>
 
       <!-- Beat 7: Final Payoff & Seamless Loop -->
       <div class="eq-stage" id="eq-payoff">
-        <div class="eq-sub" id="pay-collapse">$$\dfrac{1}{x} \cdot \underbrace{\ln e}_{=\,1}$$</div>
-        <div class="eq-main hero emerald" id="pay-final" style="opacity:0;">$$\dfrac{d}{dx}(\ln x) = \dfrac{1}{x} \;\; \blacksquare$$</div>
+        <div class="eq-main-slot">
+          <div class="eq-sub" id="pay-collapse" style="position:absolute;">$$\dfrac{1}{x} \cdot \underbrace{\ln e}_{=\,1}$$</div>
+          <div class="eq-main hero emerald" id="pay-final" style="opacity:0;">$$\dfrac{d}{dx}(\ln x) = \dfrac{1}{x} \;\; \blacksquare$$</div>
+        </div>
         <div class="eq-domain" id="pay-domain" style="opacity:0;">$x &gt; 0$ &middot; Part 2: $\ln|x|$ — pinned below</div>
       </div>
     </div>
   </div>
-
-  <div id="preview-bar"></div>
 </div>
 
 <script>
@@ -454,6 +472,7 @@ window.MathJax = {
     ]);
   }
 
+  // Exact y = ln(x) curve (1 unit = 170 px, origin (110, 300))
   function buildLnCurvePath() {
     const pts = [];
     for (let x = 0.25; x <= 3.92; x += 0.04) {
@@ -463,6 +482,44 @@ window.MathJax = {
       pts.push(`${pts.length === 0 ? "M" : "L"} ${px.toFixed(1)} ${py.toFixed(1)}`);
     }
     return pts.join(" ");
+  }
+
+  // Exact log-spaced convergence plot for (1 + u)^(1/u) as u: 1 -> 0.001
+  // s in [0, 3]: u = 10^(-s). x = 140 + s * 200 (s=0 -> 140, s=1 -> 340, s=2 -> 540, s=3 -> 740)
+  // y mapping: value 2.000 -> 300, e (2.7182818) -> 126
+  function eulerPoint(s) {
+    const u = Math.pow(10, -s);
+    const val = Math.pow(1 + u, 1 / u);
+    const px = 140 + s * 200;
+    const py = 300 - ((val - 2.0) / (Math.E - 2.0)) * (300 - 126);
+    return { u, val, px, py };
+  }
+
+  function buildEulerCurvePath() {
+    const pts = [];
+    for (let s = 0; s <= 3.0; s += 0.05) {
+      const { px, py } = eulerPoint(s);
+      pts.push(`${pts.length === 0 ? "M" : "L"} ${px.toFixed(1)} ${py.toFixed(1)}`);
+    }
+    return pts.join(" ");
+  }
+
+  function updateEulerDot(s) {
+    const { u, val, px, py } = eulerPoint(s);
+    const dot = document.getElementById("e-dot");
+    dot.setAttribute("cx", px.toFixed(1));
+    dot.setAttribute("cy", py.toFixed(1));
+
+    const ticker = document.getElementById("euler-ticker");
+    if (s < 0.5) {
+      ticker.innerHTML = 'u = <span class="amber">1</span> → 2.000';
+    } else if (s < 1.5) {
+      ticker.innerHTML = 'u = <span class="amber">0.1</span> → 2.594';
+    } else if (s < 2.5) {
+      ticker.innerHTML = 'u = <span class="amber">0.01</span> → 2.705';
+    } else {
+      ticker.innerHTML = 'u → <span class="amber">0</span> → 2.71828';
+    }
   }
 
   function updateSecant(h) {
@@ -488,9 +545,8 @@ window.MathJax = {
     sec.setAttribute("x2", (110 + xb * 170).toFixed(1));
     sec.setAttribute("y2", (300 - yb * 170).toFixed(1));
 
-    const ptQ = document.getElementById("pt-q");
-    ptQ.setAttribute("cx", px1.toFixed(1));
-    ptQ.setAttribute("cy", py1.toFixed(1));
+    document.getElementById("pt-q").setAttribute("cx", px1.toFixed(1));
+    document.getElementById("pt-q").setAttribute("cy", py1.toFixed(1));
 
     const run = document.getElementById("run-leg");
     run.setAttribute("x1", px0.toFixed(1));
@@ -514,12 +570,10 @@ window.MathJax = {
     lblRise.setAttribute("y", ((py0 + py1) / 2 + 6).toFixed(1));
     lblRise.setAttribute("opacity", h < 0.35 ? "0" : "1");
 
-    const readout = document.getElementById("slope-readout");
-    readout.textContent = `h = ${h.toFixed(2)} · m = ${m.toFixed(2)}`;
+    document.getElementById("slope-readout").textContent = `h = ${h.toFixed(2)} · m = ${m.toFixed(2)}`;
   }
 
-  function updateCallbackTangent(t) {
-    const x = t;
+  function updateCallbackTangent(x) {
     const y = Math.log(x);
     const m = 1 / x;
     const px = 110 + x * 170;
@@ -532,25 +586,29 @@ window.MathJax = {
     line.setAttribute("x2", (110 + (x + dx) * 170).toFixed(1));
     line.setAttribute("y2", (300 - (y + m * dx) * 170).toFixed(1));
 
-    const dot = document.getElementById("cb-dot");
-    dot.setAttribute("cx", px.toFixed(1));
-    dot.setAttribute("cy", py.toFixed(1));
+    document.getElementById("cb-dot").setAttribute("cx", px.toFixed(1));
+    document.getElementById("cb-dot").setAttribute("cy", py.toFixed(1));
+    document.getElementById("cb-readout").textContent = x < 1.5 ? "x = 1 · m = 1" : "x = 2 · m = 1/2";
+  }
 
-    const rd = document.getElementById("cb-readout");
-    rd.textContent = x < 1.5 ? "x = 1 · m = 1" : "x = 2 · m = 1/2";
+  // Sequential swap helper: guarantees ZERO mid-transition double-text overlap!
+  function swapEq(tl, outSel, inSel, at) {
+    tl.to(outSel, { opacity: 0, y: -6, duration: 0.16, ease: "power2.in" }, at);
+    tl.fromTo(inSel, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.24, ease: "power3.out" }, at + 0.18);
   }
 
   async function initComposition() {
     document.getElementById("ln-curve").setAttribute("d", buildLnCurvePath());
+    document.getElementById("e-curve").setAttribute("d", buildEulerCurvePath());
     updateSecant(2.0);
+    updateEulerDot(0.0);
     updateCallbackTangent(1.0);
 
-    // Bounded waits so CI never hangs if a CDN font/extension stalls
     if (document.fonts && document.fonts.load) {
       await withTimeout(
         Promise.all([
           document.fonts.load('400 74px "Instrument Serif"', "A log becomes a fraction. StaticCast"),
-          document.fonts.load('italic 400 46px "Instrument Serif"', "First principles Euler's number")
+          document.fonts.load('italic 400 46px "Instrument Serif"', "First principles Euler's number Slope check")
         ]),
         4000
       );
@@ -560,105 +618,100 @@ window.MathJax = {
       await withTimeout(window.MathJax.typesetPromise(), 8000);
     }
 
-    // Scale beat times cleanly to match real s3-pro-free voiceover duration (41.23s inside 42.0s window)
-    const S = 41.23 / 46.0;
-    const t = (sec) => +(sec * S).toFixed(3);
     const EASE = "power3.out";
     const tl = gsap.timeline({ paused: true });
 
-    // Beat 1: Hook (0.0 - 2.69s)
-    tl.fromTo("#eq-hook", { scale: 1.04 }, { scale: 1.0, duration: 0.42, ease: EASE }, 0.0);
-    tl.to("#hook-sub", { opacity: 1, y: -4, duration: 0.35, ease: EASE }, t(1.6));
+    // === BEAT 1: Hook (exact SRT 0.00 - 3.76s) ===
+    // Frame 0 opens crisp & clean (zero orphan h / Δy)
+    tl.fromTo("#eq-hook", { scale: 1.03 }, { scale: 1.0, duration: 0.4, ease: EASE }, 0.0);
+    tl.to("#hook-sub", { opacity: 1, y: -4, duration: 0.35, ease: EASE }, 2.1);
 
-    // Beat 2: First principles (2.69 - 8.96s)
-    tl.to(["#hl-hook", "#eq-hook"], { opacity: 0, duration: 0.25 }, t(2.95));
-    tl.to(["#hl-setup", "#eq-setup", "#pt-p", "#pt-q", "#secant-line", "#run-leg", "#rise-leg", "#slope-readout"],
-      { opacity: 1, duration: 0.32, ease: EASE }, t(3.1));
-    tl.to("#sync-dot", { opacity: 1, x: 240, duration: 0.45, ease: EASE }, t(3.2));
-    tl.to("#setup-a", { opacity: 0, duration: 0.22 }, t(5.15));
-    tl.to("#setup-b", { opacity: 1, duration: 0.28 }, t(5.2));
+    // === BEAT 2: First principles (exact SRT 4.08 - 9.90s) ===
+    tl.to(["#hl-hook", "#eq-hook"], { opacity: 0, duration: 0.2 }, 3.85);
+    tl.to(["#hl-setup", "#eq-setup"], { opacity: 1, duration: 0.28, ease: EASE }, 4.08);
+    tl.to("#sync-dot", { opacity: 1, x: 220, duration: 0.4, ease: EASE }, 4.1);
 
+    // "nudge x by h" starts at 5.98s
+    tl.to(["#secant-group", "#slope-readout"], { opacity: 1, duration: 0.28, ease: EASE }, 5.9);
+    swapEq(tl, "#setup-a", "#setup-b", 6.2);
+
+    // "shrink h to zero" starts at 8.84s (begin glide at 7.4s so it lands right on "zero" at 9.8s)
     const secState = { h: 2.0 };
     tl.to(secState, {
       h: 0.01,
-      duration: t(2.9),
+      duration: 2.2,
       ease: EASE,
       onUpdate: () => updateSecant(secState.h)
-    }, t(6.4));
-    tl.to("#secant-line", { stroke: "#F4F4F5", strokeWidth: 2.6, duration: 0.45 }, t(8.6));
+    }, 7.45);
+    tl.to("#secant-line", { stroke: "#F4F4F5", strokeWidth: 2.6, duration: 0.4 }, 9.2);
 
-    // Beat 3: Log Quotient Rule (8.96 - 16.13s)
+    // === BEAT 3: Log Quotient Rule (exact SRT 10.27 - 15.85s) ===
     tl.to(["#hl-setup", "#eq-setup", "#slope-readout", "#run-leg", "#rise-leg", "#lbl-h", "#lbl-rise"],
-      { opacity: 0, duration: 0.25 }, t(9.9));
-    tl.to(["#hl-quotient", "#eq-quotient"], { opacity: 1, duration: 0.32 }, t(10.1));
-    tl.to("#sync-dot", { x: 420, backgroundColor: "#FBBF24", duration: 0.45, ease: EASE }, t(10.2));
-    tl.to("#q-step1", { opacity: 0, duration: 0.22 }, t(12.15));
-    tl.to("#q-step2", { opacity: 1, duration: 0.32 }, t(12.2));
-    tl.to("#q-step2", { opacity: 0, duration: 0.22 }, t(15.0));
-    tl.to("#q-step3", { opacity: 1, duration: 0.32 }, t(15.05));
+      { opacity: 0, duration: 0.2 }, 10.02);
+    tl.to(["#hl-quotient", "#eq-quotient"], { opacity: 1, duration: 0.26 }, 10.25);
+    tl.to("#sync-dot", { x: 400, backgroundColor: "#FBBF24", duration: 0.4, ease: EASE }, 10.28);
 
-    // Beat 4: Substitution u = h/x (16.13 - 23.30s)
-    tl.to(["#hl-quotient", "#eq-quotient"], { opacity: 0, duration: 0.25 }, t(17.9));
-    tl.to(["#hl-sub", "#eq-sub"], { opacity: 1, duration: 0.32 }, t(18.1));
-    tl.to("#sync-dot", { x: 560, duration: 0.45, ease: EASE }, t(18.2));
-    tl.to("#sub-step1", { opacity: 0, duration: 0.22 }, t(23.4));
-    tl.to("#sub-step2", { opacity: 1, duration: 0.4, ease: EASE }, t(23.5));
+    // "Combine the logs" @ 13.85s | "then split the fraction" @ 14.89s
+    swapEq(tl, "#q-step1", "#q-step2", 13.55);
+    swapEq(tl, "#q-step2", "#q-step3", 14.85);
 
-    // Beat 5: Log Power Rule (23.30 - 30.47s)
-    tl.to(["#hl-sub", "#eq-sub"], { opacity: 0, duration: 0.25 }, t(25.9));
-    tl.to(["#hl-power", "#eq-power"], { opacity: 1, duration: 0.32 }, t(26.1));
-    tl.to("#sync-dot", { x: 690, duration: 0.45, ease: EASE }, t(26.2));
-    tl.to("#pow-step1", { opacity: 0, duration: 0.25 }, t(28.5));
-    tl.to("#pow-step2", { opacity: 1, duration: 0.4, ease: EASE }, t(28.6));
+    // === BEAT 4: Substitution u = h/x (exact SRT 16.30 - 22.90s) ===
+    tl.to(["#hl-quotient", "#eq-quotient"], { opacity: 0, duration: 0.2 }, 16.05);
+    tl.to(["#hl-sub", "#eq-sub"], { opacity: 1, duration: 0.26 }, 16.28);
+    tl.to("#sync-dot", { x: 540, duration: 0.4, ease: EASE }, 16.3);
 
-    // Beat 6: Euler's Number e (30.47 - 36.75s)
-    tl.to(["#hl-power", "#eq-power", "#svg-ln"], { opacity: 0, duration: 0.28 }, t(33.9));
-    tl.to(["#hl-euler", "#eq-euler", "#svg-euler", "#euler-ticker"], { opacity: 1, duration: 0.35 }, t(34.1));
-    tl.to("#sync-dot", { x: 780, duration: 0.45, ease: EASE }, t(34.2));
+    // "Pull one over x outside" @ 21.60s
+    swapEq(tl, "#sub-step1", "#sub-step2", 21.45);
 
-    const eDot = document.getElementById("e-dot");
-    const eTicker = document.getElementById("euler-ticker");
-    tl.to(eDot, { attr: { cx: 340, cy: 156 }, duration: 0.8, ease: EASE }, t(35.6));
-    tl.call(() => { eTicker.innerHTML = 'u = <span class="amber">0.1</span> → 2.594'; }, null, t(36.2));
-    tl.to(eDot, { attr: { cx: 540, cy: 129 }, duration: 0.8, ease: EASE }, t(37.0));
-    tl.call(() => { eTicker.innerHTML = 'u = <span class="amber">0.01</span> → 2.705'; }, null, t(37.5));
-    tl.to(eDot, { attr: { cx: 740, cy: 126 }, duration: 0.8, ease: EASE }, t(38.4));
-    tl.call(() => { eTicker.innerHTML = 'u → <span class="amber">0</span> → 2.71828'; }, null, t(38.8));
+    // === BEAT 5: Log Power Rule (exact SRT 23.35 - 28.73s) ===
+    tl.to(["#hl-sub", "#eq-sub"], { opacity: 0, duration: 0.2 }, 23.1);
+    tl.to(["#hl-power", "#eq-power"], { opacity: 1, duration: 0.26 }, 23.32);
+    tl.to("#sync-dot", { x: 680, duration: 0.4, ease: EASE }, 23.35);
 
-    // Beat 7: Final Payoff & Seamless Loop (36.75 - 42.0s)
-    tl.to(["#hl-euler", "#eq-euler", "#svg-euler", "#euler-ticker"], { opacity: 0, duration: 0.25 }, t(40.9));
-    tl.to(["#hl-payoff", "#eq-payoff", "#svg-ln"], { opacity: 1, duration: 0.28 }, t(41.1));
-    tl.to("#secant-line", { opacity: 0, duration: 0.01 }, t(40.9));
-    tl.to("#pt-p", { opacity: 0, duration: 0.01 }, t(40.9));
-    tl.to("#pt-q", { opacity: 0, duration: 0.01 }, t(40.9));
-    tl.to("#sync-dot", { x: 420, backgroundColor: "#34D399", duration: 0.35 }, t(41.1));
+    // "One over u slides into the exponent" @ 26.35s
+    swapEq(tl, "#pow-step1", "#pow-step2", 26.25);
 
-    tl.to("#pay-collapse", { opacity: 0, scaleY: 0.2, duration: 0.28 }, t(41.8));
-    tl.to(["#pay-final", "#pay-domain"], { opacity: 1, duration: 0.32, ease: EASE }, t(42.0));
+    // === BEAT 6: Euler's Number e (exact SRT 28.90 - 33.47s) ===
+    tl.to(["#hl-power", "#eq-power", "#svg-ln"], { opacity: 0, duration: 0.22 }, 28.68);
+    tl.to(["#hl-euler", "#eq-euler", "#svg-euler", "#euler-ticker"], { opacity: 1, duration: 0.28 }, 28.92);
+    tl.to("#sync-dot", { x: 780, duration: 0.4, ease: EASE }, 28.95);
 
-    tl.to(["#cb-tangent", "#cb-dot", "#cb-readout"], { opacity: 1, duration: 0.25 }, t(42.9));
-    const cbState = { t: 1.0 };
-    tl.to(cbState, {
-      t: 2.0,
-      duration: 0.78,
+    // Dot tracks EXACT (1+u)^(1/u) curve mathematically (zero floating dot!)
+    const eState = { s: 0.0 };
+    tl.to(eState, {
+      s: 3.0,
+      duration: 3.1,
       ease: "power2.inOut",
-      onUpdate: () => updateCallbackTangent(cbState.t)
-    }, t(43.9));
+      onUpdate: () => updateEulerDot(eState.s)
+    }, 29.55);
 
-    // Seamless match-frame reset into 0.00s
-    tl.to(["#hl-payoff", "#eq-payoff", "#cb-tangent", "#cb-dot", "#cb-readout", "#sync-dot"],
-      { opacity: 0, duration: 0.22 }, 41.55);
-    tl.to(["#hl-hook", "#eq-hook"], { opacity: 1, duration: 0.2 }, 41.78);
+    // === BEAT 7: Payoff & Seamless Loop (exact SRT 33.90 - 41.30s) ===
+    tl.to(["#hl-euler", "#eq-euler", "#svg-euler", "#euler-ticker"], { opacity: 0, duration: 0.22 }, 33.62);
+    tl.to(["#secant-group"], { opacity: 0, duration: 0.01 }, 33.62);
+    tl.to(["#hl-payoff", "#eq-payoff", "#svg-ln"], { opacity: 1, duration: 0.26 }, 33.86);
+    tl.to("#sync-dot", { x: 420, backgroundColor: "#34D399", duration: 0.35 }, 33.9);
+
+    // "leaving one over x" @ 35.94s -> Emerald payoff
+    swapEq(tl, "#pay-collapse", "#pay-final", 35.75);
+    tl.to("#pay-domain", { opacity: 1, duration: 0.28, ease: EASE }, 36.15);
+
+    // "Slope one at one, half at two" @ 37.94s - 40.06s
+    tl.to(["#cb-group", "#cb-readout"], { opacity: 1, duration: 0.25 }, 37.9);
+    const cbState = { x: 1.0 };
+    tl.to(cbState, {
+      x: 2.0,
+      duration: 0.85,
+      ease: "power2.inOut",
+      onUpdate: () => updateCallbackTangent(cbState.x)
+    }, 39.0);
+
+    // Exact match-frame reset matching Frame 0.00s pixel-for-pixel (no orphan text, no sub-tag!)
+    tl.to(["#hl-payoff", "#eq-payoff", "#cb-group", "#cb-readout", "#sync-dot", "#hook-sub"],
+      { opacity: 0, duration: 0.18 }, 40.86);
+    tl.to(["#hl-hook", "#eq-hook"], { opacity: 1, duration: 0.18 }, 41.06);
 
     window.__timelines = window.__timelines || {};
     window.__timelines.math03 = tl;
-
-    if (!window.__HYPERFRAMES_CAPTURE__) {
-      const bar = document.getElementById("preview-bar");
-      bar.style.opacity = "0.85";
-      tl.to(bar, { width: "100%", duration: 42, ease: "none" }, 0);
-      tl.repeat(-1).play(0);
-    }
   }
 
   window.__hf = window.__hf || { buildReady: {} };
