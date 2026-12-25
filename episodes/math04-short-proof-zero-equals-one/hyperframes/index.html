@@ -30,8 +30,7 @@ window.MathJax = {
     enableEnrichment: false,
     enableSpeech: false,
     enableBraille: false,
-    enableExplorer: false,
-    enableAssistiveMml: false
+    enableExplorer: false
   },
   startup: {
     typeset: false
@@ -267,8 +266,8 @@ window.MathJax = {
 </head>
 <body>
 <div id="root" data-composition-id="math04" data-width="1080" data-height="1920" data-duration="30" data-fps="60">
-  <!-- Optional background music: download Gymnopedie No. 1 (CC BY 4.0) to assets/bgm.mp3 -->
-  <audio id="bgm" src="assets/bgm.mp3" preload="auto"></audio>
+  <!-- Bundled background music: Gymnopedie No. 1 by Kevin MacLeod (CC BY 4.0), trimmed to 30s at -14 LUFS -->
+  <audio id="bgm" src="assets/bgm.mp3" preload="auto" data-start="0" data-duration="30"></audio>
 
   <div id="safe-zone">
     <div id="brand-tag">StaticCast</div>

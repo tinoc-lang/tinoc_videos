@@ -229,8 +229,32 @@ jobs:
 
           mkdir -p output public/audio
           for ep in ${{ steps.detect.outputs.episodes }}; do
-            # If skip_tts is true and local MP3 is missing, pull cached MP3/SRT from latest-renders
-            if [ "${{ inputs.skip_tts }}" = "true" ] && [ ! -s "public/audio/${ep}.mp3" ]; then
+            EP_VOICELESS=$(python3 -c 'import json,sys; p=sys.argv[1]; d=json.load(open(p)) if __import__("os").path.exists(p) else {}; print("true" if d.get("voiceless") is True or str(d.get("engine","")).lower()=="none" else "false")' "episodes/${ep}/meta.json")
+            EP_META_ENGINE=$(python3 -c 'import json,sys; p=sys.argv[1]; d=json.load(open(p)) if __import__("os").path.exists(p) else {}; print(d.get("renderEngine",""))' "episodes/${ep}/meta.json")
+
+            EP_SKIP_TTS="false"
+            if [ "${{ inputs.skip_tts }}" = "true" ] || [ "$EP_VOICELESS" = "true" ]; then
+              EP_SKIP_TTS="true"
+            fi
+
+            EP_SKIP_TTS_FLAG="$SKIP_TTS_FLAG"
+            [ "$EP_SKIP_TTS" = "true" ] && EP_SKIP_TTS_FLAG="--skip-tts"
+
+            EP_RENDER_ENGINE_FLAG="$RENDER_ENGINE_FLAG"
+            if [ -z "$EP_RENDER_ENGINE_FLAG" ] && [ -n "$EP_META_ENGINE" ]; then
+              EP_RENDER_ENGINE_FLAG="--engine $EP_META_ENGINE"
+            fi
+
+            # For voiceless episodes, auto-link bundled bgm.mp3 -> public/audio/${ep}.mp3 if missing
+            if [ "$EP_VOICELESS" = "true" ] && [ ! -s "public/audio/${ep}.mp3" ]; then
+              if [ -s "episodes/${ep}/hyperframes/assets/bgm.mp3" ]; then
+                cp "episodes/${ep}/hyperframes/assets/bgm.mp3" "public/audio/${ep}.mp3"
+                echo "::notice::Auto-linked bgm.mp3 -> public/audio/${ep}.mp3 for voiceless episode"
+              fi
+            fi
+
+            # If skipping TTS and local MP3 is still missing, pull cached MP3/SRT from latest-renders
+            if [ "$EP_SKIP_TTS" = "true" ] && [ ! -s "public/audio/${ep}.mp3" ]; then
               if [ -s "episodes/${ep}/hyperframes/assets/narration.mp3" ]; then
                 cp "episodes/${ep}/hyperframes/assets/narration.mp3" "public/audio/${ep}.mp3"
               else
@@ -239,7 +263,7 @@ jobs:
               fi
             fi
 
-            if [ "${{ inputs.skip_tts }}" != "true" ]; then
+            if [ "$EP_SKIP_TTS" != "true" ]; then
               echo "::group::Voiceover + Word Timings for $ep"
               PYBIN=".venv/bin/python"
               [ -x "$PYBIN" ] || PYBIN="python3"
@@ -247,14 +271,14 @@ jobs:
               cp "public/audio/${ep}.mp3" "output/${ep}.mp3"
               echo "::endgroup::"
             else
-              echo "::notice::Skipping TTS for $ep (reusing cached audio)"
+              echo "::notice::Skipping TTS for $ep (voiceless=$EP_VOICELESS, reusing bundled/cached audio)"
               [ -s "public/audio/${ep}.mp3" ] && cp "public/audio/${ep}.mp3" "output/${ep}.mp3"
               [ -s "episodes/${ep}/hyperframes/assets/narration.srt" ] && [ ! -s "output/${ep}.srt" ] && cp "episodes/${ep}/hyperframes/assets/narration.srt" "output/${ep}.srt"
             fi
 
             if [ "${{ inputs.voice_only }}" != "true" ]; then
-              echo "::group::Video Render for $ep (engine=${{ inputs.render_engine }})"
-              node scripts/render.mjs --only "$ep" $FORCE_FLAG $SKIP_TTS_FLAG $RENDER_ENGINE_FLAG --workers 2
+              echo "::group::Video Render for $ep (engine=${EP_META_ENGINE:-${{ inputs.render_engine }}})"
+              node scripts/render.mjs --only "$ep" $FORCE_FLAG $EP_SKIP_TTS_FLAG $EP_RENDER_ENGINE_FLAG --workers 2
               echo "::endgroup::"
               if [ ! -s "output/${ep}.mp4" ]; then
                 echo "::error::Expected output/${ep}.mp4 was not generated!"
