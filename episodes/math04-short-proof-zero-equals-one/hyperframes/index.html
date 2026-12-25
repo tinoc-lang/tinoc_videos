@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
-<title>StaticCast — Proof that 0 = 1</title>
+<title>Proof that 0 = 1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@700;800&display=swap" rel="stylesheet" />
 
 <script>
 // Prevent MathJax v4 from fetching extensions or speech workers from HyperFrames' localhost server
@@ -41,15 +41,6 @@ window.MathJax = {
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 
 <style>
-  :root {
-    --bg: #09090B;
-    --ink: #F4F4F5;
-    --muted: #A1A1AA;
-    --amber: #FBBF24;
-    --red: #F87171;
-    --rule: #27272A;
-  }
-
   * {
     box-sizing: border-box;
     margin: 0;
@@ -60,207 +51,79 @@ window.MathJax = {
     width: 1080px;
     height: 1920px;
     overflow: hidden;
-    background: var(--bg);
-    color: var(--ink);
-    font-family: "Instrument Serif", Georgia, serif;
+    background: #000000;
+    color: #FFFFFF;
     -webkit-font-smoothing: antialiased;
-    text-rendering: geometricPrecision;
   }
 
   #root {
     position: relative;
     width: 1080px;
     height: 1920px;
-    background: var(--bg);
+    background: #000000;
     overflow: hidden;
   }
 
-  /* Strict universal Shorts safe zone: x in [48, 888] (optical center x=468), y in [288, 1248] */
-  #safe-zone {
+  /* Pinned bold white sans-serif title — exact match to reference (0.00s -> 30.00s) */
+  #title {
     position: absolute;
-    left: 48px;
-    top: 288px;
-    width: 840px;
-    height: 960px;
-  }
-
-  /* Top subtle brand tag */
-  #brand-tag {
-    position: absolute;
+    top: 225px;
     left: 0;
-    top: 0;
-    width: 840px;
+    width: 1080px;
     text-align: center;
-    font-family: "Instrument Serif", Georgia, serif;
-    font-weight: 400;
-    font-size: 26px;
-    letter-spacing: 0.05em;
-    color: rgba(161, 161, 170, 0.58);
-  }
-
-  /* Opening title (Frame 0.00s visible — glides calmly up to header) */
-  #hero-title {
-    position: absolute;
-    left: 0;
-    top: 340px;
-    width: 840px;
-    text-align: center;
-  }
-
-  #hero-title .t-main {
-    font-family: "Instrument Serif", Georgia, serif;
-    font-weight: 400;
-    font-size: 92px;
-    line-height: 1.05;
+    font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+    font-weight: 800;
+    font-size: 76px;
     letter-spacing: -0.02em;
-    color: var(--ink);
+    color: #FFFFFF;
+    line-height: 1.05;
   }
 
-  #hero-title .t-main em {
-    font-style: italic;
-  }
-
-  #hero-title .t-sub {
-    margin-top: 18px;
-    font-family: "Instrument Serif", Georgia, serif;
-    font-style: italic;
-    font-size: 36px;
-    color: var(--muted);
-  }
-
-  /* Subtle pinned header shown once title lifts */
-  #top-header {
+  /* Centered math stage */
+  .eq-stage {
     position: absolute;
-    left: 0;
-    top: 44px;
-    width: 840px;
-    text-align: center;
-    opacity: 0;
-  }
-
-  #top-header .h-text {
-    font-family: "Instrument Serif", Georgia, serif;
-    font-size: 46px;
-    color: var(--ink);
-    letter-spacing: -0.01em;
-  }
-
-  #top-header .h-rule {
-    width: 140px;
-    height: 1px;
-    background: var(--rule);
-    margin: 14px auto 0;
-  }
-
-  /* Proof Stack (calm generous spacing, zero boxes/cards) */
-  #proof-stack {
-    position: absolute;
-    left: 0;
-    top: 148px;
-    width: 840px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 40px;
-  }
-
-  .step-row {
-    position: relative;
-    width: 840px;
+    left: 540px;
+    top: 970px;
+    width: 980px;
+    transform: translate(-50%, -50%);
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 18px;
-    opacity: 0;
-    transform: translateY(10px);
-  }
-
-  .step-num {
-    position: absolute;
-    left: 16px;
-    font-family: "Instrument Serif", Georgia, serif;
-    font-style: italic;
-    font-size: 30px;
-    color: rgba(161, 161, 170, 0.65);
-  }
-
-  .step-math {
-    font-size: 48px;
-    line-height: 1.25;
-    color: var(--ink);
     text-align: center;
-  }
-
-  .step-math.small {
-    font-size: 40px;
-  }
-
-  .step-guard {
-    font-size: 28px;
-    color: var(--muted);
-    margin-left: 10px;
-  }
-
-  .sub-line {
-    margin-top: 12px;
+    color: #FFFFFF;
     opacity: 0;
-    transform: translateY(8px);
+    will-change: transform, opacity;
   }
 
-  /* Diagonal Amber cancel strokes overlaid cleanly on Step 4 */
-  #cancel-svg {
+  .eq-stage mjx-container {
+    margin: 0 !important;
+    color: #FFFFFF !important;
+    display: inline-block !important;
+  }
+
+  .eq-left {
+    justify-content: flex-start;
+    text-align: left;
+    padding-left: 28px;
+  }
+
+  /* Sizes matching reference readability on 1080x1920 */
+  .s-hero { font-size: 132px; }
+  .s-xl   { font-size: 112px; }
+  .s-lg   { font-size: 84px; }
+  .s-md   { font-size: 62px; }
+  .s-sm   { font-size: 50px; }
+  .s-xs   { font-size: 42px; }
+  .s-wall { font-size: 38px; line-height: 1.55; }
+
+  /* Thin white QED box drawn clockwise around final 0 = 1 */
+  #qed-box {
     position: absolute;
-    left: 0;
-    top: -12px;
-    width: 840px;
-    height: 140px;
+    left: 215px;
+    top: 845px;
+    width: 650px;
+    height: 250px;
     pointer-events: none;
-  }
-
-  /* Step 5: Illegal conclusion inline */
-  #result-inline {
-    font-size: 62px;
-    color: var(--red);
-    opacity: 0;
-    transform: translateY(10px);
-  }
-
-  /* Final Payoff Centerpiece */
-  #final-payoff {
-    position: absolute;
-    left: 0;
-    top: 320px;
-    width: 840px;
-    text-align: center;
-    opacity: 0;
-    transform: translateY(12px);
-  }
-
-  #final-payoff .f-eq {
-    font-size: 108px;
-    color: var(--red);
-    line-height: 1.1;
-  }
-
-  #final-payoff .f-prompt {
-    margin-top: 28px;
-    font-family: "Instrument Serif", Georgia, serif;
-    font-style: italic;
-    font-size: 48px;
-    color: var(--ink);
-    letter-spacing: -0.01em;
-  }
-
-  #final-payoff .f-sub {
-    margin-top: 14px;
-    font-family: "Instrument Serif", Georgia, serif;
-    font-size: 30px;
-    color: var(--muted);
-  }
-
-  mjx-container svg {
-    display: inline-block;
-    vertical-align: middle;
   }
 </style>
 </head>
@@ -269,70 +132,76 @@ window.MathJax = {
   <!-- Bundled background music: Gymnopedie No. 1 by Kevin MacLeod (CC BY 4.0), trimmed to 30s at -14 LUFS -->
   <audio id="bgm" src="assets/bgm.mp3" preload="auto" data-start="0" data-duration="30"></audio>
 
-  <div id="safe-zone">
-    <div id="brand-tag">StaticCast</div>
+  <div id="title">Proof that 0 = 1</div>
 
-    <!-- Opening Hook (visible immediately at Frame 0.00s) -->
-    <div id="hero-title">
-      <div class="t-main"><em>Proof that</em> 0 = 1</div>
-      <div class="t-sub">no tricks. just calculus.</div>
-    </div>
+  <!-- 0.00s: Frame 0 exact start: 0 = 1 -->
+  <div id="f0" class="eq-stage s-hero" style="opacity: 1;">$$0 = 1$$</div>
 
-    <!-- Pinned Header -->
-    <div id="top-header">
-      <div class="h-text"><em>Proof that</em> 0 = 1</div>
-      <div class="h-rule"></div>
-    </div>
+  <!-- 1.00s: 0 -->
+  <div id="f1" class="eq-stage s-hero">$$0$$</div>
 
-    <!-- Calm Fading Proof Stack -->
-    <div id="proof-stack">
-      <!-- Step 1: Start integral with quiet x != 0 guard -->
-      <div class="step-row" id="step-1">
-        <span class="step-num">1</span>
-        <span class="step-math">$$\int \dfrac{1}{x}\,dx$$</span>
-        <span class="step-guard">$(x \neq 0)$</span>
-      </div>
+  <!-- 1.90s: 1 - 1 -->
+  <div id="f2" class="eq-stage s-xl">$$1 - 1$$</div>
 
-      <!-- Step 2: Choose u and dv -->
-      <div class="step-row" id="step-2" style="flex-direction: column; gap: 8px;">
-        <span class="step-num" style="top: 14px;">2</span>
-        <span class="step-math small">$${\color{#FBBF24}u} = \dfrac{1}{x}, \qquad {\color{#FBBF24}dv} = dx$$</span>
-        <span class="step-math small sub-line" id="step-2b">$${\color{#FBBF24}du} = -\dfrac{1}{x^2}\,dx, \qquad {\color{#FBBF24}v} = x$$</span>
-      </div>
+  <!-- 2.90s: ∫ e^{-x} dx - i^4 -->
+  <div id="f3" class="eq-stage s-lg">$$\int_0^\infty e^{-x}\,dx - i^4$$</div>
 
-      <!-- Step 3: Integration by parts -->
-      <div class="step-row" id="step-3" style="flex-direction: column; gap: 10px;">
-        <span class="step-num" style="top: 12px;">3</span>
-        <span class="step-math small" style="color: #A1A1AA;">$$\int u\,dv = uv - \int v\,du$$</span>
-        <span class="step-math small sub-line" id="step-3b">$$\int \dfrac{1}{x}\,dx = \left(\dfrac{1}{x}\right)\!(x) - \int x\!\left(-\dfrac{1}{x^2}\right)dx$$</span>
-      </div>
+  <!-- 4.00s: ∫ x e^{-x} dx - Stirling -->
+  <div id="f4" class="eq-stage s-sm eq-left">$$\begin{aligned}&\int_0^\infty x\,e^{-x}\,dx \\ &- \lim_{m\to\infty}\frac{m!}{\sqrt{2\pi m}}\cdot e^m m^{-m}\end{aligned}$$</div>
 
-      <!-- Step 4: Simplify + Diagonal Cancel Lines -->
-      <div class="step-row" id="step-4">
-        <span class="step-num">4</span>
-        <span class="step-math">$$\int \dfrac{1}{x}\,dx \;=\; 1 \;+\; \int \dfrac{1}{x}\,dx$$</span>
-        <svg id="cancel-svg" viewBox="0 0 840 140" xmlns="http://www.w3.org/2000/svg">
-          <line id="cancel-l" x1="158" y1="112" x2="296" y2="28" stroke="#FBBF24" stroke-width="3.5" stroke-linecap="round"
-                stroke-dasharray="165" stroke-dashoffset="165" />
-          <line id="cancel-r" x1="542" y1="112" x2="680" y2="28" stroke="#FBBF24" stroke-width="3.5" stroke-linecap="round"
-                stroke-dasharray="165" stroke-dashoffset="165" />
-        </svg>
-      </div>
+  <!-- 5.40s: Add true 0 identity (Gaussian/π - 1 = 0) -->
+  <div id="f5" class="eq-stage s-xs eq-left">$$\begin{aligned}&\int_0^\infty x\,e^{-x}\,dx \\ &+ \frac{1}{\pi}\int_{-\infty}^\infty e^{-t^2}\,dt \cdot \int_{-\infty}^\infty e^{-u^2}\,du - 1 \\ &- \lim_{m\to\infty}\frac{m!}{\sqrt{2\pi m}}\cdot e^m m^{-m}\end{aligned}$$</div>
 
-      <!-- Step 5: Illegal Conclusion -->
-      <div class="step-row" id="step-5">
-        <span class="step-num">5</span>
-        <span id="result-inline">$$0 = 1$$</span>
-      </div>
-    </div>
+  <!-- 6.80s: m! -> Gamma integral -->
+  <div id="f6" class="eq-stage s-xs eq-left">$$\begin{aligned}&\int_0^\infty x\,e^{-x}\,dx \\ &+ \frac{1}{\pi}\int_{-\infty}^\infty e^{-t^2}\,dt \cdot \int_{-\infty}^\infty e^{-u^2}\,du - 1 \\ &- \lim_{m\to\infty}\frac{\int_0^\infty s^m e^{-s}\,ds}{\sqrt{2\pi m}}\cdot e^m m^{-m}\end{aligned}$$</div>
 
-    <!-- Final Centerpiece Payoff & Comment Bait -->
-    <div id="final-payoff">
-      <div class="f-eq">$$0 = 1$$</div>
-      <div class="f-prompt">One step is illegal. Find it.</div>
-      <div class="f-sub">Comment the step number below.</div>
-    </div>
-  </div>
+  <!-- 8.20s: e -> limit definition -->
+  <div id="f7" class="eq-stage s-xs eq-left">$$\begin{aligned}&\int_0^\infty x\left(\lim_{q\to\infty}\left(1+\frac{1}{q}\right)^q\right)^{-x} dx \\ &+ \frac{1}{\pi}\int_{-\infty}^\infty e^{-t^2}\,dt \cdot \int_{-\infty}^\infty e^{-u^2}\,du - 1 \\ &- \lim_{m\to\infty}\frac{\int_0^\infty s^m e^{-s}\,ds}{\sqrt{2\pi m}}\cdot e^m m^{-m}\end{aligned}$$</div>
+
+  <!-- 9.60s: π -> Leibniz series -->
+  <div id="f8" class="eq-stage s-wall eq-left">$$\begin{aligned}&\int_0^\infty x\left(\lim_{q\to\infty}\left(1+\frac{1}{q}\right)^q\right)^{-x} dx \\ &+ \frac{1}{\pi}\int_{-\infty}^\infty e^{-t^2}\,dt \cdot \int_{-\infty}^\infty e^{-u^2}\,du - 1 \\ &- \lim_{m\to\infty}\frac{\int_0^\infty s^m e^{-s}\,ds}{\sqrt{2\left(4\sum_{j=0}^\infty\frac{(-1)^j}{2j+1}\right)m}}\cdot e^m m^{-m}\end{aligned}$$</div>
+
+  <!-- 11.00s: THE HIDDEN SWAP (x -> x² so ∫_0^∞ x² e^{-x} dx = 2! = 2!) -->
+  <div id="f9" class="eq-stage s-wall eq-left">$$\begin{aligned}&\int_0^\infty x^2\left(\lim_{q\to\infty}\left(1+\frac{1}{q}\right)^q\right)^{-x} dx \\ &+ \frac{1}{\pi}\int_{-\infty}^\infty e^{-t^2}\,dt \cdot \int_{-\infty}^\infty e^{-u^2}\,du - 1 \\ &- \lim_{m\to\infty}\frac{\int_0^\infty s^m e^{-s}\,ds}{\sqrt{2\left(4\sum_{j=0}^\infty\frac{(-1)^j}{2j+1}\right)m}}\cdot e^m m^{-m}\end{aligned}$$</div>
+
+  <!-- 12.40s: e -> series -->
+  <div id="f10" class="eq-stage s-wall eq-left">$$\begin{aligned}&\int_0^\infty x^2\left(\lim_{q\to\infty}\left(1+\frac{1}{q}\right)^q\right)^{-x} dx \\ &+ \frac{1}{\pi}\int_{-\infty}^\infty e^{-t^2}\,dt \cdot \int_{-\infty}^\infty e^{-u^2}\,du - 1 \\ &- \lim_{m\to\infty}\frac{\int_0^\infty s^m e^{-s}\,ds}{\sqrt{2\left(4\sum_{j=0}^\infty\frac{(-1)^j}{2j+1}\right)m}}\cdot\left(\sum_{r=0}^\infty\frac{1}{r!}\right)^m m^{-m}\end{aligned}$$</div>
+
+  <!-- 13.80s: (-1)^j -> cos(jπ) -->
+  <div id="f11" class="eq-stage s-wall eq-left">$$\begin{aligned}&\int_0^\infty x^2\left(\lim_{q\to\infty}\left(1+\frac{1}{q}\right)^q\right)^{-x} dx \\ &+ \frac{1}{\pi}\int_{-\infty}^\infty e^{-t^2}\,dt \cdot \int_{-\infty}^\infty e^{-u^2}\,du - 1 \\ &- \lim_{m\to\infty}\frac{\int_0^\infty s^m e^{-s}\,ds}{\sqrt{2\left(4\sum_{j=0}^\infty\frac{\cos j\pi}{2j+1}\right)m}}\cdot\left(\sum_{r=0}^\infty\frac{1}{r!}\right)^m m^{-m}\end{aligned}$$</div>
+
+  <!-- 15.10s: 2 -> 1.9̄ -->
+  <div id="f12" class="eq-stage s-wall eq-left">$$\begin{aligned}&\int_0^\infty x^2\left(\lim_{q\to\infty}\left(1+\frac{1}{q}\right)^q\right)^{-x} dx \\ &+ \frac{1}{\pi}\int_{-\infty}^\infty e^{-t^2}\,dt \cdot \int_{-\infty}^\infty e^{-u^2}\,du - 1 \\ &- \lim_{m\to\infty}\frac{\int_0^\infty s^m e^{-s}\,ds}{\sqrt{1.\overline{9}\left(4\sum_{j=0}^\infty\frac{\cos j\pi}{2j+1}\right)m}}\cdot\left(\sum_{r=0}^\infty\frac{1}{r!}\right)^m m^{-m}\end{aligned}$$</div>
+
+  <!-- 16.40s: r! -> Γ(r+1) -->
+  <div id="f13" class="eq-stage s-wall eq-left">$$\begin{aligned}&\int_0^\infty x^2\left(\lim_{q\to\infty}\left(1+\frac{1}{q}\right)^q\right)^{-x} dx \\ &+ \frac{1}{\pi}\int_{-\infty}^\infty e^{-t^2}\,dt \cdot \int_{-\infty}^\infty e^{-u^2}\,du - 1 \\ &- \lim_{m\to\infty}\frac{\int_0^\infty s^m e^{-s}\,ds}{\sqrt{1.\overline{9}\left(4\sum_{j=0}^\infty\frac{\cos j\pi}{2j+1}\right)m}}\cdot\left(\sum_{r=0}^\infty\frac{1}{\Gamma(r+1)}\right)^m m^{-m}\end{aligned}$$</div>
+
+  <!-- 17.70s: 1 -> rotation matrix determinant -->
+  <div id="f14" class="eq-stage s-wall eq-left">$$\begin{aligned}&\int_0^\infty x^2\left(\lim_{q\to\infty}\left(1+\frac{1}{q}\right)^q\right)^{-x} dx \\ &+ \frac{1}{\pi}\int_{-\infty}^\infty e^{-t^2}\,dt \cdot \int_{-\infty}^\infty e^{-u^2}\,du \\ &- \det\begin{pmatrix}\cos\theta & -\sin\theta\\\sin\theta & \cos\theta\end{pmatrix} \\ &- \lim_{m\to\infty}\frac{\int_0^\infty s^m e^{-s}\,ds}{\sqrt{1.\overline{9}\left(4\sum_{j=0}^\infty\frac{\cos j\pi}{2j+1}\right)m}}\cdot\left(\sum_{r=0}^\infty\frac{1}{\Gamma(r+1)}\right)^m m^{-m}\end{aligned}$$</div>
+
+  <!-- 19.00s: 1/q -> 0!/q -->
+  <div id="f15" class="eq-stage s-wall eq-left">$$\begin{aligned}&\int_0^\infty x^2\left(\lim_{q\to\infty}\left(1+\frac{0!}{q}\right)^q\right)^{-x} dx \\ &+ \frac{1}{\pi}\int_{-\infty}^\infty e^{-t^2}\,dt \cdot \int_{-\infty}^\infty e^{-u^2}\,du \\ &- \det\begin{pmatrix}\cos\theta & -\sin\theta\\\sin\theta & \cos\theta\end{pmatrix} \\ &- \lim_{m\to\infty}\frac{\int_0^\infty s^m e^{-s}\,ds}{\sqrt{1.\overline{9}\left(4\sum_{j=0}^\infty\frac{\cos j\pi}{2j+1}\right)m}}\cdot\left(\sum_{r=0}^\infty\frac{1}{\Gamma(r+1)}\right)^m m^{-m}\end{aligned}$$</div>
+
+  <!-- 20.30s: 1 -> -e^{iπ} (Peak wall!) -->
+  <div id="f16" class="eq-stage s-wall eq-left">$$\begin{aligned}&\int_0^\infty x^2\left(\lim_{q\to\infty}\left(-e^{i\pi}+\frac{0!}{q}\right)^q\right)^{-x} dx \\ &+ \frac{1}{\pi}\int_{-\infty}^\infty e^{-t^2}\,dt \cdot \int_{-\infty}^\infty e^{-u^2}\,du \\ &- \det\begin{pmatrix}\cos\theta & -\sin\theta\\\sin\theta & \cos\theta\end{pmatrix} \\ &- \lim_{m\to\infty}\frac{\int_0^\infty s^m e^{-s}\,ds}{\sqrt{1.\overline{9}\left(4\sum_{j=0}^\infty\frac{\cos j\pi}{2j+1}\right)m}}\cdot\left(\sum_{r=0}^\infty\frac{1}{\Gamma(r+1)}\right)^m m^{-m}\end{aligned}$$</div>
+
+  <!-- 21.70s: Rapid collapse #1 -->
+  <div id="f17" class="eq-stage s-sm eq-left">$$\begin{aligned}&\int_0^\infty x^2 e^{-x}\,dx + 0 \\ &- \lim_{m\to\infty}\frac{m!}{\sqrt{2\pi m}}\cdot e^m m^{-m}\end{aligned}$$</div>
+
+  <!-- 23.00s: Rapid collapse #2 -->
+  <div id="f18" class="eq-stage s-lg">$$2 + 0 - 1$$</div>
+
+  <!-- 24.20s: Rapid collapse #3 -->
+  <div id="f19" class="eq-stage s-xl">$$2 - 1$$</div>
+
+  <!-- 25.50s: Final boxed 0 = 1 -->
+  <div id="f20" class="eq-stage s-hero">$$0 = 1$$</div>
+
+  <!-- Clockwise drawn thin white rectangle box (exact match to 1000535505.mp4 00:28-00:29) -->
+  <svg id="qed-box" viewBox="0 0 650 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect id="qed-rect" x="3" y="3" width="644" height="244" stroke="#FFFFFF" stroke-width="4.5"
+          stroke-dasharray="1780" stroke-dashoffset="1780" />
+  </svg>
 </div>
 
 <script>
@@ -344,57 +213,66 @@ window.MathJax = {
     ]);
   }
 
+  // Exact overlapping ghost morph from reference video
+  function morph(tl, outId, inId, at, dur) {
+    var d = dur || 0.78;
+    tl.to(outId, {
+      opacity: 0,
+      scale: 0.965,
+      duration: d * 0.78,
+      ease: "power2.inOut"
+    }, at);
+    tl.fromTo(inId,
+      { opacity: 0, scale: 1.035 },
+      { opacity: 1, scale: 1, duration: d, ease: "power2.out" },
+      at + d * 0.12
+    );
+  }
+
   async function initComposition() {
     if (document.fonts && document.fonts.load) {
       await withTimeout(
-        Promise.all([
-          document.fonts.load('400 92px "Instrument Serif"', "Proof that 0 = 1 One step is illegal."),
-          document.fonts.load('italic 400 48px "Instrument Serif"', "no tricks. just calculus. Find it.")
-        ]),
-        4000
+        document.fonts.load('800 76px "Inter"', "Proof that 0 = 1"),
+        3500
       );
     }
 
     if (window.MathJax && window.MathJax.typesetPromise) {
-      await withTimeout(window.MathJax.typesetPromise(), 8000);
+      await withTimeout(window.MathJax.typesetPromise(), 9000);
     }
 
-    const FADE = "power2.out";
     const tl = gsap.timeline({ paused: true });
 
-    // Beat 1: Opening Title (0.0 - 3.2s) — Frame 0 crisp & readable
-    tl.to("#hero-title", { opacity: 0, y: -24, duration: 0.6, ease: "power2.inOut" }, 2.35);
-    tl.to("#top-header", { opacity: 1, duration: 0.6, ease: FADE }, 2.75);
+    // 0.00s: Frame 0 immediately shows "0 = 1" under pinned "Proof that 0 = 1"
+    morph(tl, "#f0", "#f1", 0.95, 0.72);
+    morph(tl, "#f1", "#f2", 1.90, 0.72);
+    morph(tl, "#f2", "#f3", 2.90, 0.80);
+    morph(tl, "#f3", "#f4", 4.00, 0.85);
+    morph(tl, "#f4", "#f5", 5.40, 0.85);
+    morph(tl, "#f5", "#f6", 6.80, 0.80);
+    morph(tl, "#f6", "#f7", 8.20, 0.80);
+    morph(tl, "#f7", "#f8", 9.60, 0.80);
+    morph(tl, "#f8", "#f9", 11.00, 0.82);   // Hidden swap: x -> x² (= 2!)
+    morph(tl, "#f9", "#f10", 12.40, 0.80);
+    morph(tl, "#f10", "#f11", 13.80, 0.80);
+    morph(tl, "#f11", "#f12", 15.10, 0.76);
+    morph(tl, "#f12", "#f13", 16.40, 0.76);
+    morph(tl, "#f13", "#f14", 17.70, 0.78);
+    morph(tl, "#f14", "#f15", 19.00, 0.78);
+    morph(tl, "#f15", "#f16", 20.30, 0.80);
 
-    // Beat 2: Step 1 (3.2 - 6.0s)
-    tl.to("#step-1", { opacity: 1, y: 0, duration: 0.75, ease: FADE }, 3.2);
+    // Rapid collapse backwards!
+    morph(tl, "#f16", "#f17", 21.70, 0.80);
+    morph(tl, "#f17", "#f18", 23.00, 0.72);
+    morph(tl, "#f18", "#f19", 24.20, 0.70);
+    morph(tl, "#f19", "#f20", 25.50, 0.78);
 
-    // Beat 3: Step 2 — Choose u and dv (6.0 - 10.5s)
-    tl.to("#step-1", { opacity: 0.42, duration: 0.55, ease: FADE }, 5.9);
-    tl.to("#step-2", { opacity: 1, y: 0, duration: 0.75, ease: FADE }, 6.1);
-    tl.to("#step-2b", { opacity: 1, y: 0, duration: 0.75, ease: FADE }, 8.0);
-
-    // Beat 4: Step 3 — Integration by parts (10.5 - 15.5s)
-    tl.to(["#step-1", "#step-2"], { opacity: 0.36, duration: 0.55, ease: FADE }, 10.35);
-    tl.to("#step-3", { opacity: 1, y: 0, duration: 0.75, ease: FADE }, 10.55);
-    tl.to("#step-3b", { opacity: 1, y: 0, duration: 0.75, ease: FADE }, 12.6);
-
-    // Beat 5: Step 4 — Simplify (15.5 - 20.5s)
-    tl.to(["#step-1", "#step-2", "#step-3"], { opacity: 0.32, duration: 0.55, ease: FADE }, 15.35);
-    tl.to("#step-4", { opacity: 1, y: 0, duration: 0.75, ease: FADE }, 15.6);
-
-    // Beat 6: The Illegal Cancel (20.5 - 24.5s)
-    tl.to(["#cancel-l", "#cancel-r"], { strokeDashoffset: 0, duration: 0.85, ease: "power2.inOut" }, 20.5);
-    tl.to("#step-5", { opacity: 1, y: 0, duration: 0.1 }, 21.75);
-    tl.to("#result-inline", { opacity: 1, y: 0, duration: 0.8, ease: FADE }, 21.8);
-
-    // Beat 7: Clear & Final Payoff + Comment Bait (24.5 - 30.0s)
-    tl.to(["#top-header", "#proof-stack"], { opacity: 0, duration: 0.6, ease: "power2.inOut" }, 24.4);
-    tl.to("#final-payoff", { opacity: 1, y: 0, duration: 0.85, ease: FADE }, 25.0);
-
-    // Seamless calm fade back into Frame 0.00s for infinite loop
-    tl.to("#final-payoff", { opacity: 0, y: -10, duration: 0.55, ease: "power2.in" }, 28.65);
-    tl.fromTo("#hero-title", { opacity: 0, y: 0 }, { opacity: 1, y: 0, duration: 0.65, ease: FADE }, 29.25);
+    // Thin white rectangle draws clockwise around 0 = 1 (exact reference finale!)
+    tl.to("#qed-rect", {
+      strokeDashoffset: 0,
+      duration: 1.85,
+      ease: "power2.inOut"
+    }, 26.70);
 
     window.__timelines = window.__timelines || {};
     window.__timelines.math04 = tl;
