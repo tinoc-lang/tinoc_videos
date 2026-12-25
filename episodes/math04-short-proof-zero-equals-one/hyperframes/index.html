@@ -6,7 +6,7 @@
 <title>Proof that 0 = 1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@700;800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@800&display=swap" rel="stylesheet" />
 
 <script>
 // Prevent MathJax v4 from fetching extensions or speech workers from HyperFrames' localhost server
@@ -64,65 +64,100 @@ window.MathJax = {
     overflow: hidden;
   }
 
-  /* Pinned bold white sans-serif title — exact match to reference (0.00s -> 30.00s) */
+  /* Pinned bold white title — matched in scale & weight to 1000535505.mp4 */
   #title {
     position: absolute;
-    top: 225px;
+    top: 205px;
     left: 0;
     width: 1080px;
     text-align: center;
     font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
     font-weight: 800;
-    font-size: 76px;
-    letter-spacing: -0.02em;
+    font-size: 92px;
+    letter-spacing: -0.03em;
     color: #FFFFFF;
     line-height: 1.05;
   }
 
-  /* Centered math stage */
-  .eq-stage {
+  /* Centered hero equation layers (opening, split, collapse, final 0 = 1) */
+  .hero-eq {
     position: absolute;
     left: 540px;
-    top: 970px;
+    top: 960px;
     width: 980px;
     transform: translate(-50%, -50%);
     display: flex;
     align-items: center;
     justify-content: center;
-    text-align: center;
     color: #FFFFFF;
     opacity: 0;
     will-change: transform, opacity;
   }
 
-  .eq-stage mjx-container {
+  .hero-eq mjx-container,
+  .slot-layer mjx-container {
     margin: 0 !important;
     color: #FFFFFF !important;
     display: inline-block !important;
   }
 
-  .eq-left {
-    justify-content: flex-start;
-    text-align: left;
-    padding-left: 28px;
+  /* Monumental 6-row vertical stack filling ~62% of screen height (y: 360px -> 1560px) */
+  #wall {
+    position: absolute;
+    left: 54px;
+    top: 375px;
+    width: 972px;
+    height: 1185px;
+    opacity: 0;
+    will-change: transform, opacity;
   }
 
-  /* Sizes matching reference readability on 1080x1920 */
-  .s-hero { font-size: 132px; }
-  .s-xl   { font-size: 112px; }
-  .s-lg   { font-size: 84px; }
-  .s-md   { font-size: 62px; }
-  .s-sm   { font-size: 50px; }
-  .s-xs   { font-size: 42px; }
-  .s-wall { font-size: 38px; line-height: 1.55; }
+  /* Each row is an independent horizontal lane so UNCHANGED rows NEVER dim or shimmer! */
+  .row {
+    position: absolute;
+    left: 0;
+    width: 972px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    will-change: transform, opacity;
+  }
 
-  /* Thin white QED box drawn clockwise around final 0 = 1 */
+  .row.indent {
+    padding-left: 36px;
+  }
+
+  .slot-layer {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    color: #FFFFFF;
+    opacity: 0;
+    white-space: nowrap;
+    will-change: transform, opacity;
+  }
+
+  /* Exact monumental sizes for 1080x1920 Shorts readability */
+  .sz-hero { font-size: 158px; }
+  .sz-xl   { font-size: 128px; }
+  .sz-lg   { font-size: 92px; }
+  .sz-r1   { font-size: 48px; }
+  .sz-r2   { font-size: 44px; }
+  .sz-r3   { font-size: 46px; }
+  .sz-r4   { font-size: 48px; }
+  .sz-r5   { font-size: 50px; }
+
+  /* Crisp thin white QED box drawn clockwise around final 0 = 1 */
   #qed-box {
     position: absolute;
-    left: 215px;
-    top: 845px;
-    width: 650px;
-    height: 250px;
+    left: 165px;
+    top: 822px;
+    width: 750px;
+    height: 276px;
     pointer-events: none;
   }
 </style>
@@ -132,75 +167,68 @@ window.MathJax = {
   <!-- Bundled background music: Gymnopedie No. 1 by Kevin MacLeod (CC BY 4.0), trimmed to 30s at -14 LUFS -->
   <audio id="bgm" src="assets/bgm.mp3" preload="auto" data-start="0" data-duration="30"></audio>
 
+  <!-- Pinned bold white title: Frame 0.00s -> 30.00s -->
   <div id="title">Proof that 0 = 1</div>
 
-  <!-- 0.00s: Frame 0 exact start: 0 = 1 -->
-  <div id="f0" class="eq-stage s-hero" style="opacity: 1;">$$0 = 1$$</div>
+  <!-- HERO PHASE (0.00s -> 2.65s) -->
+  <div id="h-01" class="hero-eq sz-hero" style="opacity: 1;">$$0 = 1$$</div>
+  <div id="h-0"  class="hero-eq sz-hero">$$0$$</div>
+  <div id="h-11" class="hero-eq sz-xl">$$1 - 1$$</div>
 
-  <!-- 1.00s: 0 -->
-  <div id="f1" class="eq-stage s-hero">$$0$$</div>
+  <!-- MONUMENTAL 5-ROW SURGICAL MORPH WALL (2.65s -> 22.80s) -->
+  <!-- Unchanged rows stay 100% solid pure #FFFFFF while only the active row morphs! -->
+  <div id="wall">
+    <!-- ROW 1: Term A (= 1, then sneakily x -> x² = 2!) -->
+    <div id="row-1" class="row" style="top: 430px; height: 220px;">
+      <div id="r1-a" class="slot-layer sz-r1">$$\int_0^\infty e^{-x}\,dx$$</div>
+      <div id="r1-b" class="slot-layer sz-r1">$$\int_0^\infty x\,e^{-x}\,dx$$</div>
+      <div id="r1-c" class="slot-layer sz-r1">$$\int_0^\infty x\!\left(\lim_{q\to\infty}\left(1+\frac{1}{q}\right)^{\!q}\right)^{\!-x}\!dx$$</div>
+      <!-- THE HIDDEN SWAP: x -> x² (since 1! = 1 and 2! = 2!) -->
+      <div id="r1-d" class="slot-layer sz-r1">$$\int_0^\infty x^2\!\left(\lim_{q\to\infty}\left(1+\frac{1}{q}\right)^{\!q}\right)^{\!-x}\!dx$$</div>
+      <div id="r1-e" class="slot-layer sz-r1">$$\int_0^\infty x^2\!\left(\lim_{q\to\infty}\left(1+\frac{0!}{q}\right)^{\!q}\right)^{\!-x}\!dx$$</div>
+      <div id="r1-f" class="slot-layer sz-r1">$$\int_0^\infty x^2\!\left(\lim_{q\to\infty}\left(-e^{i\pi}+\frac{0!}{q}\right)^{\!q}\right)^{\!-x}\!dx$$</div>
+    </div>
 
-  <!-- 1.90s: 1 - 1 -->
-  <div id="f2" class="eq-stage s-xl">$$1 - 1$$</div>
+    <!-- ROW 2: Term C part 1 (Gaussian product / π - 1 = 0) -->
+    <div id="row-2" class="row indent" style="top: 295px; height: 210px; opacity: 0;">
+      <div id="r2-a" class="slot-layer sz-r2">$$+\;\frac{1}{\pi}\int_{-\infty}^\infty e^{-t^2}\,dt$$</div>
+      <div id="r2-b" class="slot-layer sz-r2">$$+\;\frac{1}{\pi}\int_{-\infty}^\infty\!\left(\sum_{p=0}^\infty\frac{(-1)^p}{p!}\right)^{\!t^2}\!dt$$</div>
+      <div id="r2-c" class="slot-layer sz-r2">$$+\;\left(2\int_0^\infty\frac{\sin x}{x}\,dx\right)^{\!-1}\!\int_{-\infty}^\infty\!\left(\sum_{p=0}^\infty\frac{(-1)^p}{p!}\right)^{\!t^2}\!dt$$</div>
+    </div>
 
-  <!-- 2.90s: ∫ e^{-x} dx - i^4 -->
-  <div id="f3" class="eq-stage s-lg">$$\int_0^\infty e^{-x}\,dx - i^4$$</div>
+    <!-- ROW 3: Term C part 2 -->
+    <div id="row-3" class="row indent" style="top: 505px; height: 205px; opacity: 0;">
+      <div id="r3-a" class="slot-layer sz-r3">$$\cdot\int_{-\infty}^\infty e^{-u^2}\,du \;-\; 1$$</div>
+      <div id="r3-b" class="slot-layer sz-r3">$$\cdot\int_{-\infty}^\infty e^{-u^2}\,du \;-\; \det\!\begin{pmatrix}\cos\theta & -\sin\theta\\ \sin\theta & \cos\theta\end{pmatrix}$$</div>
+    </div>
 
-  <!-- 4.00s: ∫ x e^{-x} dx - Stirling -->
-  <div id="f4" class="eq-stage s-sm eq-left">$$\begin{aligned}&\int_0^\infty x\,e^{-x}\,dx \\ &- \lim_{m\to\infty}\frac{m!}{\sqrt{2\pi m}}\cdot e^m m^{-m}\end{aligned}$$</div>
+    <!-- ROW 4: Term B part 1 (= -1, Stirling numerator & denominator, 100% TRUE!) -->
+    <div id="row-4" class="row" style="top: 725px; height: 270px;">
+      <div id="r4-a" class="slot-layer sz-r4">$$-\;i^4$$</div>
+      <div id="r4-b" class="slot-layer sz-r4">$$-\;\lim_{m\to\infty}\frac{m!}{\sqrt{2\pi m}}$$</div>
+      <div id="r4-c" class="slot-layer sz-r4">$$-\;\lim_{m\to\infty}\frac{\int_0^\infty s^m e^{-s}\,ds}{\sqrt{2\pi m}}$$</div>
+      <div id="r4-d" class="slot-layer sz-r4">$$-\;\lim_{m\to\infty}\frac{\int_0^\infty s^m e^{-s}\,ds}{\sqrt{2\!\left(4\sum_{j=0}^\infty\frac{(-1)^j}{2j+1}\right)\!m}}$$</div>
+      <div id="r4-e" class="slot-layer sz-r4">$$-\;\lim_{m\to\infty}\frac{\int_0^\infty s^m e^{-s}\,ds}{\sqrt{2\!\left(4\sum_{j=0}^\infty\frac{\cos j\pi}{2j+1}\right)\!m}}$$</div>
+      <div id="r4-f" class="slot-layer sz-r4">$$-\;\lim_{m\to\infty}\frac{\int_0^\infty s^m e^{-s}\,ds}{\sqrt{1.\overline{9}\!\left(4\sum_{j=0}^\infty\frac{\cos j\pi}{2j+1}\right)\!m}}$$</div>
+    </div>
 
-  <!-- 5.40s: Add true 0 identity (Gaussian/π - 1 = 0) -->
-  <div id="f5" class="eq-stage s-xs eq-left">$$\begin{aligned}&\int_0^\infty x\,e^{-x}\,dx \\ &+ \frac{1}{\pi}\int_{-\infty}^\infty e^{-t^2}\,dt \cdot \int_{-\infty}^\infty e^{-u^2}\,du - 1 \\ &- \lim_{m\to\infty}\frac{m!}{\sqrt{2\pi m}}\cdot e^m m^{-m}\end{aligned}$$</div>
+    <!-- ROW 5: Term B part 2 (e^m * m^-m, 100% TRUE!) -->
+    <div id="row-5" class="row indent" style="top: 995px; height: 185px; opacity: 0;">
+      <div id="r5-a" class="slot-layer sz-r5">$$\cdot\;e^m\,m^{-m}$$</div>
+      <div id="r5-b" class="slot-layer sz-r5">$$\cdot\left(\sum_{r=0}^\infty\frac{1}{r!}\right)^{\!m}m^{-m}$$</div>
+      <div id="r5-c" class="slot-layer sz-r5">$$\cdot\left(\sum_{r=0}^\infty\frac{1}{\Gamma(r+1)}\right)^{\!m}m^{-m}$$</div>
+    </div>
+  </div>
 
-  <!-- 6.80s: m! -> Gamma integral -->
-  <div id="f6" class="eq-stage s-xs eq-left">$$\begin{aligned}&\int_0^\infty x\,e^{-x}\,dx \\ &+ \frac{1}{\pi}\int_{-\infty}^\infty e^{-t^2}\,dt \cdot \int_{-\infty}^\infty e^{-u^2}\,du - 1 \\ &- \lim_{m\to\infty}\frac{\int_0^\infty s^m e^{-s}\,ds}{\sqrt{2\pi m}}\cdot e^m m^{-m}\end{aligned}$$</div>
+  <!-- RAPID COLLAPSE PHASE (22.60s -> 30.00s) -->
+  <div id="c-1"   class="hero-eq sz-lg">$$2 + 0 - 1$$</div>
+  <div id="c-2"   class="hero-eq sz-xl">$$2 - 1$$</div>
+  <div id="c-end" class="hero-eq sz-hero">$$0 = 1$$</div>
 
-  <!-- 8.20s: e -> limit definition -->
-  <div id="f7" class="eq-stage s-xs eq-left">$$\begin{aligned}&\int_0^\infty x\left(\lim_{q\to\infty}\left(1+\frac{1}{q}\right)^q\right)^{-x} dx \\ &+ \frac{1}{\pi}\int_{-\infty}^\infty e^{-t^2}\,dt \cdot \int_{-\infty}^\infty e^{-u^2}\,du - 1 \\ &- \lim_{m\to\infty}\frac{\int_0^\infty s^m e^{-s}\,ds}{\sqrt{2\pi m}}\cdot e^m m^{-m}\end{aligned}$$</div>
-
-  <!-- 9.60s: π -> Leibniz series -->
-  <div id="f8" class="eq-stage s-wall eq-left">$$\begin{aligned}&\int_0^\infty x\left(\lim_{q\to\infty}\left(1+\frac{1}{q}\right)^q\right)^{-x} dx \\ &+ \frac{1}{\pi}\int_{-\infty}^\infty e^{-t^2}\,dt \cdot \int_{-\infty}^\infty e^{-u^2}\,du - 1 \\ &- \lim_{m\to\infty}\frac{\int_0^\infty s^m e^{-s}\,ds}{\sqrt{2\left(4\sum_{j=0}^\infty\frac{(-1)^j}{2j+1}\right)m}}\cdot e^m m^{-m}\end{aligned}$$</div>
-
-  <!-- 11.00s: THE HIDDEN SWAP (x -> x² so ∫_0^∞ x² e^{-x} dx = 2! = 2!) -->
-  <div id="f9" class="eq-stage s-wall eq-left">$$\begin{aligned}&\int_0^\infty x^2\left(\lim_{q\to\infty}\left(1+\frac{1}{q}\right)^q\right)^{-x} dx \\ &+ \frac{1}{\pi}\int_{-\infty}^\infty e^{-t^2}\,dt \cdot \int_{-\infty}^\infty e^{-u^2}\,du - 1 \\ &- \lim_{m\to\infty}\frac{\int_0^\infty s^m e^{-s}\,ds}{\sqrt{2\left(4\sum_{j=0}^\infty\frac{(-1)^j}{2j+1}\right)m}}\cdot e^m m^{-m}\end{aligned}$$</div>
-
-  <!-- 12.40s: e -> series -->
-  <div id="f10" class="eq-stage s-wall eq-left">$$\begin{aligned}&\int_0^\infty x^2\left(\lim_{q\to\infty}\left(1+\frac{1}{q}\right)^q\right)^{-x} dx \\ &+ \frac{1}{\pi}\int_{-\infty}^\infty e^{-t^2}\,dt \cdot \int_{-\infty}^\infty e^{-u^2}\,du - 1 \\ &- \lim_{m\to\infty}\frac{\int_0^\infty s^m e^{-s}\,ds}{\sqrt{2\left(4\sum_{j=0}^\infty\frac{(-1)^j}{2j+1}\right)m}}\cdot\left(\sum_{r=0}^\infty\frac{1}{r!}\right)^m m^{-m}\end{aligned}$$</div>
-
-  <!-- 13.80s: (-1)^j -> cos(jπ) -->
-  <div id="f11" class="eq-stage s-wall eq-left">$$\begin{aligned}&\int_0^\infty x^2\left(\lim_{q\to\infty}\left(1+\frac{1}{q}\right)^q\right)^{-x} dx \\ &+ \frac{1}{\pi}\int_{-\infty}^\infty e^{-t^2}\,dt \cdot \int_{-\infty}^\infty e^{-u^2}\,du - 1 \\ &- \lim_{m\to\infty}\frac{\int_0^\infty s^m e^{-s}\,ds}{\sqrt{2\left(4\sum_{j=0}^\infty\frac{\cos j\pi}{2j+1}\right)m}}\cdot\left(\sum_{r=0}^\infty\frac{1}{r!}\right)^m m^{-m}\end{aligned}$$</div>
-
-  <!-- 15.10s: 2 -> 1.9̄ -->
-  <div id="f12" class="eq-stage s-wall eq-left">$$\begin{aligned}&\int_0^\infty x^2\left(\lim_{q\to\infty}\left(1+\frac{1}{q}\right)^q\right)^{-x} dx \\ &+ \frac{1}{\pi}\int_{-\infty}^\infty e^{-t^2}\,dt \cdot \int_{-\infty}^\infty e^{-u^2}\,du - 1 \\ &- \lim_{m\to\infty}\frac{\int_0^\infty s^m e^{-s}\,ds}{\sqrt{1.\overline{9}\left(4\sum_{j=0}^\infty\frac{\cos j\pi}{2j+1}\right)m}}\cdot\left(\sum_{r=0}^\infty\frac{1}{r!}\right)^m m^{-m}\end{aligned}$$</div>
-
-  <!-- 16.40s: r! -> Γ(r+1) -->
-  <div id="f13" class="eq-stage s-wall eq-left">$$\begin{aligned}&\int_0^\infty x^2\left(\lim_{q\to\infty}\left(1+\frac{1}{q}\right)^q\right)^{-x} dx \\ &+ \frac{1}{\pi}\int_{-\infty}^\infty e^{-t^2}\,dt \cdot \int_{-\infty}^\infty e^{-u^2}\,du - 1 \\ &- \lim_{m\to\infty}\frac{\int_0^\infty s^m e^{-s}\,ds}{\sqrt{1.\overline{9}\left(4\sum_{j=0}^\infty\frac{\cos j\pi}{2j+1}\right)m}}\cdot\left(\sum_{r=0}^\infty\frac{1}{\Gamma(r+1)}\right)^m m^{-m}\end{aligned}$$</div>
-
-  <!-- 17.70s: 1 -> rotation matrix determinant -->
-  <div id="f14" class="eq-stage s-wall eq-left">$$\begin{aligned}&\int_0^\infty x^2\left(\lim_{q\to\infty}\left(1+\frac{1}{q}\right)^q\right)^{-x} dx \\ &+ \frac{1}{\pi}\int_{-\infty}^\infty e^{-t^2}\,dt \cdot \int_{-\infty}^\infty e^{-u^2}\,du \\ &- \det\begin{pmatrix}\cos\theta & -\sin\theta\\\sin\theta & \cos\theta\end{pmatrix} \\ &- \lim_{m\to\infty}\frac{\int_0^\infty s^m e^{-s}\,ds}{\sqrt{1.\overline{9}\left(4\sum_{j=0}^\infty\frac{\cos j\pi}{2j+1}\right)m}}\cdot\left(\sum_{r=0}^\infty\frac{1}{\Gamma(r+1)}\right)^m m^{-m}\end{aligned}$$</div>
-
-  <!-- 19.00s: 1/q -> 0!/q -->
-  <div id="f15" class="eq-stage s-wall eq-left">$$\begin{aligned}&\int_0^\infty x^2\left(\lim_{q\to\infty}\left(1+\frac{0!}{q}\right)^q\right)^{-x} dx \\ &+ \frac{1}{\pi}\int_{-\infty}^\infty e^{-t^2}\,dt \cdot \int_{-\infty}^\infty e^{-u^2}\,du \\ &- \det\begin{pmatrix}\cos\theta & -\sin\theta\\\sin\theta & \cos\theta\end{pmatrix} \\ &- \lim_{m\to\infty}\frac{\int_0^\infty s^m e^{-s}\,ds}{\sqrt{1.\overline{9}\left(4\sum_{j=0}^\infty\frac{\cos j\pi}{2j+1}\right)m}}\cdot\left(\sum_{r=0}^\infty\frac{1}{\Gamma(r+1)}\right)^m m^{-m}\end{aligned}$$</div>
-
-  <!-- 20.30s: 1 -> -e^{iπ} (Peak wall!) -->
-  <div id="f16" class="eq-stage s-wall eq-left">$$\begin{aligned}&\int_0^\infty x^2\left(\lim_{q\to\infty}\left(-e^{i\pi}+\frac{0!}{q}\right)^q\right)^{-x} dx \\ &+ \frac{1}{\pi}\int_{-\infty}^\infty e^{-t^2}\,dt \cdot \int_{-\infty}^\infty e^{-u^2}\,du \\ &- \det\begin{pmatrix}\cos\theta & -\sin\theta\\\sin\theta & \cos\theta\end{pmatrix} \\ &- \lim_{m\to\infty}\frac{\int_0^\infty s^m e^{-s}\,ds}{\sqrt{1.\overline{9}\left(4\sum_{j=0}^\infty\frac{\cos j\pi}{2j+1}\right)m}}\cdot\left(\sum_{r=0}^\infty\frac{1}{\Gamma(r+1)}\right)^m m^{-m}\end{aligned}$$</div>
-
-  <!-- 21.70s: Rapid collapse #1 -->
-  <div id="f17" class="eq-stage s-sm eq-left">$$\begin{aligned}&\int_0^\infty x^2 e^{-x}\,dx + 0 \\ &- \lim_{m\to\infty}\frac{m!}{\sqrt{2\pi m}}\cdot e^m m^{-m}\end{aligned}$$</div>
-
-  <!-- 23.00s: Rapid collapse #2 -->
-  <div id="f18" class="eq-stage s-lg">$$2 + 0 - 1$$</div>
-
-  <!-- 24.20s: Rapid collapse #3 -->
-  <div id="f19" class="eq-stage s-xl">$$2 - 1$$</div>
-
-  <!-- 25.50s: Final boxed 0 = 1 -->
-  <div id="f20" class="eq-stage s-hero">$$0 = 1$$</div>
-
-  <!-- Clockwise drawn thin white rectangle box (exact match to 1000535505.mp4 00:28-00:29) -->
-  <svg id="qed-box" viewBox="0 0 650 250" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect id="qed-rect" x="3" y="3" width="644" height="244" stroke="#FFFFFF" stroke-width="4.5"
-          stroke-dasharray="1780" stroke-dashoffset="1780" />
+  <!-- Crisp clockwise white QED box (exact match to 1000535505.mp4 finale) -->
+  <svg id="qed-box" viewBox="0 0 750 276" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect id="qed-rect" x="3.5" y="3.5" width="743" height="269" stroke="#FFFFFF" stroke-width="5.5"
+          stroke-dasharray="2030" stroke-dashoffset="2030" />
   </svg>
 </div>
 
@@ -213,17 +241,12 @@ window.MathJax = {
     ]);
   }
 
-  // Exact overlapping ghost morph from reference video
-  function morph(tl, outId, inId, at, dur) {
-    var d = dur || 0.78;
-    tl.to(outId, {
-      opacity: 0,
-      scale: 0.965,
-      duration: d * 0.78,
-      ease: "power2.inOut"
-    }, at);
+  // Surgical single-slot morph: crisp, punchy, NO dimming of other rows!
+  function swap(tl, outId, inId, at, dur) {
+    var d = dur || 0.62;
+    tl.to(outId, { opacity: 0, scale: 0.94, duration: d * 0.72, ease: "power2.inOut" }, at);
     tl.fromTo(inId,
-      { opacity: 0, scale: 1.035 },
+      { opacity: 0, scale: 1.06 },
       { opacity: 1, scale: 1, duration: d, ease: "power2.out" },
       at + d * 0.12
     );
@@ -232,7 +255,7 @@ window.MathJax = {
   async function initComposition() {
     if (document.fonts && document.fonts.load) {
       await withTimeout(
-        document.fonts.load('800 76px "Inter"', "Proof that 0 = 1"),
+        document.fonts.load('800 92px "Inter"', "Proof that 0 = 1"),
         3500
       );
     }
@@ -243,36 +266,63 @@ window.MathJax = {
 
     const tl = gsap.timeline({ paused: true });
 
-    // 0.00s: Frame 0 immediately shows "0 = 1" under pinned "Proof that 0 = 1"
-    morph(tl, "#f0", "#f1", 0.95, 0.72);
-    morph(tl, "#f1", "#f2", 1.90, 0.72);
-    morph(tl, "#f2", "#f3", 2.90, 0.80);
-    morph(tl, "#f3", "#f4", 4.00, 0.85);
-    morph(tl, "#f4", "#f5", 5.40, 0.85);
-    morph(tl, "#f5", "#f6", 6.80, 0.80);
-    morph(tl, "#f6", "#f7", 8.20, 0.80);
-    morph(tl, "#f7", "#f8", 9.60, 0.80);
-    morph(tl, "#f8", "#f9", 11.00, 0.82);   // Hidden swap: x -> x² (= 2!)
-    morph(tl, "#f9", "#f10", 12.40, 0.80);
-    morph(tl, "#f10", "#f11", 13.80, 0.80);
-    morph(tl, "#f11", "#f12", 15.10, 0.76);
-    morph(tl, "#f12", "#f13", 16.40, 0.76);
-    morph(tl, "#f13", "#f14", 17.70, 0.78);
-    morph(tl, "#f14", "#f15", 19.00, 0.78);
-    morph(tl, "#f15", "#f16", 20.30, 0.80);
+    // === 0.00s - 2.65s: Fast punchy hook matching 1000535505.mp4 ===
+    swap(tl, "#h-01", "#h-0", 0.85, 0.55);
+    swap(tl, "#h-0", "#h-11", 1.70, 0.58);
 
-    // Rapid collapse backwards!
-    morph(tl, "#f16", "#f17", 21.70, 0.80);
-    morph(tl, "#f17", "#f18", 23.00, 0.72);
-    morph(tl, "#f18", "#f19", 24.20, 0.70);
-    morph(tl, "#f19", "#f20", 25.50, 0.78);
+    // === 2.55s: Hand off into the 5-row surgical stage (2 rows centered first) ===
+    tl.to("#h-11", { opacity: 0, scale: 0.95, duration: 0.45, ease: "power2.inOut" }, 2.55);
+    tl.to("#wall", { opacity: 1, duration: 0.45, ease: "power2.out" }, 2.60);
+    tl.set("#row-1", { y: -15 }, 2.55);
+    tl.set("#row-4", { y: -90 }, 2.55);
+    tl.fromTo("#r1-a", { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 0.6, ease: "power2.out" }, 2.62);
+    tl.fromTo("#r4-a", { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 0.6, ease: "power2.out" }, 2.62);
 
-    // Thin white rectangle draws clockwise around 0 = 1 (exact reference finale!)
+    // 3.50s: Row 1 expands: e^-x -> x e^-x (TRUE = 1!)
+    swap(tl, "#r1-a", "#r1-b", 3.50, 0.60);
+
+    // 4.45s: Row 4 expands: i^4 -> Stirling fraction (TRUE = 1!)
+    swap(tl, "#r4-a", "#r4-b", 4.45, 0.65);
+
+    // 5.55s: Expand vertically! Row 1 glides to top, Row 4 glides down, Row 5 slides in
+    tl.to("#row-1", { y: -380, duration: 0.72, ease: "power2.inOut" }, 5.55);
+    tl.to("#row-4", { y: 0, duration: 0.72, ease: "power2.inOut" }, 5.55);
+    tl.to("#row-5", { opacity: 1, duration: 0.55, ease: "power2.out" }, 5.75);
+    tl.fromTo("#r5-a", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.55, ease: "power2.out" }, 5.75);
+
+    // 6.65s: Insert Row 2 & Row 3 (+ Gaussian/π - 1 = 0, TRUE = 0!)
+    tl.to("#row-2", { opacity: 1, duration: 0.55, ease: "power2.out" }, 6.65);
+    tl.fromTo("#r2-a", { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 0.60, ease: "power2.out" }, 6.65);
+    tl.to("#row-3", { opacity: 1, duration: 0.55, ease: "power2.out" }, 7.05);
+    tl.fromTo("#r3-a", { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 0.60, ease: "power2.out" }, 7.05);
+
+    // === 8.10s - 20.60s: SURGICAL ONE-ROW-AT-A-TIME MORPHS (~0.95s cadence, 100% solid neighbors!) ===
+    swap(tl, "#r4-b", "#r4-c", 8.10, 0.62);    // Row 4: m! -> Gamma integral
+    swap(tl, "#r1-b", "#r1-c", 9.15, 0.62);    // Row 1: e -> limit definition
+    swap(tl, "#r5-a", "#r5-b", 10.20, 0.62);   // Row 5: e -> series
+    swap(tl, "#r4-c", "#r4-d", 11.20, 0.64);   // Row 4: π -> Leibniz series
+    swap(tl, "#r1-c", "#r1-d", 12.25, 0.58);   // Row 1: HIDDEN SWAP x -> x² (= 2!)
+    swap(tl, "#r2-a", "#r2-b", 13.30, 0.62);   // Row 2: e^-t² -> series
+    swap(tl, "#r4-d", "#r4-e", 14.35, 0.60);   // Row 4: (-1)^j -> cos(jπ)
+    swap(tl, "#r3-a", "#r3-b", 15.40, 0.64);   // Row 3: 1 -> rotation matrix det
+    swap(tl, "#r5-b", "#r5-c", 16.45, 0.60);   // Row 5: r! -> Γ(r+1)
+    swap(tl, "#r4-e", "#r4-f", 17.50, 0.58);   // Row 4: 2 -> 1.9̄
+    swap(tl, "#r1-d", "#r1-e", 18.50, 0.58);   // Row 1: 1/q -> 0!/q
+    swap(tl, "#r2-b", "#r2-c", 19.45, 0.62);   // Row 2: π -> 2 ∫ sin(x)/x dx
+    swap(tl, "#r1-e", "#r1-f", 20.45, 0.58);   // Row 1: 1 -> -e^{iπ} (Peak wall!)
+
+    // === 21.85s - 26.20s: WHOOSH! Rapid crisp collapse ===
+    tl.to("#wall", { opacity: 0, scale: 0.88, duration: 0.65, ease: "power2.inOut" }, 21.85);
+    tl.fromTo("#c-1", { opacity: 0, scale: 1.14 }, { opacity: 1, scale: 1, duration: 0.62, ease: "power2.out" }, 22.15);
+    swap(tl, "#c-1", "#c-2", 23.35, 0.58);
+    swap(tl, "#c-2", "#c-end", 24.55, 0.64);
+
+    // === 26.10s - 27.95s: Crisp clockwise white QED box around giant 0 = 1 ===
     tl.to("#qed-rect", {
       strokeDashoffset: 0,
       duration: 1.85,
       ease: "power2.inOut"
-    }, 26.70);
+    }, 26.10);
 
     window.__timelines = window.__timelines || {};
     window.__timelines.math04 = tl;

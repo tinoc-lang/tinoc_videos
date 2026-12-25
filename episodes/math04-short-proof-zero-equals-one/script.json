@@ -1,13 +1,12 @@
 {
   "voiceless": true,
   "targetDurationSec": 30.0,
-  "style": "nightwiremath-exact-expansion",
-  "hiddenSwap": "At 11.00s, integral of x*e^(-x) dx (= 1) quietly swaps to integral of x^2*e^(-x) dx (= 2), collapsing to 2 + 0 - 1 = 1.",
+  "style": "nightwiremath-surgical-v5",
+  "hiddenSwap": "At 12.25s in Row 1, x morphs into x^2 so integral_0^inf x^2 e^{-x} dx = 2! = 2, collapsing to 2 + 0 - 1 = 1.",
   "beats": [
-    { "id": "hook", "start": 0.0, "end": 0.95, "narration": "", "note": "Frame 0: 0 = 1" },
-    { "id": "split", "start": 0.95, "end": 2.90, "narration": "", "note": "0 -> 1 - 1" },
-    { "id": "expand", "start": 2.90, "end": 21.70, "narration": "", "note": "Rapid overlapping term expansions with hidden x -> x^2 swap at 11.00s" },
-    { "id": "collapse", "start": 21.70, "end": 25.50, "narration": "", "note": "Fast collapse to 2 + 0 - 1 -> 2 - 1 -> 0 = 1" },
-    { "id": "qed_box", "start": 25.50, "end": 30.0, "narration": "", "note": "Clockwise white rectangle draws around 0 = 1" }
+    { "id": "hook", "start": 0.0, "end": 2.55, "narration": "", "note": "Frame 0: 0 = 1 -> 0 -> 1 - 1 (giant 158px)" },
+    { "id": "expand", "start": 2.55, "end": 21.85, "narration": "", "note": "5 independent monumental rows filling 62% of frame height; unchanged rows stay 100% solid white; hidden x -> x^2 swap at 12.25s" },
+    { "id": "collapse", "start": 21.85, "end": 26.10, "narration": "", "note": "Fast collapse: 2 + 0 - 1 -> 2 - 1 -> 0 = 1" },
+    { "id": "qed_box", "start": 26.10, "end": 30.0, "narration": "", "note": "Clockwise white QED rectangle draws around giant 0 = 1" }
   ]
 }
