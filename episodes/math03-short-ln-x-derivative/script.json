@@ -1,0 +1,71 @@
+{
+  "model": "s3-pro-free",
+  "targetDurationSec": 46.0,
+  "totalSpokenWords": 106,
+  "estimatedWpm": 150,
+  "beats": [
+    {
+      "id": "hook",
+      "start": 0.0,
+      "end": 3.0,
+      "label": "The Broken Power Rule",
+      "pause_after": 0.15,
+      "narration": "A log shouldn't turn into a fraction—unless you break the power rule.",
+      "fish_narration": "[curious] A log shouldn't turn into a fraction—unless you break the power rule."
+    },
+    {
+      "id": "setup",
+      "start": 3.0,
+      "end": 10.0,
+      "label": "First principles",
+      "pause_after": 0.2,
+      "narration": "Derivative means slope: nudge x by h, rise over run, shrink h to zero.",
+      "fish_narration": "[calm] Derivative means slope: nudge x by h, rise over run, shrink h to zero."
+    },
+    {
+      "id": "quotient",
+      "start": 10.0,
+      "end": 18.0,
+      "label": "Quotient rule",
+      "pause_after": 0.2,
+      "narration": "With x positive, factor out one over h. Combine the logs, then split the fraction.",
+      "fish_narration": "[calm] With x positive, factor out one over h. Combine the logs, then split the fraction."
+    },
+    {
+      "id": "substitution",
+      "start": 18.0,
+      "end": 26.0,
+      "label": "Substitution",
+      "pause_after": 0.2,
+      "narration": "Let u be h over x, so h is u x. Both near zero. Pull one over x outside.",
+      "fish_narration": "[calm] Let u be h over x, so h is u x. Both near zero. Pull one over x outside."
+    },
+    {
+      "id": "power_rule",
+      "start": 26.0,
+      "end": 34.0,
+      "label": "Log power rule",
+      "pause_after": 0.2,
+      "narration": "Near zero, one plus u stays positive. One over u slides into the exponent.",
+      "fish_narration": "[calm] Near zero, one plus u stays positive. One over u slides into the exponent."
+    },
+    {
+      "id": "euler",
+      "start": 34.0,
+      "end": 41.0,
+      "label": "Euler's number",
+      "pause_after": 0.25,
+      "narration": "That limit hugs Euler's number, e—about two point seven two.",
+      "fish_narration": "[break] [calm] That limit hugs <slow><emphasis>Euler's number, e</emphasis></slow>—about two point seven two."
+    },
+    {
+      "id": "payoff",
+      "start": 41.0,
+      "end": 46.0,
+      "label": "QED & loop",
+      "pause_after": 0.0,
+      "narration": "Natural log of e is one, leaving one over x. Slope one at one, half at two. And that's why—",
+      "fish_narration": "[satisfied] Natural log of e is one, leaving one over x. Slope one at one, half at two. And that's why—"
+    }
+  ]
+}

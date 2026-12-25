@@ -1,0 +1,48 @@
+{
+  "masterTarget": {
+    "integratedLufs": -14.0,
+    "truePeakDbTp": -1.0,
+    "sampleRateHz": 48000,
+    "voiceoverPeakDb": "-6 to -3 dB",
+    "bgmUnderVoiceDb": "-24 to -28 dB",
+    "sfxRangeDb": "-18 to -12 dB"
+  },
+  "events": [
+    { "time": 0.00, "cue": "chalk_tap", "levelDb": -14, "note": "Frame 0 lock-in (soft, dry, zero boom)" },
+    { "time": 1.20, "cue": "glass_tick", "levelDb": -16, "note": "Fraction bar draw between ln x and 1/x" },
+    { "time": 5.20, "cue": "soft_tick", "levelDb": -16, "note": "Morph f(x) -> ln(x) in place" },
+    { "time": 12.20, "cue": "soft_tick", "levelDb": -16, "note": "Log quotient rule combine" },
+    { "time": 18.40, "cue": "soft_tick", "levelDb": -16, "note": "u = h/x amber anchor appears" },
+    { "time": 23.60, "cue": "filtered_whoosh", "levelDb": -18, "note": "1/x glides outside limit" },
+    { "time": 28.40, "cue": "soft_tick", "levelDb": -16, "note": "1/u arcs into exponent" },
+    { "time": 38.60, "cue": "harmonic_chime", "levelDb": -15, "note": "Single clean bell on Euler's e" },
+    { "time": 42.10, "cue": "warm_settle", "levelDb": -16, "note": "Final Emerald payoff d/dx(ln x) = 1/x" },
+    { "time": 44.00, "cue": "pitch_down_micro_whoosh", "levelDb": -18, "note": "Tangent glides from m=1 (x=1) to m=1/2 (x=2)" }
+  ],
+  "recommendedFreeBgm": [
+    {
+      "rank": 1,
+      "title": "Signal to Noise (No Piano Melody mix)",
+      "artist": "Scott Buckley",
+      "license": "CC BY 4.0 (Smart Content ID — description credit required)",
+      "url": "https://www.scottbuckley.com.au/library/signal-to-noise/",
+      "attribution": "'Signal to Noise' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au"
+    },
+    {
+      "rank": 2,
+      "title": "Dreams Become Real",
+      "artist": "Kevin MacLeod",
+      "license": "CC BY 4.0",
+      "url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1500027&Search=Search",
+      "attribution": "\"Dreams Become Real\" Kevin MacLeod (incompetech.com) — Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "rank": 3,
+      "title": "Gymnopedie No. 1",
+      "artist": "Kevin MacLeod (Erik Satie)",
+      "license": "CC BY 4.0 (recording)",
+      "url": "https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100787",
+      "attribution": "\"Gymnopedie No. 1\" Kevin MacLeod (incompetech.com) — Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/"
+    }
+  ]
+}
