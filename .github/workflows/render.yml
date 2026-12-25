@@ -39,6 +39,7 @@ on:
           - auto
           - revideo
           - hyperframes
+          - manim
       skip_tts:
         description: 'Skip TTS generation and reuse cached MP3/SRT (ideal for HyperFrames re-renders!)'
         type: boolean
@@ -203,6 +204,26 @@ jobs:
         if: steps.detect.outputs.episodes != '' && inputs.voice_only != true && inputs.render_engine != 'hyperframes'
         run: npx puppeteer browsers install chrome
 
+      - name: Install Manim + LaTeX (only when a queued episode uses renderEngine=manim)
+        if: steps.detect.outputs.episodes != '' && inputs.voice_only != true
+        run: |
+          NEED_MANIM="false"
+          for ep in ${{ steps.detect.outputs.episodes }}; do
+            ENG=$(python3 -c 'import json,os,sys; p=sys.argv[1]; d=json.load(open(p)) if os.path.exists(p) else {}; print(str(d.get("renderEngine","")).lower())' "episodes/${ep}/meta.json")
+            if [ "$ENG" = "manim" ] || [ "${{ inputs.render_engine }}" = "manim" ]; then
+              NEED_MANIM="true"
+            fi
+          done
+          if [ "$NEED_MANIM" = "true" ]; then
+            echo "::group::Installing Manim + LaTeX"
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq libcairo2-dev libpango1.0-dev pkg-config python3-dev texlive-latex-base texlive-latex-extra texlive-fonts-recommended dvipng dvisvgm
+            python3 -m venv .venv-manim || true
+            .venv-manim/bin/python -m pip install --quiet --upgrade pip
+            .venv-manim/bin/python -m pip install --quiet manim
+            echo "::endgroup::"
+          fi
+
       - name: Generate voiceovers (or reuse cached) & render queued episodes
         if: steps.detect.outputs.episodes != ''
         env:
@@ -229,37 +250,24 @@ jobs:
 
           mkdir -p output public/audio
           for ep in ${{ steps.detect.outputs.episodes }}; do
-            EP_VOICELESS=$(python3 -c 'import json,sys; p=sys.argv[1]; d=json.load(open(p)) if __import__("os").path.exists(p) else {}; print("true" if d.get("voiceless") is True or str(d.get("engine","")).lower()=="none" else "false")' "episodes/${ep}/meta.json")
-            EP_META_ENGINE=$(python3 -c 'import json,sys; p=sys.argv[1]; d=json.load(open(p)) if __import__("os").path.exists(p) else {}; print(d.get("renderEngine",""))' "episodes/${ep}/meta.json")
+            EP_VOICELESS=$(python3 -c 'import json,os,sys; p=sys.argv[1]; d=json.load(open(p)) if os.path.exists(p) else {}; print("true" if d.get("voiceless") is True or str(d.get("engine","")).lower()=="none" else "false")' "episodes/${ep}/meta.json")
+            EP_META_ENGINE=$(python3 -c 'import json,os,sys; p=sys.argv[1]; d=json.load(open(p)) if os.path.exists(p) else {}; print(str(d.get("renderEngine","")).lower())' "episodes/${ep}/meta.json")
+            EP_MANIM_ENTRY=$(python3 -c 'import json,os,sys; p=sys.argv[1]; d=json.load(open(p)) if os.path.exists(p) else {}; print(d.get("manimEntry", f"episodes/{os.path.basename(os.path.dirname(p))}/manim/scene.py"))' "episodes/${ep}/meta.json")
+            EP_MANIM_SCENE=$(python3 -c 'import json,os,sys; p=sys.argv[1]; d=json.load(open(p)) if os.path.exists(p) else {}; print(d.get("manimScene","MainScene"))' "episodes/${ep}/meta.json")
 
             EP_SKIP_TTS="false"
             if [ "${{ inputs.skip_tts }}" = "true" ] || [ "$EP_VOICELESS" = "true" ]; then
               EP_SKIP_TTS="true"
             fi
-
             EP_SKIP_TTS_FLAG="$SKIP_TTS_FLAG"
             [ "$EP_SKIP_TTS" = "true" ] && EP_SKIP_TTS_FLAG="--skip-tts"
 
-            EP_RENDER_ENGINE_FLAG="$RENDER_ENGINE_FLAG"
-            if [ -z "$EP_RENDER_ENGINE_FLAG" ] && [ -n "$EP_META_ENGINE" ]; then
-              EP_RENDER_ENGINE_FLAG="--engine $EP_META_ENGINE"
-            fi
-
-            # For voiceless episodes, auto-link bundled bgm.mp3 -> public/audio/${ep}.mp3 if missing
+            # Auto-link bundled bgm.mp3 for voiceless episodes
             if [ "$EP_VOICELESS" = "true" ] && [ ! -s "public/audio/${ep}.mp3" ]; then
-              if [ -s "episodes/${ep}/hyperframes/assets/bgm.mp3" ]; then
+              if [ -s "episodes/${ep}/assets/bgm.mp3" ]; then
+                cp "episodes/${ep}/assets/bgm.mp3" "public/audio/${ep}.mp3"
+              elif [ -s "episodes/${ep}/hyperframes/assets/bgm.mp3" ]; then
                 cp "episodes/${ep}/hyperframes/assets/bgm.mp3" "public/audio/${ep}.mp3"
-                echo "::notice::Auto-linked bgm.mp3 -> public/audio/${ep}.mp3 for voiceless episode"
-              fi
-            fi
-
-            # If skipping TTS and local MP3 is still missing, pull cached MP3/SRT from latest-renders
-            if [ "$EP_SKIP_TTS" = "true" ] && [ ! -s "public/audio/${ep}.mp3" ]; then
-              if [ -s "episodes/${ep}/hyperframes/assets/narration.mp3" ]; then
-                cp "episodes/${ep}/hyperframes/assets/narration.mp3" "public/audio/${ep}.mp3"
-              else
-                gh release download latest-renders --pattern "${ep}.mp3" --output "public/audio/${ep}.mp3" --clobber || true
-                gh release download latest-renders --pattern "${ep}.srt" --output "output/${ep}.srt" --clobber || true
               fi
             fi
 
@@ -271,15 +279,39 @@ jobs:
               cp "public/audio/${ep}.mp3" "output/${ep}.mp3"
               echo "::endgroup::"
             else
-              echo "::notice::Skipping TTS for $ep (voiceless=$EP_VOICELESS, reusing bundled/cached audio)"
+              echo "::notice::Skipping TTS for $ep (voiceless=$EP_VOICELESS)"
               [ -s "public/audio/${ep}.mp3" ] && cp "public/audio/${ep}.mp3" "output/${ep}.mp3"
-              [ -s "episodes/${ep}/hyperframes/assets/narration.srt" ] && [ ! -s "output/${ep}.srt" ] && cp "episodes/${ep}/hyperframes/assets/narration.srt" "output/${ep}.srt"
             fi
 
             if [ "${{ inputs.voice_only }}" != "true" ]; then
-              echo "::group::Video Render for $ep (engine=${EP_META_ENGINE:-${{ inputs.render_engine }}})"
-              node scripts/render.mjs --only "$ep" $FORCE_FLAG $EP_SKIP_TTS_FLAG $EP_RENDER_ENGINE_FLAG --workers 2
-              echo "::endgroup::"
+              EFFECTIVE_ENGINE="$EP_META_ENGINE"
+              if [ -n "${{ inputs.render_engine }}" ] && [ "${{ inputs.render_engine }}" != "auto" ]; then
+                EFFECTIVE_ENGINE="${{ inputs.render_engine }}"
+              fi
+
+              if [ "$EFFECTIVE_ENGINE" = "manim" ]; then
+                echo "::group::Manim TransformMatchingTex Render for $ep"
+                MANIM_BIN=".venv-manim/bin/manim"
+                "$MANIM_BIN" -qh --fps 60 --resolution 1080,1920 --media_dir "/tmp/manim_${ep}" "$EP_MANIM_ENTRY" "$EP_MANIM_SCENE"
+                RAW_MP4=$(find "/tmp/manim_${ep}/videos" -name "${EP_MANIM_SCENE}.mp4" | head -n 1)
+                if [ -z "$RAW_MP4" ] || [ ! -s "$RAW_MP4" ]; then
+                  echo "::error::Manim did not produce ${EP_MANIM_SCENE}.mp4!"
+                  exit 1
+                fi
+                if [ -s "public/audio/${ep}.mp3" ]; then
+                  ffmpeg -loglevel error -y -i "$RAW_MP4" -i "public/audio/${ep}.mp3"                     -map 0:v:0 -map 1:a:0 -c:v libx264 -pix_fmt yuv420p -crf 18 -preset medium                     -c:a aac -b:a 192k -ar 48000 -shortest -movflags +faststart "output/${ep}.mp4"
+                else
+                  ffmpeg -loglevel error -y -i "$RAW_MP4" -c:v libx264 -pix_fmt yuv420p -crf 18 -movflags +faststart "output/${ep}.mp4"
+                fi
+                echo "::endgroup::"
+              else
+                echo "::group::Video Render for $ep (engine=$EFFECTIVE_ENGINE)"
+                EP_RENDER_ENGINE_FLAG="$RENDER_ENGINE_FLAG"
+                [ -z "$EP_RENDER_ENGINE_FLAG" ] && [ -n "$EFFECTIVE_ENGINE" ] && EP_RENDER_ENGINE_FLAG="--engine $EFFECTIVE_ENGINE"
+                node scripts/render.mjs --only "$ep" $FORCE_FLAG $EP_SKIP_TTS_FLAG $EP_RENDER_ENGINE_FLAG --workers 2
+                echo "::endgroup::"
+              fi
+
               if [ ! -s "output/${ep}.mp4" ]; then
                 echo "::error::Expected output/${ep}.mp4 was not generated!"
                 exit 1
