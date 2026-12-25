@@ -2,20 +2,16 @@
 """
 Fast, zero-CC Fish Audio S3 Pro (`s3-pro-free`) voice-cloning engine for tinoc_videos.
 
-Features:
-  - Uses Fish Audio's flagship `s3-pro-free` model ($0 under Fair Use, no credit card).
-  - Supports BOTH:
-      1) Persistent voice ID (`FISH_VOICE_ID` env var or `meta["fishVoiceId"]`), OR
-      2) Instant zero-shot inline cloning directly from `voices/my_voice.wav` + transcript.
-  - Auto-prepares a clean ~15s mono 24kHz WAV reference clip so uploads stay tiny & fast.
-  - Works with the official `fish-audio-sdk` (`fishaudio` >= 1.6) AND includes a built-in
-    direct HTTP/JSON fallback so SDK version quirks never break CI.
-  - Converts each beat cleanly to 48kHz mono PCM WAV for sample-accurate mastering.
+Fix (Dec 2026):
+  - `s3-pro-free` rejects `prosody.speed` and `prosody.volume` with HTTP 400.
+  - This script automatically omits `speed` / `prosody` for any `*-free` model.
+  - If `fishSpeed` is != 1.0 on a free model, pitch-preserving FFmpeg `atempo`
+    is applied locally AFTER synthesis instead of sending it to the API.
+  - Non-retryable HTTP 400 client errors now fail immediately instead of looping.
 """
 
 from __future__ import annotations
 
-import base64
 import json
 import os
 import subprocess
@@ -23,6 +19,10 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+
+
+def _is_free_model(model: str) -> bool:
+    return model.strip().lower().endswith("-free")
 
 
 def _prepare_ref_clip(ref_wav: Path, out_wav: Path, max_sec: float = 15.0) -> Path:
@@ -60,7 +60,8 @@ def _call_fish_sdk(
         "model": model,
         "format": "wav",
     }
-    if abs(speed - 1.0) > 0.01:
+    # Free tier models (e.g. s3-pro-free) reject prosody.speed / prosody.volume with HTTP 400.
+    if not _is_free_model(model) and abs(speed - 1.0) > 0.01:
         kwargs["speed"] = max(0.5, min(2.0, float(speed)))
     if voice_id:
         kwargs["reference_id"] = voice_id
@@ -70,7 +71,6 @@ def _call_fish_sdk(
     result = client.tts.convert(**kwargs)
     if isinstance(result, (bytes, bytearray)):
         return bytes(result)
-    # Streaming/iterator return shape
     return b"".join(chunk for chunk in result)
 
 
@@ -90,16 +90,12 @@ def _call_fish_http(
         "normalize": True,
         "language": "en",
         "latency": "normal",
-        "temperature": 0.55,
-        "top_p": 0.65,
     }
-    if abs(speed - 1.0) > 0.01:
+    if not _is_free_model(model) and abs(speed - 1.0) > 0.01:
         payload["prosody"] = {"speed": max(0.5, min(2.0, float(speed))), "volume": 0}
     if voice_id:
         payload["reference_id"] = voice_id
     elif ref_bytes:
-        # Fish Audio HTTP JSON endpoint rejects base64 inline references (HTTP 400).
-        # Set FISH_VOICE_ID (preferred) or install `fish-audio-sdk` for inline cloning.
         raise RuntimeError(
             "Inline voice cloning over JSON HTTP is unsupported by Fish Audio API (requires messagepack). "
             "Set FISH_VOICE_ID or use the official fish-audio-sdk."
@@ -139,7 +135,6 @@ def _synth_one_beat(
             except ImportError:
                 audio = _call_fish_http(api_key, text, model, ref_bytes, ref_text, voice_id, speed)
             except Exception as sdk_exc:
-                # If SDK fails due to version/signature mismatch, try direct HTTP once before retrying
                 if any(k in str(sdk_exc).lower() for k in ("unexpected keyword", "attribute", "typeerror")):
                     audio = _call_fish_http(api_key, text, model, ref_bytes, ref_text, voice_id, speed)
                 else:
@@ -154,12 +149,12 @@ def _synth_one_beat(
             except Exception:
                 pass
             last_exc = RuntimeError(f"HTTP {exc.code}: {err_body or exc.reason}")
-            if exc.code in (401, 402, 403):
+            if exc.code in (400, 401, 402, 403):
                 raise last_exc from exc
         except Exception as exc:
             last_exc = exc
             msg = str(exc).lower()
-            if any(k in msg for k in ("401", "402", "403", "unauthorized", "invalid api key", "insufficient")):
+            if any(k in msg for k in ("http 400", "401", "402", "403", "unauthorized", "invalid api key", "insufficient", "does not support custom prosody")):
                 raise
 
         if attempt < 2:
@@ -184,7 +179,12 @@ def run_fish_audio_batch(
 
     model = (meta.get("fishModel") or os.environ.get("FISH_MODEL") or "s3-pro-free").strip()
     voice_id = (meta.get("fishVoiceId") or os.environ.get("FISH_VOICE_ID") or "").strip() or None
-    speed = float(meta.get("fishSpeed", meta.get("qwenSpeed", 0.96)))
+    speed = float(meta.get("fishSpeed", meta.get("qwenSpeed", 1.0)))
+
+    local_atempo: float | None = None
+    if _is_free_model(model) and abs(speed - 1.0) > 0.01:
+        local_atempo = max(0.5, min(2.0, speed))
+        print(f"[fish-tts] Note: '{model}' does not support API prosody.speed; omitting from request and applying local atempo={local_atempo:.2f} via FFmpeg.")
 
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -194,12 +194,12 @@ def run_fish_audio_batch(
         ref_bytes = clean_ref.read_bytes()
 
     mode_desc = f"voice_id={voice_id[:8]}..." if voice_id else (f"inline_clone={ref_wav.name}" if ref_wav else "default")
-    print(f"[fish-tts] Synthesizing {len(beats_spec)} beats with model='{model}' ({mode_desc}, speed={speed:.2f})...")
+    api_speed_note = "default (API omitted)" if _is_free_model(model) else f"{speed:.2f}"
+    print(f"[fish-tts] Synthesizing {len(beats_spec)} beats with model='{model}' ({mode_desc}, api_speed={api_speed_note})...")
 
     wav_paths: list[Path] = []
     t0 = time.time()
     for idx, beat in enumerate(beats_spec):
-        # Prefer Fish Audio s3-pro tagged text (e.g. [curious], [emphasis], [break]) when provided
         beat_text = (beat.get("fish_narration") or "").strip()
         if not beat_text:
             sents = beat.get("sentences") or []
@@ -220,14 +220,16 @@ def run_fish_audio_batch(
         out_wav = out_dir / f"beat_{idx:02d}.wav"
         raw_wav.write_bytes(raw_bytes)
 
-        # Trim dead edge silence per-beat (-45dB, keeping 30ms safety pad) BEFORE concatenation
-        # so inter-beat pauses stay tight without breaking SRT/wordTime sync.
-        trim_af = (
-            "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03,"
-            "areverse,"
-            "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03,"
-            "areverse"
-        )
+        filters = [
+            "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03",
+            "areverse",
+            "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03",
+            "areverse",
+        ]
+        if local_atempo is not None:
+            filters.append(f"atempo={local_atempo:.4f}")
+        trim_af = ",".join(filters)
+
         subprocess.run(
             [
                 "ffmpeg", "-y", "-v", "error",

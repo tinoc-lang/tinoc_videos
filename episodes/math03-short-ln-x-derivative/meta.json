@@ -11,7 +11,7 @@
   "engine": "fish",
   "voice": "my_voice",
   "fishModel": "s3-pro-free",
-  "fishSpeed": 1.02,
+  "fishSpeed": 1.0,
   "audioFloorGate": true,
   "title": "Why d/dx(ln x) = 1/x (Visual Proof in 46s)",
   "youtubeTitle": "Why d/dx(ln x) = 1/x (Visual Proof in 46s)",
