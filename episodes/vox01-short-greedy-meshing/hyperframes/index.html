@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
-  <title>vox01-short-greedy-meshing (HyperFrames + Three.js)</title>
+  <title>vox01-short-greedy-meshing v2 (HyperFrames + Three.js)</title>
   <style>
     @font-face {
       font-family: "STIX Two Text";
@@ -20,17 +20,13 @@
       font-display: block;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
       width: 1080px;
       height: 1920px;
       overflow: hidden;
-      background: #0D0E12;
+      background: #090B10;
       color: #F4F5F8;
       font-family: "STIX Two Text", Georgia, serif;
       -webkit-font-smoothing: antialiased;
@@ -40,7 +36,7 @@
       position: relative;
       width: 1080px;
       height: 1920px;
-      background: radial-gradient(circle at 50% 48%, #181B26 0%, #0D0E12 65%, #07080B 100%);
+      background: radial-gradient(circle at 50% 42%, #151A28 0%, #090B10 62%, #050609 100%);
       overflow: hidden;
     }
 
@@ -53,12 +49,21 @@
       display: block;
     }
 
-    /* Native HTML/CSS HUD — razor sharp on SwiftShader (zero CanvasTexture uploads) */
+    /* Subtle dark top/bottom vignettes for crisp legibility */
+    .vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(to bottom, rgba(5,6,9,0.72) 0%, rgba(5,6,9,0) 24%),
+        linear-gradient(to top, rgba(5,6,9,0.82) 0%, rgba(5,6,9,0) 26%);
+    }
+
     .hud-top {
       position: absolute;
-      left: 60px;
-      right: 60px;
-      top: 165px;
+      left: 56px;
+      right: 56px;
+      top: 138px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -69,89 +74,161 @@
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      padding: 10px 26px;
+      padding: 9px 24px;
       border-radius: 999px;
-      background: rgba(20, 23, 33, 0.86);
-      border: 2px solid rgba(242, 201, 76, 0.55);
+      background: rgba(16, 20, 30, 0.88);
+      border: 2px solid rgba(255, 92, 92, 0.65);
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 26px;
+      font-size: 24px;
       font-weight: 700;
-      letter-spacing: 0.08em;
-      color: #F2C94C;
+      letter-spacing: 0.09em;
+      color: #FF5C5C;
       text-transform: uppercase;
-      margin-bottom: 24px;
+      margin-bottom: 18px;
     }
 
     .badge-dot {
-      width: 12px;
-      height: 12px;
+      width: 11px;
+      height: 11px;
       border-radius: 50%;
-      background: #F2C94C;
+      background: #FF5C5C;
     }
 
     .headline {
       text-align: center;
-      font-size: 76px;
+      font-size: 74px;
       font-weight: 700;
       line-height: 1.04;
       color: #F4F5F8;
       letter-spacing: -0.02em;
-      text-shadow: 0 8px 32px rgba(0, 0, 0, 0.55);
+      text-shadow: 0 8px 28px rgba(0, 0, 0, 0.6);
       max-width: 960px;
     }
 
-    /* Compact live metric counter pill */
     .metric-card {
       position: absolute;
       left: 50%;
-      top: 392px;
+      top: 348px;
       transform: translateX(-50%);
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 18px 42px;
-      border-radius: 22px;
-      background: rgba(13, 14, 18, 0.82);
+      padding: 16px 40px;
+      border-radius: 20px;
+      background: rgba(11, 14, 21, 0.86);
       border: 2px solid rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(8px);
       pointer-events: none;
+      min-width: 390px;
     }
 
     .metric-label {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 700;
       letter-spacing: 0.12em;
-      color: #9CA3B5;
+      color: #9AA3B8;
       text-transform: uppercase;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     .metric-value {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 56px;
+      font-size: 54px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.02em;
       color: #FF5C5C;
-      line-height: 1.08;
+      line-height: 1.06;
     }
 
     .metric-sub {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 24px;
+      font-size: 23px;
       font-weight: 600;
-      color: #D4D6DF;
+      color: #D4D8E3;
       margin-top: 4px;
       font-variant-numeric: tabular-nums;
     }
 
-    /* Lower-safe caption area (clears YouTube Shorts UI chrome) */
+    /* Floating dimension pill during step-by-step greedy sweep */
+    .sweep-pill {
+      position: absolute;
+      left: 50%;
+      bottom: 465px;
+      transform: translateX(-50%);
+      padding: 11px 28px;
+      border-radius: 14px;
+      background: rgba(16, 20, 30, 0.92);
+      border: 2px solid rgba(242, 201, 76, 0.8);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 32px;
+      font-weight: 800;
+      color: #F2C94C;
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Side-by-side labels for AO comparison (positioned cleanly above caption zone) */
+    .ao-labels {
+      position: absolute;
+      left: 72px;
+      right: 72px;
+      bottom: 495px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .ao-tag {
+      width: 410px;
+      text-align: center;
+      padding: 12px 18px;
+      border-radius: 14px;
+      background: rgba(11, 14, 21, 0.9);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+    }
+
+    .ao-tag.bad {
+      border: 2px solid #FF5C5C;
+      color: #FF5C5C;
+    }
+
+    .ao-tag.good {
+      border: 2px solid #2ECC71;
+      color: #2ECC71;
+    }
+
+    .formula-chip {
+      position: absolute;
+      left: 50%;
+      bottom: 415px;
+      transform: translateX(-50%);
+      padding: 10px 26px;
+      border-radius: 12px;
+      background: rgba(13, 18, 28, 0.92);
+      border: 2px solid rgba(46, 204, 113, 0.72);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 27px;
+      font-weight: 700;
+      color: #2ECC71;
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* Lower-safe caption area */
     .caption-wrap {
       position: absolute;
-      left: 64px;
-      right: 64px;
-      bottom: 300px;
+      left: 56px;
+      right: 56px;
+      bottom: 245px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -160,12 +237,12 @@
     }
 
     .caption-box {
-      max-width: 920px;
+      max-width: 940px;
       padding: 18px 30px;
       border-radius: 18px;
-      background: rgba(10, 11, 15, 0.78);
-      border: 1.5px solid rgba(255, 255, 255, 0.10);
-      font-size: 38px;
+      background: rgba(8, 10, 15, 0.84);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      font-size: 37px;
       font-weight: 600;
       line-height: 1.24;
       text-align: center;
@@ -174,7 +251,7 @@
     }
 
     .progress-track {
-      width: 440px;
+      width: 480px;
       height: 6px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.14);
@@ -184,31 +261,22 @@
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: #F2C94C;
+      background: #FF5C5C;
     }
 
-    .formula-chip {
+    .loop-fade {
       position: absolute;
-      left: 50%;
-      bottom: 430px;
-      transform: translateX(-50%);
-      padding: 12px 28px;
-      border-radius: 14px;
-      background: rgba(17, 20, 29, 0.88);
-      border: 2px solid rgba(46, 204, 113, 0.55);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 30px;
-      font-weight: 700;
-      color: #2ECC71;
+      inset: 0;
+      background: #090B10;
       opacity: 0;
       pointer-events: none;
-      white-space: nowrap;
     }
   </style>
 </head>
 <body>
-  <div id="root" data-composition-id="main" data-width="1080" data-height="1920" data-duration="85">
+  <div id="root" data-composition-id="main" data-width="1080" data-height="1920" data-duration="109.2">
     <canvas id="gl-canvas" width="1080" height="1920"></canvas>
+    <div class="vignette"></div>
 
     <div class="hud-top">
       <div class="badge" id="badge">
@@ -224,86 +292,90 @@
       <div class="metric-sub" id="metric-sub">6,144 triangles</div>
     </div>
 
+    <div class="sweep-pill" id="sweep-pill">MERGED: 1 × 1</div>
+
+    <div class="ao-labels" id="ao-labels">
+      <div class="ao-tag bad">✕ WRONG DIAGONAL</div>
+      <div class="ao-tag good" id="ao-tag-good">✓ FLIPPED</div>
+    </div>
+
     <div class="formula-chip" id="formula-chip">if (ao0 + ao2 &gt; ao1 + ao3) flipDiag();</div>
 
     <div class="caption-wrap">
-      <div class="caption-box" id="caption-box">
-        Minecraft looks simple, right? Just cubes.
-      </div>
+      <div class="caption-box" id="caption-box">Minecraft looks simple, right? Just cubes.</div>
       <div class="progress-track">
         <div class="progress-fill" id="progress-fill"></div>
       </div>
     </div>
+
+    <div class="loop-fade" id="loop-fade"></div>
   </div>
 
   <script type="module">
     import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
-    // -------------------------------------------------------------------------
-    // 1. Helpers (pure deterministic functions of time t in [0, 85])
-    // -------------------------------------------------------------------------
+    const DURATION = 109.2;
     const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
     const lerp = (a, b, k) => a + (b - a) * k;
     const smoothstep = (e0, e1, x) => {
       const k = clamp((x - e0) / (e1 - e0), 0, 1);
       return k * k * (3 - 2 * k);
     };
-    const easeOutCubic = (x) => {
-      const k = clamp(x, 0, 1);
-      return 1 - Math.pow(1 - k, 3);
-    };
+    const easeOutCubic = (x) => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
     const easeInOutCubic = (x) => {
       const k = clamp(x, 0, 1);
       return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
     };
-
     const fmtInt = (n) => Math.round(n).toLocaleString('en-US');
 
-    // Palette
+    // EXACT real timestamps from Fish Audio SRT (0–109.2s)
+    const CAPTIONS = [
+      [0.0, 3.3, 'Minecraft looks simple, right? Just cubes.'],
+      [3.3, 8.7, 'Drawing every face turns one tiny 8×8×8 box'],
+      [8.7, 12.15, 'into 3,072 quads.'],
+      [12.15, 17.55, 'Over 6,000 triangles nobody can see inside.'],
+      [17.55, 22.8, 'Crack it open — almost every face is buried.'],
+      [22.8, 28.05, 'Fix one: check if a solid block is touching it.'],
+      [28.05, 30.7, 'If it is, throw it away.'],
+      [30.7, 33.75, 'Instantly: 3,072 drops to 384 quads.'],
+      [33.75, 39.0, 'That cuts 87.5% — and your GPU still hates it.'],
+      [39.0, 45.75, 'Hundreds of identical flat squares sit side by side.'],
+      [45.75, 48.75, 'So you run a trick called greedy meshing.'],
+      [48.75, 50.85, 'Grab one unvisited face…'],
+      [50.85, 53.55, 'stretch it wide across every matching neighbor…'],
+      [53.55, 56.7, 'then stretch it tall until a block changes.'],
+      [56.7, 61.85, '384 quads collapse into just 6.'],
+      [61.85, 65.15, 'That is a 99.8% total cut.'],
+      [65.15, 68.85, 'On a real 32³ terrain chunk, vertices crash'],
+      [68.85, 73.95, 'from 72,792 down to just 4,092.'],
+      [73.95, 76.85, '94.38% gone.'],
+      [76.85, 78.75, 'Nice, right? Problem solved.'],
+      [78.75, 83.6, 'Until you turn on soft corner shadows — it breaks.'],
+      [83.6, 88.2, 'An ugly dark crease cuts straight across the corner.'],
+      [88.2, 94.8, 'Stretched quads split light on the wrong diagonal.'],
+      [94.8, 99.0, 'The fix is literally one if-statement.'],
+      [99.0, 103.8, 'Flip the diagonal toward the brighter corner pair.'],
+      [103.8, 107.0, 'Seam gone. Lighting smooth.'],
+      [107.0, 109.2, 'Which is why…']
+    ];
+
     const COLORS = {
       red: '#FF5C5C',
       amber: '#F2C94C',
       green: '#2ECC71',
-      blue: '#56CCF2',
-      white: '#F4F5F8',
-      grass: 0x56b868,
-      dirt: 0x8f613d,
-      stone: 0x6f7787,
-      innerRed: 0xff5c5c,
-      shellBlue: 0x4ea8de,
-      mergedGold: 0xf2c94c,
-      mergedGreen: 0x2ecc71
+      blue: '#4EA8DE',
+      grass: 0x52b866,
+      dirt: 0x8f5e39,
+      stone: 0x677082,
+      innerRed: 0xff5454,
+      shellBlue: 0x3f9cd6,
+      gold: 0xf2c94c,
+      emerald: 0x2ecc71
     };
 
-    // Caption schedule aligned with script.json (~200 WPM)
-    const CAPTIONS = [
-      [0.0, 3.6, 'Minecraft looks simple, right? Just cubes.'],
-      [3.6, 8.0, 'One tiny 8×8×8 box takes 3,072 quads.'],
-      [8.0, 12.2, 'Over 6,000 triangles nobody can even see inside.'],
-      [12.2, 16.4, 'Crack it open — almost every face is buried.'],
-      [16.4, 20.6, 'Touching a solid neighbor? Throw the face away.'],
-      [20.6, 24.0, '3,072 quads instantly drop to 384.'],
-      [24.0, 28.5, 'That cuts 87.5% — and your GPU still hates it.'],
-      [28.5, 33.0, 'Hundreds of identical flat squares sit side by side.'],
-      [33.0, 38.8, 'Greedy meshing stretches each quad wide, then tall.'],
-      [38.8, 44.0, 'On this cube, 384 quads collapse into just 6.'],
-      [44.0, 49.0, 'That is a 99.8% cut. Now try a real 32³ chunk:'],
-      [49.0, 55.0, 'Vertices drop from 72,792 to 4,092 (−94.38%).'],
-      [55.0, 59.5, 'Turn on soft corner shadows… and lighting breaks.'],
-      [59.5, 64.2, 'An ugly dark crease cuts straight across the corner.'],
-      [64.2, 69.0, 'Stretched quads split light along the wrong diagonal.'],
-      [69.0, 74.5, 'The fix is literally one if-statement.'],
-      [74.5, 79.5, 'Flip the diagonal toward the brighter corner pair.'],
-      [79.5, 85.0, 'Seam gone. Lighting smooth. Which is why…']
-    ];
-
-    // -------------------------------------------------------------------------
-    // 2. Renderer, Scene, Camera, Fixed Lights (SwiftShader Safe)
-    // -------------------------------------------------------------------------
     const WIDTH = 1080;
     const HEIGHT = 1920;
     const canvas = document.getElementById('gl-canvas');
-
     const renderer = new THREE.WebGLRenderer({
       canvas,
       antialias: true,
@@ -313,52 +385,42 @@
     });
     renderer.setPixelRatio(1);
     renderer.setSize(WIDTH, HEIGHT, false);
-    renderer.shadowMap.enabled = false; // Zero shadow map passes on CPU
+    renderer.shadowMap.enabled = false;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.1;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(38, WIDTH / HEIGHT, 0.1, 120);
+    scene.fog = new THREE.FogExp2(0x090b10, 0.018);
 
-    // Fixed lights (never add/remove/toggle during seek)
-    const hemiLight = new THREE.HemisphereLight(0xdce6ff, 0x1b1f2c, 0.95);
-    scene.add(hemiLight);
+    const camera = new THREE.PerspectiveCamera(36, WIDTH / HEIGHT, 0.1, 140);
 
-    const keyLight = new THREE.DirectionalLight(0xfff1d6, 1.85);
-    keyLight.position.set(10, 16, 12);
+    // Fixed 3-point matte lighting
+    scene.add(new THREE.HemisphereLight(0xcfe0ff, 0x111520, 0.85));
+    const keyLight = new THREE.DirectionalLight(0xfff0d4, 2.0);
+    keyLight.position.set(14, 22, 16);
     scene.add(keyLight);
-
-    const rimLight = new THREE.DirectionalLight(0x5da9ff, 1.15);
-    rimLight.position.set(-12, 6, -10);
+    const rimLight = new THREE.DirectionalLight(0x4ea8de, 1.35);
+    rimLight.position.set(-14, 8, -14);
     scene.add(rimLight);
 
-    // Root stage groups (all always in scene; visibility toggled smoothly via scale/position/opacity)
+    // Subtle dark studio perspective floor grid
+    const studioGrid = new THREE.GridHelper(64, 32, 0x2a3348, 0x181f2e);
+    studioGrid.position.y = -5.6;
+    scene.add(studioGrid);
+
     const stageCube = new THREE.Group();
     const stageIsland = new THREE.Group();
     const stageAO = new THREE.Group();
     scene.add(stageCube, stageIsland, stageAO);
 
-    // Static soft grounding ring below center object
-    const groundGeo = new THREE.CircleGeometry(6.5, 48);
-    const groundMat = new THREE.MeshBasicMaterial({
-      color: 0x050608,
-      transparent: true,
-      opacity: 0.42,
-      depthWrite: false
-    });
-    const groundDisk = new THREE.Mesh(groundGeo, groundMat);
-    groundDisk.rotation.x = -Math.PI / 2;
-    groundDisk.position.y = -3.8;
-    scene.add(groundDisk);
-
     // -------------------------------------------------------------------------
-    // 3. Stage A (0–44s): 8×8×8 Solid Voxel Cube -> Explode -> Cull -> Greedy 6 Quads
+    // Stage A (0–61.85s): 8×8×8 Voxel Cube + Real Step-by-Step Greedy Sweep
     // -------------------------------------------------------------------------
     const N = 8;
     const HALF = (N - 1) / 2;
-    const boxGeo = new THREE.BoxGeometry(0.88, 0.88, 0.88);
-    const innerMat = new THREE.MeshStandardMaterial({ color: COLORS.innerRed, roughness: 0.58, metalness: 0.05 });
-    const shellMat = new THREE.MeshStandardMaterial({ color: COLORS.shellBlue, roughness: 0.56, metalness: 0.06 });
+    const boxGeo = new THREE.BoxGeometry(0.84, 0.84, 0.84);
+    const innerMat = new THREE.MeshStandardMaterial({ color: COLORS.innerRed, roughness: 0.5, metalness: 0.08 });
+    const shellMat = new THREE.MeshStandardMaterial({ color: COLORS.shellBlue, roughness: 0.46, metalness: 0.1 });
 
     const innerPositions = [];
     const shellPositions = [];
@@ -377,42 +439,70 @@
     const shellInst = new THREE.InstancedMesh(boxGeo, shellMat, shellPositions.length);
     stageCube.add(innerInst, shellInst);
 
-    // Crisp outer cube wireframe (shows 6 giant merged quads in phase 3!)
-    const bigCubeGeo = new THREE.BoxGeometry(N + 0.06, N + 0.06, N + 0.06);
-    const bigCubeMat = new THREE.MeshStandardMaterial({
-      color: COLORS.mergedGold,
-      roughness: 0.45,
-      metalness: 0.08,
-      transparent: true,
-      opacity: 0
-    });
-    const bigCubeMesh = new THREE.Mesh(bigCubeGeo, bigCubeMat);
-    stageCube.add(bigCubeMesh);
-
-    const bigCubeEdges = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(N + 0.14, N + 0.14, N + 0.14)),
-      new THREE.LineBasicMaterial({ color: COLORS.mergedGold, transparent: true, opacity: 0 })
+    // Subtle outer bounding wireframe (gives crisp diagram framing)
+    const cubeFrame = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(N + 0.06, N + 0.06, N + 0.06)),
+      new THREE.LineBasicMaterial({ color: 0x7cb8e8, transparent: true, opacity: 0.45 })
     );
-    stageCube.add(bigCubeEdges);
+    stageCube.add(cubeFrame);
 
-    // Glowing greedy-sweep ribbon across the top face (y = N/2 + 0.08)
-    const sweepGeo = new THREE.PlaneGeometry(N, 1);
-    sweepGeo.rotateX(-Math.PI / 2);
-    const sweepMat = new THREE.MeshBasicMaterial({
-      color: COLORS.mergedGold,
-      transparent: true,
-      opacity: 0,
+    // Real growing greedy quad on the TOP face (y = +N/2 + 0.06)
+    const greedyTopMat = new THREE.MeshStandardMaterial({
+      color: COLORS.gold,
+      emissive: 0x6b4e00,
+      emissiveIntensity: 0.35,
+      roughness: 0.42,
+      metalness: 0.1,
       side: THREE.DoubleSide
     });
-    const sweepPlane = new THREE.Mesh(sweepGeo, sweepMat);
-    sweepPlane.position.y = N / 2 + 0.12;
-    stageCube.add(sweepPlane);
+    const greedyTopGeo = new THREE.PlaneGeometry(1, 1);
+    greedyTopGeo.rotateX(-Math.PI / 2);
+    const greedyTop = new THREE.Mesh(greedyTopGeo, greedyTopMat);
+    greedyTop.position.y = N / 2 + 0.08;
+    stageCube.add(greedyTop);
+
+    const greedyTopBorder = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 0.08, 1)),
+      new THREE.LineBasicMaterial({ color: 0xffffff })
+    );
+    greedyTopBorder.position.y = N / 2 + 0.08;
+    stageCube.add(greedyTopBorder);
+
+    // Final 6-quad merged cube (crisp dark-bordered emerald/gold shell)
+    const mergedShellGroup = new THREE.Group();
+    const mergedShellMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(N - 0.02, N - 0.02, N - 0.02),
+      new THREE.MeshStandardMaterial({
+        color: COLORS.emerald,
+        roughness: 0.46,
+        metalness: 0.06,
+        transparent: true,
+        opacity: 0.96
+      })
+    );
+    const mergedShellWire = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(N + 0.02, N + 0.02, N + 0.02)),
+      new THREE.LineBasicMaterial({ color: 0xf4f5f8 })
+    );
+    // Clean single diagonal on each face showing 2 triangles per merged quad!
+    const diagPts = [];
+    const h = N / 2 + 0.025;
+    diagPts.push(new THREE.Vector3(-h, h, -h), new THREE.Vector3(h, h, h));     // top
+    diagPts.push(new THREE.Vector3(-h, -h, h), new THREE.Vector3(h, h, h));     // front
+    diagPts.push(new THREE.Vector3(h, -h, h), new THREE.Vector3(h, h, -h));     // right
+    diagPts.push(new THREE.Vector3(h, -h, -h), new THREE.Vector3(-h, h, -h));   // back
+    diagPts.push(new THREE.Vector3(-h, -h, -h), new THREE.Vector3(-h, h, h));   // left
+    const mergedDiag = new THREE.LineSegments(
+      new THREE.BufferGeometry().setFromPoints(diagPts),
+      new THREE.LineBasicMaterial({ color: 0x0b0e15, transparent: true, opacity: 0.85 })
+    );
+    mergedShellGroup.add(mergedShellMesh, mergedShellWire, mergedDiag);
+    stageCube.add(mergedShellGroup);
 
     // -------------------------------------------------------------------------
-    // 4. Stage B (44–55s): Stylized Procedural Voxel Island with REAL Greedy Mesh
+    // Stage B (61.85–76.85s & 103.8–109.2s): Real Greedy-Meshed Terrain Island
     // -------------------------------------------------------------------------
-    const ISZ = 14;
-    const IHEIGHT = 7;
+    const ISZ = 14, IHEIGHT = 7;
     const vox = new Uint8Array(ISZ * IHEIGHT * ISZ);
     const idx3 = (x, y, z) => (y * ISZ + z) * ISZ + x;
     const getV = (x, y, z) => (x < 0 || y < 0 || z < 0 || x >= ISZ || y >= IHEIGHT || z >= ISZ ? 0 : vox[idx3(x, y, z)]);
@@ -422,41 +512,23 @@
         const dx = (x - ISZ / 2 + 0.5) / (ISZ / 2);
         const dz = (z - ISZ / 2 + 0.5) / (ISZ / 2);
         const dist = Math.sqrt(dx * dx + dz * dz);
-        const ridge = Math.sin(x * 0.48) * Math.cos(z * 0.42) * 1.15;
-        const h = clamp(Math.round(4.6 - dist * 2.8 + ridge), 1, IHEIGHT - 1);
-        for (let y = 0; y < h; y++) {
-          let type = 3; // stone
-          if (y === h - 1) type = 1; // grass
-          else if (y >= h - 2) type = 2; // dirt
-          vox[idx3(x, y, z)] = type;
+        const ridge = Math.sin(x * 0.5) * Math.cos(z * 0.44) * 1.1;
+        const hh = clamp(Math.round(4.4 - dist * 2.6 + ridge), 1, IHEIGHT - 1);
+        for (let y = 0; y < hh; y++) {
+          vox[idx3(x, y, z)] = y === hh - 1 ? 1 : (y >= hh - 2 ? 2 : 3);
         }
       }
     }
 
-    const typeColor = {
-      1: new THREE.Color(COLORS.grass),
-      2: new THREE.Color(COLORS.dirt),
-      3: new THREE.Color(COLORS.stone)
-    };
-
-    // Real greedy mesher producing merged quads + wireframe edges
-    function buildGreedyIsland() {
-      const positions = [];
-      const normals = [];
-      const colors = [];
-      const lineVerts = [];
+    const tCol = { 1: new THREE.Color(COLORS.grass), 2: new THREE.Color(COLORS.dirt), 3: new THREE.Color(COLORS.stone) };
+    function buildIsland() {
+      const positions = [], normals = [], colors = [], lines = [];
       const dims = [ISZ, IHEIGHT, ISZ];
-      const ox = -ISZ / 2;
-      const oy = -2.2;
-      const oz = -ISZ / 2;
-      const scale = 0.52;
+      const sc = 0.56, ox = -ISZ / 2, oy = -2.0, oz = -ISZ / 2;
 
       for (let d = 0; d < 3; d++) {
-        const u = (d + 1) % 3;
-        const v = (d + 2) % 3;
-        const x = [0, 0, 0];
-        const q = [0, 0, 0];
-        q[d] = 1;
+        const u = (d + 1) % 3, v = (d + 2) % 3;
+        const x = [0, 0, 0], q = [0, 0, 0]; q[d] = 1;
         const mask = new Int16Array(dims[u] * dims[v]);
 
         for (x[d] = -1; x[d] < dims[d]; ) {
@@ -465,177 +537,132 @@
             for (x[u] = 0; x[u] < dims[u]; x[u]++) {
               const a = x[d] >= 0 ? getV(x[0], x[1], x[2]) : 0;
               const b = x[d] < dims[d] - 1 ? getV(x[0] + q[0], x[1] + q[1], x[2] + q[2]) : 0;
-              if ((a !== 0) === (b !== 0)) mask[n++] = 0;
-              else if (a !== 0) mask[n++] = a;
-              else mask[n++] = -b;
+              mask[n++] = (a !== 0) === (b !== 0) ? 0 : (a !== 0 ? a : -b);
             }
           }
-          x[d]++;
-          n = 0;
+          x[d]++; n = 0;
           for (let j = 0; j < dims[v]; j++) {
             for (let i = 0; i < dims[u]; ) {
               const c = mask[n];
               if (c !== 0) {
-                let w = 1;
-                while (i + w < dims[u] && mask[n + w] === c) w++;
-                let h = 1;
-                let done = false;
-                while (j + h < dims[v]) {
-                  for (let k = 0; k < w; k++) {
-                    if (mask[n + k + h * dims[u]] !== c) { done = true; break; }
-                  }
-                  if (done) break;
-                  h++;
+                let w = 1; while (i + w < dims[u] && mask[n + w] === c) w++;
+                let hh = 1, done = false;
+                while (j + hh < dims[v]) {
+                  for (let k = 0; k < w; k++) if (mask[n + k + hh * dims[u]] !== c) { done = true; break; }
+                  if (done) break; hh++;
                 }
-
-                x[u] = i;
-                x[v] = j;
+                x[u] = i; x[v] = j;
                 const du = [0, 0, 0]; du[u] = w;
-                const dv = [0, 0, 0]; dv[v] = h;
-                const p0 = [(x[0] + ox) * scale, (x[1] + oy) * scale, (x[2] + oz) * scale];
-                const p1 = [(x[0] + du[0] + ox) * scale, (x[1] + du[1] + oy) * scale, (x[2] + du[2] + oz) * scale];
-                const p2 = [(x[0] + du[0] + dv[0] + ox) * scale, (x[1] + du[1] + dv[1] + oy) * scale, (x[2] + du[2] + dv[2] + oz) * scale];
-                const p3 = [(x[0] + dv[0] + ox) * scale, (x[1] + dv[1] + oy) * scale, (x[2] + dv[2] + oz) * scale];
-
-                const nVec = [0, 0, 0];
-                nVec[d] = c > 0 ? 1 : -1;
-                const col = typeColor[Math.abs(c)];
-
+                const dv = [0, 0, 0]; dv[v] = hh;
+                const p0 = [(x[0] + ox) * sc, (x[1] + oy) * sc, (x[2] + oz) * sc];
+                const p1 = [(x[0] + du[0] + ox) * sc, (x[1] + du[1] + oy) * sc, (x[2] + du[2] + oz) * sc];
+                const p2 = [(x[0] + du[0] + dv[0] + ox) * sc, (x[1] + du[1] + dv[1] + oy) * sc, (x[2] + du[2] + dv[2] + oz) * sc];
+                const p3 = [(x[0] + dv[0] + ox) * sc, (x[1] + dv[1] + oy) * sc, (x[2] + dv[2] + oz) * sc];
+                const nv = [0, 0, 0]; nv[d] = c > 0 ? 1 : -1;
+                const col = tCol[Math.abs(c)];
                 const tri = c > 0 ? [p0, p1, p2, p0, p2, p3] : [p0, p2, p1, p0, p3, p2];
                 for (const p of tri) {
                   positions.push(p[0], p[1], p[2]);
-                  normals.push(nVec[0], nVec[1], nVec[2]);
+                  normals.push(nv[0], nv[1], nv[2]);
                   colors.push(col.r, col.g, col.b);
                 }
-
-                const eps = 0.008;
-                const o = (p) => [p[0] + nVec[0] * eps, p[1] + nVec[1] * eps, p[2] + nVec[2] * eps];
+                const eps = 0.012;
+                const o = (p) => [p[0] + nv[0] * eps, p[1] + nv[1] * eps, p[2] + nv[2] * eps];
                 const e0 = o(p0), e1 = o(p1), e2 = o(p2), e3 = o(p3);
-                lineVerts.push(...e0, ...e1, ...e1, ...e2, ...e2, ...e3, ...e3, ...e0);
-
-                for (let l = 0; l < h; l++) {
-                  for (let k = 0; k < w; k++) mask[n + k + l * dims[u]] = 0;
-                }
+                lines.push(...e0, ...e1, ...e1, ...e2, ...e2, ...e3, ...e3, ...e0);
+                for (let l = 0; l < hh; l++) for (let k = 0; k < w; k++) mask[n + k + l * dims[u]] = 0;
                 i += w; n += w;
-              } else {
-                i++; n++;
-              }
+              } else { i++; n++; }
             }
           }
         }
       }
-
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-      geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
-      geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-
-      const lineGeo = new THREE.BufferGeometry();
-      lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(lineVerts, 3));
-      return { geo, lineGeo };
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      g.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+      g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+      const lg = new THREE.BufferGeometry();
+      lg.setAttribute('position', new THREE.Float32BufferAttribute(lines, 3));
+      return { g, lg };
     }
 
-    const islandData = buildGreedyIsland();
-    const islandMesh = new THREE.Mesh(
-      islandData.geo,
-      new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.68, metalness: 0.02 })
+    const isl = buildIsland();
+    stageIsland.add(
+      new THREE.Mesh(isl.g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.65, metalness: 0.02 })),
+      new THREE.LineSegments(isl.lg, new THREE.LineBasicMaterial({ color: 0xf2c94c, transparent: true, opacity: 0.8 }))
     );
-    const islandLines = new THREE.LineSegments(
-      islandData.lineGeo,
-      new THREE.LineBasicMaterial({ color: 0xf2c94c, transparent: true, opacity: 0.72 })
-    );
-    stageIsland.add(islandMesh, islandLines);
 
     // -------------------------------------------------------------------------
-    // 5. Stage C (55–85s): Ambient Occlusion Diagonal Artifact vs Flipped Fix
+    // Stage C (76.85–103.8s): Clean Side-by-Side BAD vs FIXED AO Tiles
     // -------------------------------------------------------------------------
-    const aoFloorSize = 4.6;
-    const aoGeoBad = new THREE.BufferGeometry();
-    const aoVertsBad = new Float32Array([
-      -aoFloorSize/2, 0, -aoFloorSize/2,
-       aoFloorSize/2, 0, -aoFloorSize/2,
-       aoFloorSize/2, 0,  aoFloorSize/2,
-      -aoFloorSize/2, 0, -aoFloorSize/2,
-       aoFloorSize/2, 0,  aoFloorSize/2,
-      -aoFloorSize/2, 0,  aoFloorSize/2
-    ]);
-    // Vertex lighting: dark corner at (-, +), bright at others -> BAD split hides/streaks crease
-    const darkC = new THREE.Color(0x28322f);
-    const midC = new THREE.Color(0x63b870);
-    const brightC = new THREE.Color(0x74d882);
-    const aoColBad = new Float32Array([
-      brightC.r, brightC.g, brightC.b,
-      brightC.r, brightC.g, brightC.b,
-      darkC.r, darkC.g, darkC.b,
-      brightC.r, brightC.g, brightC.b,
-      darkC.r, darkC.g, darkC.b,
-      midC.r, midC.g, midC.b
-    ]);
-    aoGeoBad.setAttribute('position', new THREE.BufferAttribute(aoVertsBad, 3));
-    aoGeoBad.setAttribute('color', new THREE.BufferAttribute(aoColBad, 3));
-    aoGeoBad.computeVertexNormals();
+    function makeAOTile(isFixed, colorBorderHex) {
+      const grp = new THREE.Group();
+      const s = 3.2;
+      const dark = new THREE.Color(0x0b1210);
+      const bright = new THREE.Color(0x88ef9a);
 
-    const aoGeoGood = new THREE.BufferGeometry();
-    const aoVertsGood = new Float32Array([
-      -aoFloorSize/2, 0, -aoFloorSize/2,
-       aoFloorSize/2, 0, -aoFloorSize/2,
-      -aoFloorSize/2, 0,  aoFloorSize/2,
-       aoFloorSize/2, 0, -aoFloorSize/2,
-       aoFloorSize/2, 0,  aoFloorSize/2,
-      -aoFloorSize/2, 0,  aoFloorSize/2
-    ]);
-    const aoColGood = new Float32Array([
-      brightC.r, brightC.g, brightC.b,
-      brightC.r, brightC.g, brightC.b,
-      midC.r, midC.g, midC.b,
-      brightC.r, brightC.g, brightC.b,
-      darkC.r, darkC.g, darkC.b,
-      midC.r, midC.g, midC.b
-    ]);
-    aoGeoGood.setAttribute('position', new THREE.BufferAttribute(aoVertsGood, 3));
-    aoGeoGood.setAttribute('color', new THREE.BufferAttribute(aoColGood, 3));
-    aoGeoGood.computeVertexNormals();
+      // Corners: (-,-)=bright, (+,-)=bright, (+,+)=DARK (blocked), (-,+)=bright
+      const v0 = [-s/2, 0, -s/2], v1 = [s/2, 0, -s/2], v2 = [s/2, 0, s/2], v3 = [-s/2, 0, s/2];
+      let verts, cols, diag;
+      if (!isFixed) {
+        // BAD split: v0 -> v2 (streaks dark across the whole diagonal!)
+        verts = [...v0, ...v1, ...v2, ...v0, ...v2, ...v3];
+        cols = [
+          bright.r, bright.g, bright.b, bright.r, bright.g, bright.b, dark.r, dark.g, dark.b,
+          bright.r, bright.g, bright.b, dark.r, dark.g, dark.b, bright.r, bright.g, bright.b
+        ];
+        diag = [new THREE.Vector3(v0[0], 0.05, v0[2]), new THREE.Vector3(v2[0], 0.05, v2[2])];
+      } else {
+        // FIXED split: v1 -> v3 (clean symmetric corner shadow!)
+        verts = [...v0, ...v1, ...v3, ...v1, ...v2, ...v3];
+        cols = [
+          bright.r, bright.g, bright.b, bright.r, bright.g, bright.b, bright.r, bright.g, bright.b,
+          bright.r, bright.g, bright.b, dark.r, dark.g, dark.b, bright.r, bright.g, bright.b
+        ];
+        diag = [new THREE.Vector3(v1[0], 0.05, v1[2]), new THREE.Vector3(v3[0], 0.05, v3[2])];
+      }
 
-    const aoMatShared = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
-    const aoQuadBad = new THREE.Mesh(aoGeoBad, aoMatShared);
-    const aoQuadGood = new THREE.Mesh(aoGeoGood, aoMatShared);
-    stageAO.add(aoQuadBad, aoQuadGood);
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+      grp.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })));
 
-    // Tall wall block creating the ambient occlusion corner
-    const wallBlock = new THREE.Mesh(
-      new THREE.BoxGeometry(2.1, 2.5, 2.1),
-      new THREE.MeshStandardMaterial({ color: COLORS.stone, roughness: 0.62 })
-    );
-    wallBlock.position.set(1.35, 1.25, 1.35);
-    stageAO.add(wallBlock);
+      // Crisp border
+      grp.add(new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(s, 0.08, s)),
+        new THREE.LineBasicMaterial({ color: colorBorderHex })
+      ));
+      // Glowing diagonal indicator
+      grp.add(new THREE.LineSegments(
+        new THREE.BufferGeometry().setFromPoints(diag),
+        new THREE.LineBasicMaterial({ color: colorBorderHex })
+      ));
+      // Corner occlusion dot at blocked corner (+s/2, +s/2)
+      const dot = new THREE.Mesh(
+        new THREE.SphereGeometry(0.22, 16, 16),
+        new THREE.MeshBasicMaterial({ color: 0x050609 })
+      );
+      dot.position.set(s/2, 0.14, s/2);
+      grp.add(dot);
+      // Small translucent blocker cube in corner so viewers instantly see *why* it's dark
+      const blocker = new THREE.Mesh(
+        new THREE.BoxGeometry(0.85, 0.85, 0.85),
+        new THREE.MeshStandardMaterial({ color: 0x3b4459, roughness: 0.6 })
+      );
+      blocker.position.set(s/2 - 0.18, 0.45, s/2 - 0.18);
+      grp.add(blocker);
 
-    // Diagonal indicator lines (red = bad split, green = flipped fix)
-    const diagBadLine = new THREE.LineSegments(
-      new THREE.BufferGeometry().setFromPoints([
-        new THREE.Vector3(-aoFloorSize/2, 0.04, -aoFloorSize/2),
-        new THREE.Vector3( aoFloorSize/2, 0.04,  aoFloorSize/2)
-      ]),
-      new THREE.LineBasicMaterial({ color: COLORS.innerRed })
-    );
-    const diagGoodLine = new THREE.LineSegments(
-      new THREE.BufferGeometry().setFromPoints([
-        new THREE.Vector3( aoFloorSize/2, 0.04, -aoFloorSize/2),
-        new THREE.Vector3(-aoFloorSize/2, 0.04,  aoFloorSize/2)
-      ]),
-      new THREE.LineBasicMaterial({ color: COLORS.mergedGreen })
-    );
-    stageAO.add(diagBadLine, diagGoodLine);
+      return grp;
+    }
 
-    // Quad outer border wireframe
-    const aoBorder = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(aoFloorSize, 0.05, aoFloorSize)),
-      new THREE.LineBasicMaterial({ color: 0xf4f5f8 })
-    );
-    aoBorder.position.y = 0.02;
-    stageAO.add(aoBorder);
+    const aoTileBad = makeAOTile(false, COLORS.innerRed);
+    const aoTileGood = makeAOTile(true, COLORS.emerald);
+    aoTileBad.position.set(-2.25, 0.1, 0);
+    aoTileGood.position.set(2.25, 0.1, 0);
+    stageAO.add(aoTileBad, aoTileGood);
 
     // -------------------------------------------------------------------------
-    // 6. DOM references
+    // DOM Elements
     // -------------------------------------------------------------------------
     const badgeEl = document.getElementById('badge');
     const badgeText = document.getElementById('badge-text');
@@ -646,18 +673,13 @@
     const metricSub = document.getElementById('metric-sub');
     const captionBox = document.getElementById('caption-box');
     const progressFill = document.getElementById('progress-fill');
+    const sweepPill = document.getElementById('sweep-pill');
+    const aoLabels = document.getElementById('ao-labels');
+    const aoTagGood = document.getElementById('ao-tag-good');
     const formulaChip = document.getElementById('formula-chip');
+    const loopFade = document.getElementById('loop-fade');
 
     const dummy = new THREE.Object3D();
-
-    function updateCaption(t) {
-      let text = CAPTIONS[0][2];
-      for (const [s, e, line] of CAPTIONS) {
-        if (t >= s && t <= e) { text = line; break; }
-      }
-      if (captionBox.textContent !== text) captionBox.textContent = text;
-      progressFill.style.width = `${clamp((t / 85) * 100, 0, 100).toFixed(2)}%`;
-    }
 
     function setAccent(hex) {
       badgeEl.style.borderColor = hex;
@@ -667,109 +689,129 @@
       progressFill.style.background = hex;
     }
 
-    // -------------------------------------------------------------------------
-    // 7. Pure Render Function: renderAt(t)
-    // -------------------------------------------------------------------------
+    function updateCaption(t) {
+      let text = CAPTIONS[0][2];
+      for (const [s, e, line] of CAPTIONS) {
+        if (t >= s && t <= e) { text = line; break; }
+      }
+      if (captionBox.textContent !== text) captionBox.textContent = text;
+      progressFill.style.width = `${clamp((t / DURATION) * 100, 0, 100).toFixed(2)}%`;
+    }
+
     function renderAt(rawT) {
-      const t = clamp(Number(rawT) || 0, 0, 85);
+      const t = clamp(Number(rawT) || 0, 0, DURATION);
       updateCaption(t);
 
-      // Hide all stages first, enable the active one
-      stageCube.visible = t < 44.0;
-      stageIsland.visible = (t >= 44.0 && t < 55.0) || t >= 79.5;
-      stageAO.visible = t >= 55.0 && t < 79.5;
+      // Gentle loop fade at very start and very end (removes jarring hard cut)
+      const fadeIn = 1 - smoothstep(0.0, 0.35, t);
+      const fadeOut = smoothstep(DURATION - 0.65, DURATION, t);
+      loopFade.style.opacity = String(Math.max(fadeIn, fadeOut));
+
+      stageCube.visible = t < 61.85;
+      stageIsland.visible = (t >= 61.85 && t < 76.85) || t >= 103.8;
+      stageAO.visible = t >= 76.85 && t < 103.8;
+
+      sweepPill.style.opacity = '0';
+      aoLabels.style.opacity = '0';
       formulaChip.style.opacity = '0';
 
-      if (t < 44.0) {
-        // Camera gentle orbit around the 8x8x8 cube
-        const zoomIn = smoothstep(24.0, 31.0, t);
-        const angle = 0.55 + t * 0.14;
-        const radius = lerp(19.5, 16.0, zoomIn);
-        const camY = lerp(9.0, 11.8, zoomIn);
+      if (t < 61.85) {
+        // Generously pulled back hero framing (ZERO clipping at screen edges!)
+        const craneUp = smoothstep(39.0, 48.0, t) * (1 - smoothstep(56.5, 61.0, t));
+        const angle = 0.65 + t * 0.085;
+        const radius = lerp(24.5, 19.5, craneUp);
+        const camY = lerp(11.5, 16.5, craneUp);
         camera.position.set(Math.cos(angle) * radius, camY, Math.sin(angle) * radius);
-        camera.lookAt(0, -0.4, 0);
+        camera.lookAt(0, -0.3, 0);
 
-        // Phase 1 (0–8): Solid cube
-        // Phase 2 (8–24): Explode to show hidden red interior cubes, then cull them
-        const explode = smoothstep(8.2, 13.5, t) * (1 - smoothstep(19.5, 23.8, t));
-        const innerCull = smoothstep(16.8, 22.8, t);
-        const shellScale = lerp(1.0, 1.0, 0);
+        // Explode at 17.5s, cull inner red blocks at 28.1s
+        const explode = smoothstep(17.2, 21.8, t) * (1 - smoothstep(29.8, 33.0, t));
+        const innerCull = smoothstep(27.8, 31.5, t);
 
         for (let i = 0; i < innerPositions.length; i++) {
           const [px, py, pz] = innerPositions[i];
-          const spread = 1 + explode * 0.72;
-          const sc = lerp(1.0, 0.001, innerCull);
+          const spread = 1 + explode * 0.68;
           dummy.position.set(px * spread, py * spread, pz * spread);
-          dummy.scale.setScalar(sc);
+          dummy.scale.setScalar(lerp(1.0, 0.001, innerCull));
           dummy.updateMatrix();
           innerInst.setMatrixAt(i, dummy.matrix);
         }
         innerInst.instanceMatrix.needsUpdate = true;
 
-        // Shrink outer voxels slightly as greedy merged cube takes over (33–41s)
-        const mergeK = smoothstep(32.5, 40.5, t);
+        // REAL Step-by-step greedy top sweep:
+        // 48.8–53.5s: widen 1 -> 8 along X
+        // 53.5–56.8s: deepen 1 -> 8 along Z
+        const showGreedy = t >= 47.0 && t < 58.5;
+        const widthSteps = showGreedy ? Math.max(1, Math.min(8, Math.round(lerp(1, 8, smoothstep(49.2, 53.2, t))))) : 1;
+        const depthSteps = showGreedy ? Math.max(1, Math.min(8, Math.round(lerp(1, 8, smoothstep(53.5, 56.5, t))))) : 1;
+
+        greedyTop.visible = showGreedy;
+        greedyTopBorder.visible = showGreedy;
+        if (showGreedy) {
+          greedyTop.scale.set(widthSteps, 1, depthSteps);
+          greedyTop.position.x = -N / 2 + widthSteps / 2;
+          greedyTop.position.z = -N / 2 + depthSteps / 2;
+          greedyTopBorder.scale.set(widthSteps, 1, depthSteps);
+          greedyTopBorder.position.set(greedyTop.position.x, N / 2 + 0.08, greedyTop.position.z);
+          greedyTopMat.color.setHex(depthSteps >= 8 ? COLORS.emerald : COLORS.gold);
+
+          sweepPill.style.opacity = '1';
+          sweepPill.textContent = depthSteps >= 8
+            ? 'MERGED: 8 × 8  (1 QUAD)'
+            : `MERGING: ${widthSteps} × ${depthSteps}`;
+        }
+
+        const mergeAll = smoothstep(57.2, 60.6, t);
         for (let i = 0; i < shellPositions.length; i++) {
           const [px, py, pz] = shellPositions[i];
-          const spread = 1 + explode * 0.92;
-          const sc = lerp(1.0, 0.001, smoothstep(39.0, 42.0, t));
+          const spread = 1 + explode * 0.85;
           dummy.position.set(px * spread, py * spread, pz * spread);
-          dummy.scale.setScalar(sc);
+          dummy.scale.setScalar(lerp(1.0, 0.001, mergeAll));
           dummy.updateMatrix();
           shellInst.setMatrixAt(i, dummy.matrix);
         }
         shellInst.instanceMatrix.needsUpdate = true;
 
-        // Greedy sweep band across top face (28–38s)
-        const sweepK = (t - 28.0) / 10.0;
-        if (sweepK >= 0 && sweepK <= 1) {
-          sweepMat.opacity = 0.75 * Math.sin(sweepK * Math.PI);
-          sweepPlane.position.z = lerp(-N / 2 + 0.5, N / 2 - 0.5, easeInOutCubic(sweepK));
-          sweepPlane.scale.z = lerp(1.0, 2.2, sweepK);
-        } else {
-          sweepMat.opacity = 0;
-        }
+        mergedShellGroup.visible = mergeAll > 0.02;
+        mergedShellGroup.scale.setScalar(lerp(0.96, 1.0, mergeAll));
 
-        bigCubeMat.opacity = lerp(0, 0.92, mergeK);
-        bigCubeEdges.material.opacity = lerp(0, 1.0, smoothstep(31.5, 39.0, t));
-
-        // HUD updates
-        if (t < 8.0) {
+        // HUD
+        if (t < 12.15) {
           setAccent(COLORS.red);
           badgeText.textContent = '3,072 QUADS';
           headlineEl.textContent = 'Every Block Lies to You';
           metricLabel.textContent = '8×8×8 SOLID CUBE';
           metricValue.textContent = '3,072 quads';
           metricSub.textContent = '6,144 triangles';
-        } else if (t < 24.0) {
-          setAccent(t < 17 ? COLORS.red : COLORS.amber);
+        } else if (t < 33.75) {
+          setAccent(t < 28.0 ? COLORS.red : COLORS.amber);
           badgeText.textContent = 'FIX 1 · FACE CULLING';
           headlineEl.textContent = '87.5% Were Invisible';
           metricLabel.textContent = 'AFTER CULLING';
-          const q = lerp(3072, 384, easeOutCubic((t - 16.5) / 6.0));
+          const q = lerp(3072, 384, easeOutCubic((t - 28.0) / 4.8));
           metricValue.textContent = `${fmtInt(q)} quads`;
-          metricSub.textContent = t < 17 ? 'hidden interior buried' : '−87.5% faces removed';
+          metricSub.textContent = t < 28.0 ? 'buried interior blocks' : '−87.5% faces removed';
         } else {
-          setAccent(t < 39 ? COLORS.amber : COLORS.green);
+          setAccent(t < 57.5 ? COLORS.amber : COLORS.green);
           badgeText.textContent = 'FIX 2 · GREEDY MESHING';
           headlineEl.textContent = 'Merge Every Match';
           metricLabel.textContent = 'SOLID 8×8×8 CUBE';
-          const q = lerp(384, 6, easeOutCubic((t - 32.5) / 7.5));
+          const q = lerp(384, 6, easeOutCubic((t - 56.8) / 3.8));
           metricValue.textContent = `${fmtInt(q)} quads`;
-          metricSub.textContent = q <= 10 ? '−99.8% total cut' : 'sweeping rows & columns';
+          metricSub.textContent = q <= 10 ? '−99.8% total cut' : 'stretch wide, then tall';
         }
-      } else if ((t >= 44.0 && t < 55.0) || t >= 79.5) {
-        // Real greedy-meshed voxel terrain island
-        const localT = t >= 79.5 ? (t - 79.5) : (t - 44.0);
-        const angle = 0.72 + localT * 0.19;
-        camera.position.set(Math.cos(angle) * 14.5, 7.6, Math.sin(angle) * 14.5);
-        camera.lookAt(0, 0.2, 0);
-
+      } else if ((t >= 61.85 && t < 76.85) || t >= 103.8) {
+        const localT = t >= 103.8 ? (t - 103.8) : (t - 61.85);
+        const angle = 0.7 + localT * 0.22;
+        camera.position.set(Math.cos(angle) * 18.5, 9.2, Math.sin(angle) * 18.5);
+        camera.lookAt(0, -0.2, 0);
         setAccent(COLORS.green);
-        if (t < 55.0) {
+
+        if (t < 76.85) {
           badgeText.textContent = 'REAL 32³ CHUNK';
           headlineEl.textContent = '94.38% Fewer Vertices';
           metricLabel.textContent = 'VERTICES SAVED';
-          const v = lerp(72792, 4092, easeOutCubic((t - 45.0) / 5.5));
+          const v = lerp(72792, 4092, easeOutCubic((t - 66.0) / 7.5));
           metricValue.textContent = fmtInt(v);
           metricSub.textContent = '72,792 → 4,092 (−94.38%)';
         } else {
@@ -777,52 +819,48 @@
           headlineEl.textContent = 'Smooth & 94.38% Lighter';
           metricLabel.textContent = 'FINAL RESULT';
           metricValue.textContent = '−94.38%';
-          metricSub.textContent = 'seam gone · ready for 60 fps';
+          metricSub.textContent = 'seam gone · crisp lighting';
         }
       } else {
-        // Stage C (55–79.5s): Ambient Occlusion diagonal crease -> flipped fix
-        const isFixed = t >= 69.0;
-        const angle = lerp(-0.85, -0.45, smoothstep(55.0, 79.0, t));
-        camera.position.set(Math.cos(angle) * 8.4, 5.2, Math.sin(angle) * 8.4);
-        camera.lookAt(0.25, 0.35, 0.25);
+        // Side-by-side BAD vs FIXED Ambient Occlusion showcase (ZERO overlap!)
+        camera.position.set(0, 7.6, 10.6);
+        camera.lookAt(0, -0.35, 0);
+        const wobble = Math.sin((t - 76.85) * 0.45) * 0.14;
+        aoTileBad.rotation.y = wobble;
+        aoTileGood.rotation.y = -wobble;
 
-        aoQuadBad.visible = !isFixed;
-        diagBadLine.visible = !isFixed;
-        aoQuadGood.visible = isFixed;
-        diagGoodLine.visible = isFixed;
+        const showFix = t >= 94.8;
+        aoTileGood.visible = showFix;
+        aoTileBad.position.x = showFix ? -2.25 : 0;
+        aoLabels.style.opacity = '1';
+        aoTagGood.style.opacity = showFix ? '1' : '0.18';
 
-        if (!isFixed) {
+        if (!showFix) {
           setAccent(COLORS.red);
           badgeText.textContent = 'SECOND PROBLEM';
           headlineEl.textContent = 'Lighting Just Broke';
-          metricLabel.textContent = 'SHADING ARTIFACT';
-          metricValue.textContent = 'BAD DIAGONAL';
-          metricSub.textContent = 'corner shadow streaks across quad';
+          metricLabel.textContent = 'CORNER SHADOW BUG';
+          metricValue.textContent = 'BAD SPLIT';
+          metricSub.textContent = 'dark crease streaks across quad';
         } else {
           setAccent(COLORS.green);
           badgeText.textContent = '1-LINE FIX';
           headlineEl.textContent = 'Flip the Diagonal';
           metricLabel.textContent = 'AMBIENT OCCLUSION';
-          metricValue.textContent = 'FLIPPED';
-          metricSub.textContent = 'shadow interpolated symmetrically';
-          formulaChip.style.opacity = String(smoothstep(69.5, 72.0, t));
+          metricValue.textContent = 'SMOOTH';
+          metricSub.textContent = 'symmetric corner shadow';
+          formulaChip.style.opacity = String(smoothstep(95.2, 97.5, t));
         }
       }
 
       renderer.render(scene, camera);
     }
 
-    // -------------------------------------------------------------------------
-    // 8. HyperFrames buildReady + hf-seek integration (SwiftShader warm-up)
-    // -------------------------------------------------------------------------
     window.__hf = window.__hf || {};
     window.__hf.buildReady = window.__hf.buildReady || {};
     window.__hf.buildReady['three-scene'] = (async () => {
-      if (renderer.compileAsync) {
-        await renderer.compileAsync(scene, camera);
-      }
+      if (renderer.compileAsync) await renderer.compileAsync(scene, camera);
       renderAt(0);
-      // Force SwiftShader to execute initial shader compilation before frame 0 capture
       const gl = renderer.getContext();
       const px = new Uint8Array(4);
       gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
@@ -832,13 +870,8 @@
       renderAt(e.detail.time);
     });
 
-    // Standalone static preview support via URL query (?t=32) — zero timers/rAF
     const params = new URLSearchParams(window.location.search);
-    if (params.has('t')) {
-      renderAt(parseFloat(params.get('t')));
-    } else {
-      renderAt(0);
-    }
+    renderAt(params.has('t') ? parseFloat(params.get('t')) : 0);
   </script>
 </body>
 </html>

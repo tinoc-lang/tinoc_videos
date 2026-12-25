@@ -5,7 +5,7 @@
   "renderEngine": "hyperframes",
   "hyperframesEntry": "episodes/vox01-short-greedy-meshing/hyperframes",
   "fps": 30,
-  "durationSeconds": 85,
+  "durationSeconds": 109.2,
   "engine": "fish",
   "voice": "my_voice",
   "fishModel": "s3-pro-free",
