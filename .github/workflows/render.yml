@@ -299,7 +299,7 @@ jobs:
                   exit 1
                 fi
                 if [ -s "public/audio/${ep}.mp3" ]; then
-                  ffmpeg -loglevel error -y -i "$RAW_MP4" -i "public/audio/${ep}.mp3"                     -map 0:v:0 -map 1:a:0 -c:v libx264 -pix_fmt yuv420p -crf 18 -preset medium                     -c:a aac -b:a 192k -ar 48000 -shortest -movflags +faststart "output/${ep}.mp4"
+                  ffmpeg -loglevel error -y -i "$RAW_MP4" -i "public/audio/${ep}.mp3"                     -map 0:v:0 -map 1:a:0 -c:v libx264 -pix_fmt yuv420p -crf 18 -preset medium                     -af "afade=t=out:st=29.2:d=0.8" -c:a aac -b:a 192k -ar 48000 -t 30.0 -movflags +faststart "output/${ep}.mp4"
                 else
                   ffmpeg -loglevel error -y -i "$RAW_MP4" -c:v libx264 -pix_fmt yuv420p -crf 18 -movflags +faststart "output/${ep}.mp4"
                 fi
