@@ -1,0 +1,13 @@
+{
+  "voiceless": true,
+  "targetDurationSec": 30.0,
+  "beats": [
+    { "id": "hook", "start": 0.0, "end": 3.2, "narration": "", "note": "Title hook: Proof that 0 = 1" },
+    { "id": "step1", "start": 3.2, "end": 6.0, "narration": "", "note": "Start integral: int (1/x) dx (x != 0)" },
+    { "id": "step2", "start": 6.0, "end": 10.5, "narration": "", "note": "Choose u = 1/x, dv = dx; du = -1/x^2 dx, v = x" },
+    { "id": "step3", "start": 10.5, "end": 15.5, "narration": "", "note": "Apply integration by parts formula" },
+    { "id": "step4", "start": 15.5, "end": 20.5, "narration": "", "note": "Simplify to int (1/x) dx = 1 + int (1/x) dx" },
+    { "id": "cancel", "start": 20.5, "end": 24.5, "narration": "", "note": "Illegal cancel of both indefinite integrals -> 0 = 1" },
+    { "id": "payoff", "start": 24.5, "end": 30.0, "narration": "", "note": "Hero 0 = 1 + One step is illegal. Find it. -> clean loop" }
+  ]
+}
