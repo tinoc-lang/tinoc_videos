@@ -299,7 +299,9 @@ jobs:
                   exit 1
                 fi
                 if [ -s "public/audio/${ep}.mp3" ]; then
-                  ffmpeg -loglevel error -y -i "$RAW_MP4" -i "public/audio/${ep}.mp3"                     -map 0:v:0 -map 1:a:0 -c:v libx264 -pix_fmt yuv420p -crf 18 -preset medium                     -af "afade=t=out:st=29.2:d=0.8" -c:a aac -b:a 192k -ar 48000 -t 30.0 -movflags +faststart "output/${ep}.mp4"
+                  EP_DUR=$(python3 -c 'import json,os,sys; p=sys.argv[1]; d=json.load(open(p)) if os.path.exists(p) else {}; v=float(d.get("targetDurationSec", 30.0)); print("%.2f" % v)' "episodes/${ep}/meta.json")
+                  EP_FADE_ST=$(python3 -c 'import sys; d=float(sys.argv[1]); print("%.2f" % max(0.0, d-0.8))' "$EP_DUR")
+                  ffmpeg -loglevel error -y -i "$RAW_MP4" -i "public/audio/${ep}.mp3"                     -map 0:v:0 -map 1:a:0 -c:v libx264 -pix_fmt yuv420p -crf 18 -preset medium                     -af "afade=t=out:st=${EP_FADE_ST}:d=0.8" -c:a aac -b:a 192k -ar 48000 -t "${EP_DUR}" -movflags +faststart "output/${ep}.mp4"
                 else
                   ffmpeg -loglevel error -y -i "$RAW_MP4" -c:v libx264 -pix_fmt yuv420p -crf 18 -movflags +faststart "output/${ep}.mp4"
                 fi

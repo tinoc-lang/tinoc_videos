@@ -37,7 +37,7 @@ def all_episodes() -> list[str]:
     return sorted(
         p.name
         for p in EPISODES_DIR.iterdir()
-        if p.is_dir() and (p / "meta.json").exists() and (p / "script.json").exists()
+        if p.is_dir() and (p / "meta.json").exists() and ((p / "script.json").exists() or (p / "manim" / "scene.py").exists())
     )
 
 

@@ -1,0 +1,28 @@
+{
+  "slug": "math05-short-proof-two-greater-than-three",
+  "episodeBadge": "SHORT · FAKE PROOF",
+  "format": "short",
+  "renderEngine": "manim",
+  "manimEntry": "episodes/math05-short-proof-two-greater-than-three/manim/scene.py",
+  "manimScene": "MainScene",
+  "width": 1080,
+  "height": 1920,
+  "fps": 60,
+  "targetDurationSec": 24,
+  "engine": "none",
+  "voiceless": true,
+  "bgmTrack": "Gymnopedie No. 1 — Kevin MacLeod (CC BY 4.0)",
+  "title": "Proof that 2 > 3",
+  "youtubeTitle": "Proof that 2 > 3",
+  "youtubeDescription": "Spot the exact line where it breaks. 👀\n\nMusic Attribution:\n\"Gymnopedie No. 1\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/\nSource: https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100787\nChanges made: Trimmed to 24s with subtle loop fade.\n\n#Math #Algebra #MathProof #SATMath #JEEMaths #Shorts",
+  "tags": [
+    "proof that 2 > 3",
+    "2 greater than 3 proof",
+    "logarithm inequality trap",
+    "spot the mistake math",
+    "fake math proof",
+    "algebra shorts",
+    "manim",
+    "StaticCast"
+  ]
+}
