@@ -359,8 +359,11 @@ jobs:
               if [ -s "episodes/${ep}/generated/render_data.json" ]; then
                 cp "episodes/${ep}/generated/render_data.json" "output/${ep}.render_data.json"
               fi
-              if [ "${{ inputs.voice_only }}" = "true" ] && [ "${{ inputs.split_parts }}" != "" ] && [ "${{ inputs.split_parts }}" != "0" ]; then
-                "$PYBIN" scripts/split_voice_parts.py "$ep" --parts "${{ inputs.split_parts }}"
+              if [ "${{ inputs.voice_only }}" = "true" ]; then
+                if [ "${{ inputs.split_parts }}" != "" ] && [ "${{ inputs.split_parts }}" != "0" ]; then
+                  "$PYBIN" scripts/split_voice_parts.py "$ep" --parts "${{ inputs.split_parts }}"
+                fi
+                "$PYBIN" -c 'import sys,zipfile; from pathlib import Path; ep=sys.argv[1]; out=Path("output"); fs=sorted(set(list(out.glob(f"{ep}.mp3"))+list(out.glob(f"{ep}_part*.mp3"))+list(out.glob(f"{ep}_part*.json"))+list(out.glob(f"{ep}.parts.json"))+list(out.glob(f"{ep}.render_data.json"))+list(out.glob(f"{ep}.srt")))); zp=out/f"{ep}_voices.zip"; zf=zipfile.ZipFile(zp,"w",compression=zipfile.ZIP_DEFLATED,compresslevel=6); [zf.write(f,arcname=f.name) for f in fs if f.is_file()]; zf.close(); print(f"[ci] Packed {len(fs)} files -> {zp.name} ({zp.stat().st_size:,} bytes)")' "$ep"
               fi
               echo "::endgroup::"
             else
@@ -418,6 +421,7 @@ jobs:
             output/*.mp3
             output/*.srt
             output/*.json
+            output/*.zip
           if-no-files-found: error
           retention-days: 30
 
@@ -431,13 +435,13 @@ jobs:
             if ! gh release view "$TAG" >/dev/null 2>&1; then
               gh release create "$TAG" --title "Latest Voiceovers & Parts" --notes "Voice-only MP3s, beat-aligned part splits, SRT captions, and word-timing JSONs for StaticCast."
             fi
-            for f in output/*.mp3 output/*.srt output/*.json; do
+            for f in output/*_voices.zip; do
               [ -e "$f" ] && gh release upload "$TAG" "$f" --clobber
             done
-            echo "### Voiceover Release Ready" >> "$GITHUB_STEP_SUMMARY"
+            echo "### Voiceover Zip Ready" >> "$GITHUB_STEP_SUMMARY"
             echo "Download from **Releases -> [latest-voices](https://github.com/${{ github.repository }}/releases/tag/latest-voices)**." >> "$GITHUB_STEP_SUMMARY"
             echo "" >> "$GITHUB_STEP_SUMMARY"
-            for f in output/*.mp3 output/*.srt output/*.json; do
+            for f in output/*_voices.zip; do
               [ -e "$f" ] && echo "- \`$(basename "$f")\` ($(du -h "$f" | cut -f1))" >> "$GITHUB_STEP_SUMMARY"
             done
           else
