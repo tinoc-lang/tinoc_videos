@@ -551,6 +551,14 @@ def _encode_ref_fallback_mp3(ref_wav: Path) -> str:
         return base64.b64encode(mp3.read_bytes()).decode("ascii")
 
 
+def _resolve_kaggle_bin() -> str | None:
+    """Locate the `kaggle` CLI inside the active Python venv first, then on PATH."""
+    venv_bin = Path(sys.executable).resolve().parent / "kaggle"
+    if venv_bin.exists():
+        return str(venv_bin)
+    return shutil.which("kaggle")
+
+
 def run_kaggle_qwen3_batch(
     beats_spec: list[dict],
     ref_wav: Path,
@@ -561,7 +569,8 @@ def run_kaggle_qwen3_batch(
     timeout_sec: int = 1800,
 ) -> list[Path]:
     """Run all beats on Kaggle's free T4x2 GPU (v5) and download beat_XX.wav into out_dir."""
-    if not shutil.which("kaggle"):
+    kaggle_bin = _resolve_kaggle_bin()
+    if not kaggle_bin:
         raise RuntimeError("`kaggle` CLI is not installed.")
 
     env, username = _prepare_kaggle_env()
@@ -633,7 +642,7 @@ def run_kaggle_qwen3_batch(
         mode_str = f"offline={cache_dataset}" if cache_dataset else "online"
         print(f"[kaggle-tts] Pushing v5 dual-T4 job -> {kernel_id} ({config['model_id']}, {mode_str})...")
         push_res = subprocess.run(
-            ["kaggle", "kernels", "push", "-p", str(job_dir)],
+            [kaggle_bin, "kernels", "push", "-p", str(job_dir)],
             env=env,
             text=True,
             capture_output=True,
@@ -651,7 +660,7 @@ def run_kaggle_qwen3_batch(
         last_status = ""
         while time.time() < deadline:
             st = subprocess.run(
-                ["kaggle", "kernels", "status", kernel_id],
+                [kaggle_bin, "kernels", "status", kernel_id],
                 env=env,
                 text=True,
                 capture_output=True,
@@ -672,7 +681,7 @@ def run_kaggle_qwen3_batch(
         out_dir.mkdir(parents=True, exist_ok=True)
         print(f"[kaggle-tts] Downloading GPU WAV outputs from {kernel_id}...")
         dl = subprocess.run(
-            ["kaggle", "kernels", "output", kernel_id, "-p", str(out_dir)],
+            [kaggle_bin, "kernels", "output", kernel_id, "-p", str(out_dir)],
             env=env,
             text=True,
             capture_output=True,

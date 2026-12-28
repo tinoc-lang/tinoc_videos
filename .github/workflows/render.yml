@@ -319,8 +319,12 @@ jobs:
 
             if [ "$EP_SKIP_TTS" != "true" ]; then
               echo "::group::Voiceover + Word Timings for $ep"
+              export PATH="$PWD/.venv/bin:$PATH"
               PYBIN=".venv/bin/python"
               [ -x "$PYBIN" ] || PYBIN="python3"
+              if [ -x ".venv/bin/python" ] && [ ! -x ".venv/bin/kaggle" ]; then
+                .venv/bin/python -m pip install --quiet "kaggle>=1.6.17"
+              fi
               "$PYBIN" scripts/tts.py "episodes/$ep" $FORCE_FLAG $TTS_ENGINE_FLAG $COMMERCIAL_FLAG $PRE_MASTER_FLAG
               cp "public/audio/${ep}.mp3" "output/${ep}.mp3"
               echo "::endgroup::"
