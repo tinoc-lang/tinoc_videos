@@ -1,0 +1,307 @@
+{
+  "beats": [
+    {
+      "id": "b01_impossible_lie",
+      "layout": "code",
+      "filename": "lie.cpp",
+      "code": "0.1 + 0.2 == 0.3                      // false\n16777216.0f + 1.0f == 16777216.0f     // true\nllm.generate(prompt, temperature=0);  // 80 different answers",
+      "highlightLines": [2],
+      "highlightWord": "eighty",
+      "sfxCues": [
+        { "file": "tick.wav", "atWord": "false", "gainDb": -14 },
+        { "file": "tick.wav", "atWord": "true", "gainDb": -14 },
+        { "file": "sub_hit.wav", "atWord": "eighty", "gainDb": -12 }
+      ],
+      "narration": "In almost every programming language on Earth, zero point one plus zero point two equals zero point three is false. Add one to sixteen million in a standard float, and the check that it never moved returns true. And in late 2025, researchers ran a flagship AI model a thousand times at temperature zero—the setting meant to be completely deterministic—and got eighty different answers. Every single one of those comes from the exact same binary rounding trap hiding inside every computer.",
+      "pause_after": 0.45
+    },
+    {
+      "id": "b02_patriot_1991",
+      "layout": "bullets",
+      "headline": "February 25, 1991",
+      "bullets": [
+        "Internal clock ticked in tenths of a second",
+        "Binary chopped 1/10 at 24 bits (95 ns error per tick)",
+        "100 hours uptime → 0.343 s drift → ~575 m radar miss"
+      ],
+      "caveat": "GAO/IMTEC-92-26: 24-bit fixed-point clock register chopping 1/10s",
+      "sfxCues": [
+        { "file": "click.wav", "atWord": "hundred", "gainDb": -16 },
+        { "file": "tick.wav", "atWord": "seventy", "gainDb": -15 }
+      ],
+      "narration": "This isn't just trivia. On February 25, 1991, an American Patriot missile battery in Saudi Arabia failed to intercept an incoming Scud, killing twenty-eight soldiers. Technically, that computer didn't even use modern IEEE floats—it used a 24-bit fixed-point clock register that counted time in tenths of a second. Because one-tenth cannot be written cleanly in binary, chopping off the extra bits left a tiny error of ninety-five billionths of a second per tick. After a hundred hours without a reboot, that drift reached zero point three four seconds—putting the radar's tracking window more than five hundred seventy meters off target.",
+      "pause_after": 0.45
+    },
+    {
+      "id": "b03_the_compromise",
+      "layout": "bullets",
+      "headline": "Inside the 32 Bits",
+      "bullets": [
+        "32 bits = 4,294,967,296 distinct patterns",
+        "Between 0 and 1 alone: infinitely many real numbers",
+        "AI didn't fix the lie — it exploited it"
+      ],
+      "sfxCues": [
+        { "file": "whoosh.wav", "atWord": "exploited", "gainDb": -16 }
+      ],
+      "narration": "Think about what we ask a computer to do. Thirty-two bits can only ever hold about four point three billion distinct patterns. Yet there are infinitely many real numbers just between zero and one. Every float is a carefully engineered compromise between how big a number can get and how accurate it stays. For forty years, programmers fought that inaccuracy. Then modern AI hit a memory wall, and engineers didn't fix the lie—they exploited it.",
+      "pause_after": 0.45
+    },
+    {
+      "id": "b04_binary_fractions",
+      "layout": "manim",
+      "manimClip": "/clips/float_ai/bin_fraction_bar.mp4",
+      "sfxCues": [
+        { "file": "tick.wav", "atWord": "third", "gainDb": -18 },
+        { "file": "tick.wav", "atWord": "sixteenth", "gainDb": -18 }
+      ],
+      "narration": "Start with why zero point one is impossible in binary. In base ten, we take zero point one for granted because ten is divisible by both two and five. Try writing one-third in base ten, though, and you get zero point three three three forever—because three doesn't divide ten. Binary only has powers of two: one-half, one-quarter, one-eighth, one-sixteenth. Five doesn't divide two. So when your computer tries to build one-tenth out of powers of two, it grabs a sixteenth, adds a thirty-second, skips two slots, adds a two-hundred-fifty-sixth, and repeats the pattern one-one-zero-zero forever.",
+      "pause_after": 0.45
+    },
+    {
+      "id": "b05_binary64_rounding",
+      "layout": "code",
+      "headline": "Why 0.1 + 0.2 != 0.3",
+      "filename": "binary64.cpp",
+      "code": "0.1       // 0x3fb999999999999a  (rounds UP)\n0.2       // 0x3fc999999999999a  (rounds UP)\n0.1 + 0.2 // 0x3fd3333333333334  -> 0.30000000000000004\n0.3       // 0x3fd3333333333333  (rounds DOWN)",
+      "highlightLines": [2, 3],
+      "highlightWord": "single",
+      "caveat": "Difference = 2^-54 ≈ 5.55e-17 (exact 1 ULP in binary64)",
+      "sfxCues": [
+        { "file": "click.wav", "atWord": "down", "gainDb": -15 },
+        { "file": "tick.wav", "atWord": "single", "gainDb": -15 }
+      ],
+      "narration": "Since a 64-bit double only gets fifty-three bits of precision, it has to cut off that infinite tail and round to the nearest representable value. Zero point one rounds slightly up. Zero point two is just twice zero point one, so it also rounds slightly up. When you add those two rounded numbers together, the sum rounds up a third time, landing on a bit pattern ending in hex four. Meanwhile, the literal zero point three rounds slightly down, landing on hex three. They miss each other by a single bit—two to the negative fifty-four—and when your terminal prints the shortest decimal that matches hex four, out pops zero point three, fifteen zeros, and a four.",
+      "pause_after": 0.45
+    },
+    {
+      "id": "b06_fp32_anatomy",
+      "layout": "manim",
+      "manimClip": "/clips/float_ai/fp32_bit_anatomy.mp4",
+      "sfxCues": [
+        { "file": "whoosh.wav", "atWord": "parts", "gainDb": -16 },
+        { "file": "tick.wav", "atWord": "free", "gainDb": -15 }
+      ],
+      "narration": "To see how much deeper this goes, crack open a 32-bit float. IEEE 754 splits those thirty-two bits into three parts—essentially scientific notation in binary. One sign bit picks positive or negative. Eight exponent bits pick which power of two neighborhood you stand in. To store negative exponents without adding a second sign bit, the hardware simply shifts the exponent by one twenty-seven—so storing one twenty-seven means two to the zero, and one twenty-six means two to the minus one. The remaining twenty-three mantissa bits place you inside that neighborhood, plus an implicit leading one gives you a twenty-fourth free bit. Keep your eye on that boundary between exponent and mantissa—later, AI engineers will take a knife straight to it.",
+      "pause_after": 0.45
+    },
+    {
+      "id": "b07_ulp_number_line",
+      "layout": "manim",
+      "manimClip": "/clips/float_ai/ulp_number_line.mp4",
+      "sfxCues": [
+        { "file": "tick.wav", "atWord": "doubles", "gainDb": -15 },
+        { "file": "sub_hit.wav", "atWord": "two", "gainDb": -13 }
+      ],
+      "narration": "Here is the insight that makes floating-point click forever: floats are not evenly spaced. You have exactly eight million, three hundred eighty-eight thousand, six hundred eight representable floats between one and two. Between two and four—a range twice as wide—you still have the exact same eight million floats. Every time you cross a power of two, the gap between neighboring floats doubles. That gap is called a ULP—unit in the last place. Near one, the gap is a tenth of a millionth. By the time you reach eight million, the gap is a full one point zero. And the instant you hit two to the twenty-four—just over sixteen point seven million—the gap jumps to two.",
+      "pause_after": 0.45
+    },
+    {
+      "id": "b08_counter_and_jitter",
+      "layout": "split",
+      "headline": "The Counter Freeze & 3D Jitter",
+      "manimClip": "/clips/float_ai/game_origin_jitter.mp4",
+      "filename": "jitter.cpp",
+      "code": "float score = 16777216.0f;\nscore += 1.0f; // 16777216.0f (tie->even)\n\n// 1 unit = 1 meter in 32-bit float:\n// x = 16,384 m    -> 1.95 mm jitter\n// x = 131,072 m   -> 1.56 cm jitter\n// x = 8,388,608 m -> 1.00 m grid snap",
+      "highlightLines": [4, 6],
+      "highlightWord": "grid",
+      "sfxCues": [
+        { "file": "click.wav", "atWord": "even", "gainDb": -15 },
+        { "file": "tick.wav", "atWord": "grid", "gainDb": -15 }
+      ],
+      "narration": "So when you add one to sixteen million seven hundred seventy-seven thousand two hundred sixteen, the true answer sits dead center between two valid floats. IEEE 754 breaks exact ties by rounding to the nearest even bit—snapping you straight back down to where you started. Your counter is frozen forever. And in 3D games where one unit equals one meter, this is why walking far from zero makes worlds violently jitter: past sixteen kilometers you lose millimeter precision; past eight million meters, every vertex snaps to a one-meter grid. Open-world engines solve this with a floating origin—moving the universe around the player instead of moving the player away from zero.",
+      "pause_after": 0.45
+    },
+    {
+      "id": "b09_zeros_and_nan",
+      "layout": "code",
+      "headline": "Two Zeros and a Poison Pill",
+      "filename": "edge_cases.cpp",
+      "code": "float a = +0.0f;       // 0x00000000\nfloat b = -0.0f;       // 0x80000000\na == b;                // true\n1.0f / a;              // +inf   (1.0f / b -> -inf)\n\nfloat x = 0.0f / 0.0f; // 0xffc00000 x86, 0x7fc00000 ARM\nx == x;                // false  (NaN poisons ==)",
+      "highlightLines": [5, 6],
+      "highlightWord": "itself",
+      "sfxCues": [
+        { "file": "tick.wav", "atWord": "infinity", "gainDb": -16 },
+        { "file": "tick.wav", "atWord": "itself", "gainDb": -15 }
+      ],
+      "narration": "Once you see the bits, the famous edge cases make instant sense. Because the sign bit lives on its own, there is both a positive zero and a negative zero. They compare equal, yet dividing one by positive zero gives positive infinity while negative zero gives minus infinity—preserving which side a limit came from. And if every exponent bit is one with a non-zero mantissa, you get NaN—Not a Number, whose sign bit the standard doesn't even pin down. IEEE 754 made NaN compare false against everything, even itself, so broken math can never quietly slip past an equality check.",
+      "pause_after": 0.45
+    },
+    {
+      "id": "b10_subnormals",
+      "layout": "bullets",
+      "headline": "Subnormals & The Audio CPU Spike",
+      "bullets": [
+        "0 | 00000000 | 000...001  →  1.4 × 10⁻⁴⁵",
+        "All-zero exponent drops implicit 1 for gradual underflow",
+        "Audio & game engines set Flush-To-Zero (FTZ) / Denormals-Are-Zero (DAZ)"
+      ],
+      "caveat": "Microcode assist penalty varies by CPU generation (160+ cycles on older x86)",
+      "sfxCues": [
+        { "file": "sub_hit.wav", "atWord": "percent", "gainDb": -14 }
+      ],
+      "narration": "Imagine a music producer letting a quiet reverb tail fade out, and suddenly their studio CPU spikes to a hundred percent. That is the subnormal trap. When every exponent bit is zero, IEEE 754 drops the free leading one so tiny numbers fade smoothly toward zero instead of crashing abruptly. Mathematically, it's graceful. On hardware, touching a subnormal can force the CPU out of its fast math lane to run a slow built-in mini-program in microcode—burning over a hundred sixty cycles on older chips. That's why audio plugins and game engines flip hardware flags like Flush-To-Zero. Still, those bugs only live at the edges. The next one breaks first-grade arithmetic—and it is the exact reason AI refused to repeat itself.",
+      "pause_after": 0.45
+    },
+    {
+      "id": "b11_non_associativity",
+      "layout": "code",
+      "headline": "Addition Is Not Associative",
+      "filename": "sum_drift.cpp",
+      "code": "(1e20 + -1e20) + 1.0   // 1.0\n1e20 + (-1e20 + 1.0)   // 0.0\n\nfloat sum = 0.0f;\nfor (int i = 0; i < 10'000'000; i++)\n    sum += 0.1f;       // 1,087,937.0  (+8.8% error!)",
+      "highlightLines": [5],
+      "highlightWord": "seven",
+      "sfxCues": [
+        { "file": "tick.wav", "atWord": "zero", "gainDb": -15 },
+        { "file": "sub_hit.wav", "atWord": "seven", "gainDb": -13 }
+      ],
+      "narration": "In floating-point, moving parentheses changes the answer. Add ten to the twenty and negative ten to the twenty first, then add one, and you get one. Group negative ten to the twenty with one first, and that tiny one gets swallowed whole by rounding—leaving you with zero. In real code, this quietly wrecks running totals. Add zero point one in a 32-bit float ten million times. You expect one million. What you actually get is one million, eighty-seven thousand, nine hundred thirty-seven—nearly nine percent wrong, purely from tiny rounding dust piling up every iteration.",
+      "pause_after": 0.45
+    },
+    {
+      "id": "b12_kahan_summation",
+      "layout": "code",
+      "headline": "Kahan Summation (1965)",
+      "filename": "kahan.cpp",
+      "code": "float sum = 0.0f, c = 0.0f;  // c catches lost dust\nfor (int i = 0; i < 10'000'000; i++) {\n    float y = 0.1f - c;\n    float t = sum + y;\n    c = (t - sum) - y;       // algebra: 0, float: gold\n    sum = t;\n}                            // 1,000,000.0f (clean)\n// Warning: -fassociative-math (-ffast-math) kills c!",
+      "highlightLines": [4, 7],
+      "highlightWord": "fast",
+      "sfxCues": [
+        { "file": "click.wav", "atWord": "million", "gainDb": -15 },
+        { "file": "tick.wav", "atWord": "fast", "gainDb": -14 }
+      ],
+      "narration": "In 1965, William Kahan—the architect of IEEE 754 himself—wrote a six-line rescue. You keep a second float, c, acting like a dustpan. After every addition, you subtract the old sum and the new input back out. In pure algebra, that difference is always zero. In floating-point, it catches the exact low-order bits that just got rounded away and feeds them back into the next step. Run that same ten-million loop, and the sum lands cleanly on one million. One catch: never compile Kahan summation with fast-math. Its associative-math flag assumes parentheses don't matter, decides your dustpan equals zero, and silently deletes the fix.",
+      "pause_after": 0.45
+    },
+    {
+      "id": "b13_batch_nondeterminism",
+      "layout": "manim",
+      "manimClip": "/clips/float_ai/batch_divergence.mp4",
+      "caveat": "Qwen3-235B-A22B · 1,000 runs @ temp = 0 (Horace He, Sep 2025) · Fix requires batch-invariant RMSNorm, MatMul & Attention",
+      "sfxCues": [
+        { "file": "sub_hit.wav", "atWord": "three", "gainDb": -13 }
+      ],
+      "narration": "And now we can solve that AI mystery from the opening. For years, engineers blamed chaotic GPU threads for language models giving different answers at temperature zero. In September 2025, Horace He at Thinking Machines Lab proved that wasn't true. Individual GPU kernels are deterministic. The real culprit was floating-point non-associativity. When a server handles different numbers of users at once, the batch size changes—and the GPU slices its reductions into different chunks, adding the exact same floats in a slightly different order. Across a thousand runs of Qwen3-235B at temperature zero, the first hundred and two tokens matched word for word. At token one hundred three, a single rounding flip split the answer between Queens, New York and New York City—creating eighty unique completions from one deterministic prompt.",
+      "pause_after": 0.5
+    },
+    {
+      "id": "b14_memory_wall",
+      "layout": "bullets",
+      "headline": "The AI Memory Wall",
+      "bullets": [
+        "8B model (FP32): 32 GB weights",
+        "70B model (FP32): 280 GB  →  16-bit: 140 GB (still > 80 GB GPU)",
+        "Neural networks barely flinch at tiny rounding noise"
+      ],
+      "sfxCues": [
+        { "file": "whoosh.wav", "atWord": "wall", "gainDb": -15 }
+      ],
+      "narration": "Everything we just saw makes floating-point look like a curse. So why did modern AI go in the exact opposite direction and make floats even less accurate? Because of the memory wall. A seventy-billion-parameter model needs two hundred eighty gigabytes of weights in 32-bit float—and even cut in half to 16-bit, one hundred forty gigabytes still blows past a single eighty-gigabyte GPU before a user types a single word. Worse, GPUs spend most of inference just waiting to move those numbers out of memory. Then researchers noticed a huge secret: unlike a missile clock or a bank ledger, neural networks barely flinch at tiny rounding noise.",
+      "pause_after": 0.45
+    },
+    {
+      "id": "b15_fp16_vs_bf16",
+      "layout": "split",
+      "headline": "FP16 vs. BFloat16",
+      "manimClip": "/clips/float_ai/format_fp16_bf16.mp4",
+      "filename": "bf16.cpp",
+      "code": "// FP16 (1-5-10): max = 65,504\nfp16(70000)     // +inf (explodes)\nfp16(1e-30)     // 0.0  (vanishes)\n\n// BF16 (1-8-7): max = 3.39e38\nbf16(256) + 1   // 256  (freezes here!)",
+      "highlightLines": [5],
+      "highlightWord": "six",
+      "sfxCues": [
+        { "file": "tick.wav", "atWord": "infinity", "gainDb": -15 },
+        { "file": "sub_hit.wav", "atWord": "six", "gainDb": -13 }
+      ],
+      "narration": "The first attempt was standard 16-bit float, FP16. One problem: FP16 only keeps five exponent bits, so its ceiling is sixty-five thousand five hundred four. During training, gradients routinely blow past that ceiling into infinity, lose normal precision below six times ten to the minus five, and vanish into flat zero below six times ten to the minus eight. So Google Brain took a knife to FP32 and invented BFloat16. They kept all eight exponent bits for the exact same colossal range, and brutally chopped the mantissa down to just seven bits. Remember how a 32-bit float froze when you added one to sixteen million? In BF16, that exact freeze happens at two hundred fifty-six. Yet neural networks still train cleanly—at half the memory.",
+      "pause_after": 0.45
+    },
+    {
+      "id": "b16_deepseek_fp8",
+      "layout": "split",
+      "headline": "DeepSeek-V3 & Native FP8",
+      "manimClip": "/clips/float_ai/format_fp8_tiles.mp4",
+      "filename": "fp8_gemm.cpp",
+      "code": "// DeepSeek-V3 (671B · native FP8 E4M3)\n// H800 Tensor Core: ~14-bit mantissa sum\nfor (int k = 0; k < K; k += 128) {\n  float s = sa[k/128] * sb[k/128];\n  fp32_acc += s * fp8_gemm(A_tile, B_blk);\n}\n// Loss gap vs BF16: < 0.25%",
+      "highlightLines": [3, 4],
+      "highlightWord": "fourteen",
+      "caveat": "DeepSeek-V3 (arXiv:2412.19437) · 1×128 act tiles, 128×128 wt blocks · 2.788M H800 GPU-hrs",
+      "sfxCues": [
+        { "file": "click.wav", "atWord": "fourteen", "gainDb": -15 }
+      ],
+      "narration": "Next, engineers pushed down to eight bits—FP8—cutting a seventy-billion model to seventy gigabytes. With only four exponent bits and three mantissa bits, FP8 tops out at four hundred forty-eight, so one giant outlier can crush an entire tensor. Think of a scale factor as a group zoom knob: divide a small block of numbers by its biggest value so nothing overflows, and remember that one divisor to zoom back out later. That is how DeepSeek-V3 trained six hundred seventy-one billion parameters natively in FP8. Even better, they caught a hardware quirk: NVIDIA H800 Tensor Cores only keep about fourteen bits of mantissa when summing FP8 math. By promoting partial sums to full FP32 every hundred twenty-eight steps, they stayed within a quarter percent of BF16 accuracy.",
+      "pause_after": 0.45
+    },
+    {
+      "id": "b17_fp4_microscaling",
+      "layout": "split",
+      "headline": "The 4-Bit Microscaling Era",
+      "manimClip": "/clips/float_ai/format_fp4_dots.mp4",
+      "filename": "fp4.cpp",
+      "code": "// FP4 E2M1: only 8 positive magnitudes\n{ 0, 0.5, 1, 1.5, 2, 3, 4, 6 }\n\n// MXFP4 (4.25 bpp): +1 pow2 scale / 32\n// NVFP4 (4.50 bpp): +1 UE4M3 scale / 16\n\n// gpt-oss-120b: 117B MoE (5.1B active)\n// MoE weights in MXFP4 -> single 80GB GPU",
+      "highlightLines": [1, 7],
+      "highlightWord": "single",
+      "caveat": "OpenAI gpt-oss (Aug 2025) · NVIDIA Blackwell & Vera Rubin NVFP4 (UE4M3 scale / 16)",
+      "sfxCues": [
+        { "file": "tick.wav", "atWord": "eight", "gainDb": -15 },
+        { "file": "whoosh.wav", "atWord": "single", "gainDb": -15 }
+      ],
+      "narration": "Then came 2025 and 2026—the four-bit era. In four-bit float, each number gets one sign bit, two exponent bits, and a single mantissa bit. There are literally only eight positive values you can write: zero, zero point five, one, one point five, two, three, four, and six. Alone, that is nearly useless. So chipmakers standardized microscaling: attach one shared power-of-two zoom knob to every thirty-two weights in MXFP4, or a finer eight-bit scale per sixteen weights in NVIDIA's NVFP4 silicon. In August 2025, OpenAI shipped its hundred-seventeen-billion-parameter open model with its expert weights natively in MXFP4—squeezing a frontier-scale model onto a single eighty-gigabyte GPU.",
+      "pause_after": 0.45
+    },
+    {
+      "id": "b18_bitnet_ternary",
+      "layout": "manim",
+      "manimClip": "/clips/float_ai/bitnet_ternary.mp4",
+      "caveat": "BitNet b1.58 2B4T (Microsoft, Apr 2025) · 0.4 GB non-emb (~1.2 GB peak RAM) · 29 ms/tok CPU",
+      "sfxCues": [
+        { "file": "click.wav", "atWord": "disappears", "gainDb": -14 }
+      ],
+      "narration": "And some researchers went even further: what if you throw floating-point weights away altogether? In April 2025, Microsoft Research released a two-billion-parameter BitNet model trained from scratch on four trillion tokens where every single weight is just minus one, zero, or plus one—paired with 8-bit integer activations. That's log base two of three, or one point five eight bits of information per weight. When every weight is minus one, zero, or one, floating-point multiplication completely disappears. Matrix math collapses into pure integer addition and subtraction—running in zero point four gigabytes of non-embedding memory at twenty-nine milliseconds per token on a standard laptop CPU.",
+      "pause_after": 0.45
+    },
+    {
+      "id": "b19_vram_timeline",
+      "layout": "manim",
+      "manimClip": "/clips/float_ai/vram_timeline.mp4",
+      "caveat": "Weights only (decimal GB) · Excludes KV cache, embeddings & activations · BitNet at 5 trits/byte (1.6 bpp)",
+      "sfxCues": [
+        { "file": "tick.wav", "atWord": "eighty", "gainDb": -17 },
+        { "file": "tick.wav", "atWord": "seven", "gainDb": -17 },
+        { "file": "sub_hit.wav", "atWord": "fourteen", "gainDb": -14 }
+      ],
+      "narration": "Zoom out and watch that compression curve for a seventy-billion-parameter model. Standard FP32 takes two hundred eighty gigabytes of weights. BF16 cuts that to one hundred forty. FP8 drops it to seventy. MXFP4 squeezes it to thirty-seven point two gigabytes. And packed ternary takes it all the way down to fourteen gigabytes—a twenty-times reduction, simply by deciding which bits of precision you can afford to throw away.",
+      "pause_after": 0.45
+    },
+    {
+      "id": "b20_playbook",
+      "layout": "bullets",
+      "headline": "Which Number Should You Use?",
+      "bullets": [
+        "Money & Exact Counters  →  int64 / Fixed-Point (64b)",
+        "World Coords & Physics  →  double CPU, camera-rel float GPU",
+        "AI Training  →  BF16 / FP8 + FP32 Accumulation",
+        "AI Inference  →  NVFP4 / MXFP4 / INT4 (4b)"
+      ],
+      "sfxCues": [
+        { "file": "click.wav", "atWord": "cents", "gainDb": -17 },
+        { "file": "click.wav", "atWord": "microscaling", "gainDb": -17 }
+      ],
+      "narration": "So here is the rulebook to take back to your own code. Never store money, timestamps, or exact counters in a float—use 64-bit integers in cents or nanoseconds. For huge game worlds, keep world coordinates in 64-bit double on the CPU and convert to camera-relative float for the GPU. When training neural networks, use BF16 or FP8 for speed, but always accumulate sums in FP32 so updates never freeze like two fifty-six plus one. And for serving models, four-bit microscaling trades precision you never needed for massive memory bandwidth.",
+      "pause_after": 0.45
+    },
+    {
+      "id": "b21_callback_outro",
+      "layout": "code",
+      "headline": "32 Bits to Approximate the Universe",
+      "filename": "tradeoff.cpp",
+      "code": "0.1 + 0.2 == 0.3   // not a bug — a trade-off\n\n// 32 bits -> approximate the universe\n//  4 bits -> fit intelligence on a chip",
+      "highlightLines": [0, 3],
+      "highlightWord": "compromise",
+      "sfxCues": [
+        { "file": "sub_hit.wav", "atWord": "compromise", "gainDb": -15 }
+      ],
+      "narration": "Zero point one plus zero point two isn't broken. Floating-point is one of the smartest engineering compromises ever built—stretching a handful of bits across seventy-six orders of magnitude by trading away exactness where you least notice it. The same compromise that once threw off a missile clock is now the exact trick fitting billion-parameter models onto a single chip. And if you want to see the wildest floating-point hack ever written—where one line of C bit-shifted a float to compute an inverse square root in a handful of cycles—watch this video next.",
+      "pause_after": 3.0
+    }
+  ]
+}

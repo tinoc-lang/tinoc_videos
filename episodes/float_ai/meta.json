@@ -1,0 +1,109 @@
+{
+  "slug": "float_ai",
+  "episodeBadge": "EP 02 · MATH BEHIND CODE",
+  "format": "wide",
+  "scene": "mathCodeHybridWide",
+  "fps": 60,
+  "engine": "qwen3",
+  "voice": "en-US-AndrewMultilingualNeural",
+  "qwenModel": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+  "qwenLanguage": "English",
+  "qwenSpeed": 1.0,
+  "qwenMaxRetries": 1,
+  "qwenBackend": "auto",
+  "qwenUseFaster": true,
+  "qwenDtype": "float16",
+  "vocab": [
+    "IEEE",
+    "754",
+    "ULP",
+    "NaN",
+    "Kahan",
+    "Qwen3",
+    "BF16",
+    "BFloat16",
+    "FP16",
+    "FP32",
+    "FP8",
+    "E4M3",
+    "FP4",
+    "MXFP4",
+    "NVFP4",
+    "DeepSeek",
+    "BitNet",
+    "H800",
+    "FTZ",
+    "DAZ"
+  ],
+  "title": "Why float Is Lying to You (And How AI Exploited It)",
+  "youtubeTitle": "Why float Is Lying to You (And How AI Exploited It)",
+  "youtubeDescription": "In almost every programming language, 0.1 + 0.2 != 0.3, adding 1 to 16,777,216 freezes a float forever, and even temperature=0 AI can return 80 different answers.\n\nIn this 15-minute visual breakdown, we open up the 32 bits of IEEE 754 floating-point, see why floats aren't evenly spaced, and trace how modern AI (BF16, DeepSeek-V3 FP8, OpenAI gpt-oss MXFP4, NVIDIA NVFP4, and Microsoft BitNet 1.58-bit) weaponized low-precision math to break the GPU memory wall.\n\n00:00 Three Impossible Lies\n00:32 The 1991 Patriot Missile Drift\n01:42 Why 0.1 Repeats Forever in Binary\n03:14 Inside the 32 Bits (IEEE 754)\n04:02 Floats Are Not Evenly Spaced (ULP)\n04:48 Counter Freezes & 3D Game Jitter\n05:30 -0.0, NaN & Subnormal CPU Spikes\n06:58 Non-Associativity & Kahan Summation\n08:20 Why temperature=0 AI Isn't Deterministic\n09:12 The AI Memory Wall (FP16 vs BF16)\n10:46 DeepSeek-V3 FP8 & The H800 14-Bit Quirk\n11:40 The 4-Bit Era (MXFP4 & NVFP4)\n12:26 BitNet 1.58-Bit: Deleting Multiplication\n13:42 Which Number Should You Use?\n\n#programming #computerscience #ai #systemsprogramming #math #cpp #llm",
+  "tags": [
+    "floating point",
+    "ieee 754",
+    "why 0.1 + 0.2 != 0.3",
+    "ai quantization",
+    "bfloat16",
+    "fp8",
+    "mxfp4",
+    "nvfp4",
+    "bitnet",
+    "deepseek v3",
+    "systems programming",
+    "computer science",
+    "c++",
+    "math behind code"
+  ],
+  "manimClips": [
+    {
+      "entry": "episodes/float_ai/manim_clips.py",
+      "scene": "BinaryFractionBar",
+      "out": "public/clips/float_ai/bin_fraction_bar.mp4"
+    },
+    {
+      "entry": "episodes/float_ai/manim_clips.py",
+      "scene": "FP32BitAnatomy",
+      "out": "public/clips/float_ai/fp32_bit_anatomy.mp4"
+    },
+    {
+      "entry": "episodes/float_ai/manim_clips.py",
+      "scene": "ULPNumberLine",
+      "out": "public/clips/float_ai/ulp_number_line.mp4"
+    },
+    {
+      "entry": "episodes/float_ai/manim_clips.py",
+      "scene": "GameOriginJitter",
+      "out": "public/clips/float_ai/game_origin_jitter.mp4"
+    },
+    {
+      "entry": "episodes/float_ai/manim_clips.py",
+      "scene": "BatchDivergence",
+      "out": "public/clips/float_ai/batch_divergence.mp4"
+    },
+    {
+      "entry": "episodes/float_ai/manim_clips.py",
+      "scene": "FormatFP16BF16",
+      "out": "public/clips/float_ai/format_fp16_bf16.mp4"
+    },
+    {
+      "entry": "episodes/float_ai/manim_clips.py",
+      "scene": "FormatFP8Tiles",
+      "out": "public/clips/float_ai/format_fp8_tiles.mp4"
+    },
+    {
+      "entry": "episodes/float_ai/manim_clips.py",
+      "scene": "FormatFP4Dots",
+      "out": "public/clips/float_ai/format_fp4_dots.mp4"
+    },
+    {
+      "entry": "episodes/float_ai/manim_clips.py",
+      "scene": "BitNetTernary",
+      "out": "public/clips/float_ai/bitnet_ternary.mp4"
+    },
+    {
+      "entry": "episodes/float_ai/manim_clips.py",
+      "scene": "VramTimeline",
+      "out": "public/clips/float_ai/vram_timeline.mp4"
+    }
+  ]
+}
