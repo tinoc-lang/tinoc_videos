@@ -210,7 +210,8 @@ function getEpisodeRenderEngine(slug, cliOverride) {
   try {
     const meta = JSON.parse(fs.readFileSync(path.join(EPISODES_DIR, slug, 'meta.json'), 'utf-8'));
     const re = String(meta.renderEngine || 'revideo').toLowerCase();
-    return re === 'hyperframes' ? 'hyperframes' : 'revideo';
+    if (re === 'hyperframes' || re === 'manim') return re;
+    return 'revideo';
   } catch {
     return 'revideo';
   }
@@ -450,15 +451,18 @@ async function main() {
       const fadeOutSt = Math.max(0.05, exactVideoDur - 0.016).toFixed(6);
       console.log(`[render] Video stream duration=${exactVideoDurStr}s (loop fade out=${fadeOutSt}s -> 1ms hard-zero guard band)`);
 
-      // Warm EQ matching my_voice.wav (restores low-mid chest body, tames brightness without mud)
-      const preEqComp = [
-        'aresample=48000',
-        'highpass=f=80:poles=2',
-        'equalizer=f=160:t=q:w=1.2:g=2.0',
-        'equalizer=f=320:t=q:w=1.8:g=-1.5',
-        'highshelf=f=4500:t=q:w=0.7:g=-2.0',
-        'acompressor=threshold=-18dB:ratio=2.2:attack=15:release=120:knee=4:makeup=1.5',
-      ].join(',');
+      // Avoid double EQ/compression if a legacy cached MP3 was already pre-mastered by tts.py
+      const alreadyPreMastered = renderData.ttsPreMastered === true;
+      const preEqComp = alreadyPreMastered
+        ? 'aresample=48000'
+        : [
+            'aresample=48000',
+            'highpass=f=80:poles=2',
+            'equalizer=f=160:t=q:w=1.2:g=2.0',
+            'equalizer=f=320:t=q:w=1.8:g=-1.5',
+            'highshelf=f=4500:t=q:w=0.7:g=-2.0',
+            'acompressor=threshold=-18dB:ratio=2.2:attack=15:release=120:knee=4:makeup=1.5',
+          ].join(',');
 
       // Pass 1: measure true integrated loudness for linear 2-pass loudnorm (-14.0 LUFS / -1.0 dBTP)
       let loudnormFilter = 'loudnorm=I=-14.0:TP=-1.0:LRA=7';

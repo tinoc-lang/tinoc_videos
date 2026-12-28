@@ -19,7 +19,9 @@ on:
       - 'scripts/hf_qwen3_gpu.py'
       - 'scripts/kaggle_tts_bridge.py'
       - 'scripts/render.mjs'
+      - 'scripts/finalize_manim.mjs'
       - 'scripts/qa.mjs'
+      - 'requirements-ci.txt'
       - 'scripts/srt-to-hf-transcript.mjs'
       - 'scripts/detect_changed.py'
       - '.github/workflows/render.yml'
@@ -56,6 +58,10 @@ on:
         description: 'Optional TTS engine override (leave blank to use meta.json, or set fish/qwen3/pocket/kokoro/edge)'
         required: false
         default: ''
+      commercial_safe:
+        description: 'Block non-commercial TTS engines (edge and fish *-free models) for monetized YouTube builds'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -162,7 +168,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .venv
-          key: py-venv-v2-${{ runner.os }}-${{ hashFiles('.github/workflows/render.yml') }}
+          key: py-venv-v3-${{ runner.os }}-${{ hashFiles('.github/workflows/render.yml', 'requirements-ci.txt') }}
 
       - name: Install system deps (FFmpeg + Chromium libs + fonts)
         if: steps.detect.outputs.episodes != ''
@@ -186,7 +192,27 @@ jobs:
         run: |
           python3 -m venv .venv
           .venv/bin/python -m pip install --quiet --upgrade pip
-          .venv/bin/python -m pip install --quiet fish-audio-sdk faster-whisper numpy scipy soundfile edge-tts gradio_client kaggle six
+          .venv/bin/python -m pip install --quiet -r requirements-ci.txt
+
+      - name: Install optional local CPU TTS engines (pocket-tts / kokoro) when required
+        if: steps.detect.outputs.episodes != '' && inputs.skip_tts != true
+        run: |
+          NEED_POCKET="false"
+          NEED_KOKORO="false"
+          OVERRIDE="${{ inputs.engine_override }}"
+          [ "$OVERRIDE" = "pocket" ] && NEED_POCKET="true"
+          [ "$OVERRIDE" = "kokoro" ] && NEED_KOKORO="true"
+          for ep in ${{ steps.detect.outputs.episodes }}; do
+            ENG=$(python3 -c 'import json,os,sys; p=sys.argv[1]; d=json.load(open(p)) if os.path.exists(p) else {}; print(str(d.get("engine","")).lower())' "episodes/${ep}/meta.json")
+            [ "$ENG" = "pocket" ] && NEED_POCKET="true"
+            [ "$ENG" = "kokoro" ] && NEED_KOKORO="true"
+          done
+          if [ "$NEED_POCKET" = "true" ] && ! .venv/bin/python -c "import pocket_tts" 2>/dev/null; then
+            .venv/bin/python -m pip install --quiet pocket-tts
+          fi
+          if [ "$NEED_KOKORO" = "true" ] && ! .venv/bin/python -c "import kokoro" 2>/dev/null; then
+            .venv/bin/python -m pip install --quiet kokoro
+          fi
 
       - name: Install Revideo Node dependencies
         if: steps.detect.outputs.episodes != '' && inputs.voice_only != true && steps.cache.outputs.cache-hit != 'true'
@@ -243,6 +269,10 @@ jobs:
           [ "${{ inputs.skip_tts }}" = "true" ] && SKIP_TTS_FLAG="--skip-tts"
           TTS_ENGINE_FLAG=""
           [ -n "${{ inputs.engine_override }}" ] && TTS_ENGINE_FLAG="--engine ${{ inputs.engine_override }}"
+          COMMERCIAL_FLAG=""
+          [ "${{ inputs.commercial_safe }}" = "true" ] && COMMERCIAL_FLAG="--commercial-safe"
+          PRE_MASTER_FLAG=""
+          [ "${{ inputs.voice_only }}" = "true" ] && PRE_MASTER_FLAG="--pre-master"
           RENDER_ENGINE_FLAG=""
           if [ -n "${{ inputs.render_engine }}" ] && [ "${{ inputs.render_engine }}" != "auto" ]; then
             RENDER_ENGINE_FLAG="--engine ${{ inputs.render_engine }}"
@@ -275,7 +305,7 @@ jobs:
               echo "::group::Voiceover + Word Timings for $ep"
               PYBIN=".venv/bin/python"
               [ -x "$PYBIN" ] || PYBIN="python3"
-              "$PYBIN" scripts/tts.py "episodes/$ep" $FORCE_FLAG $TTS_ENGINE_FLAG
+              "$PYBIN" scripts/tts.py "episodes/$ep" $FORCE_FLAG $TTS_ENGINE_FLAG $COMMERCIAL_FLAG $PRE_MASTER_FLAG
               cp "public/audio/${ep}.mp3" "output/${ep}.mp3"
               echo "::endgroup::"
             else
@@ -298,13 +328,12 @@ jobs:
                   echo "::error::Manim did not produce ${EP_MANIM_SCENE}.mp4!"
                   exit 1
                 fi
-                if [ -s "public/audio/${ep}.mp3" ]; then
-                  EP_DUR=$(python3 -c 'import json,os,sys; p=sys.argv[1]; d=json.load(open(p)) if os.path.exists(p) else {}; v=float(d.get("targetDurationSec", 30.0)); print("%.2f" % v)' "episodes/${ep}/meta.json")
-                  EP_FADE_ST=$(python3 -c 'import sys; d=float(sys.argv[1]); print("%.2f" % max(0.0, d-0.8))' "$EP_DUR")
-                  ffmpeg -loglevel error -y -i "$RAW_MP4" -i "public/audio/${ep}.mp3"                     -map 0:v:0 -map 1:a:0 -c:v libx264 -pix_fmt yuv420p -crf 18 -preset medium                     -af "afade=t=out:st=${EP_FADE_ST}:d=0.8" -c:a aac -b:a 192k -ar 48000 -t "${EP_DUR}" -movflags +faststart "output/${ep}.mp4"
-                else
-                  ffmpeg -loglevel error -y -i "$RAW_MP4" -c:v libx264 -pix_fmt yuv420p -crf 18 -movflags +faststart "output/${ep}.mp4"
-                fi
+                EP_DUR=$(python3 -c 'import json,os,sys; p=sys.argv[1]; d=json.load(open(p)) if os.path.exists(p) else {}; v=d.get("targetDurationSec"); print("%.2f" % float(v) if v is not None else "")' "episodes/${ep}/meta.json")
+                DUR_FLAG=""
+                [ -n "$EP_DUR" ] && DUR_FLAG="--duration $EP_DUR"
+                AUDIO_FLAG=""
+                [ -s "public/audio/${ep}.mp3" ] && AUDIO_FLAG="--audio public/audio/${ep}.mp3"
+                node scripts/finalize_manim.mjs --input "$RAW_MP4" --output "output/${ep}.mp4" $AUDIO_FLAG $DUR_FLAG
                 echo "::endgroup::"
               else
                 echo "::group::Video Render for $ep (engine=$EFFECTIVE_ENGINE)"

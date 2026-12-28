@@ -59,6 +59,8 @@ CLONE_VOCAL_AF = (
     "loudnorm=I=-14:TP=-1.5:LRA=6"
 )
 HUMAN_DENOISE_PREFIX = "afftdn=nf=-25,"
+# Clean un-compressed voice prep when scripts/render.mjs performs the single final 2-pass -14 LUFS master
+RAW_VOICE_AF = "highpass=f=70:poles=2,alimiter=limit=0.95:attack=5:release=50"
 
 # Word-boundary phonetic respellings so Kokoro / edge-tts pronounce C/C++ & Tinoc cleanly
 # while captions and .srt subtitles restore the exact original spelling.
@@ -123,45 +125,80 @@ SPOKEN_REPLACEMENTS = [
     (r"\b96\.6%", "ninety six point six percent"),
     (r"\b3D\b", "three D"),
     (r"\b1999\b", "nineteen ninety nine"),
-    # Tinoc legacy terms
+    (r"\bSIMD\b", "sim-dee"),
+    (r"\bAPI\b", "A P I"),
+    (r"\bCPU\b", "C P U"),
+    (r"\bGPU\b", "G P U"),
+    (r"\bVRAM\b", "V ram"),
+    (r"\bLaTeX\b", "lah-tek"),
+    (r"\bO\(1\)", "big O of one"),
+    (r"\bO\(n\)", "big O of n"),
+    (r"\bO\(log n\)", "big O of log n"),
+    (r"\bO\(n log n\)", "big O of n log n"),
+    (r"\bTermux\b", "Ter-mucks"),
+    (r"\bMAX PLAYERS\b", "max players"),
+    (r"\bletter A\b", "letter Ay"),
+]
+
+# Scoped Tinoc-only spoken replacements (enabled only when meta.json vocab == "tinoc" or legacy ep*/long01 slug)
+TINOC_SPOKEN_REPLACEMENTS = [
     (r"\bTinoc's\b", "Tinawk's"),
     (r"\btinoc's\b", "tinawk's"),
     (r"\bTinoc\b", "Tinawk"),
     (r"\btinoc\b", "tinawk"),
     (r"\bmut\b", "mute"),
-    (r"\bTermux\b", "Ter-mucks"),
-    (r"\bMAX PLAYERS\b", "max players"),
     (r"\bat bit cast\b", "at-bit-cast"),
     (r"\bat size of\b", "at-size-of"),
     (r"\bat align of\b", "at-align-of"),
     (r"\bat cast\b", "at-cast"),
-    (r"\bletter A\b", "letter Ay"),
 ]
 
 CAPTION_RESTORE = {
-    "tinawk": "Tinoc",
-    "tinawk's": "Tinoc's",
-    "mute": "mut",
     "ter-mucks": "Termux",
     "mal-lock": "malloc",
     "zigg": "Zig",
     "ex-tern": "extern",
     "pre-processor": "preprocessor",
     "pre-processed": "preprocessed",
-    "s-t-r": "str",
-    "at-bit-cast": "@bit_cast",
-    "at-size-of": "@size_of",
-    "at-align-of": "@align_of",
-    "at-cast": "@cast",
+    "sim-dee": "SIMD",
+    "lah-tek": "LaTeX",
     "ay": "A",
     "l-s-p": "LSP",
     "c-l-i": "CLI",
     "lib-t-c-c": "libtcc",
     "j-i-t": "JIT",
-    "dot-t-n-c": ".tnc",
     "i-o": "IO",
     "c-c": "--cc",
 }
+
+TINOC_CAPTION_RESTORE = {
+    "tinawk": "Tinoc",
+    "tinawk's": "Tinoc's",
+    "mute": "mut",
+    "s-t-r": "str",
+    "at-bit-cast": "@bit_cast",
+    "at-size-of": "@size_of",
+    "at-align-of": "@align_of",
+    "at-cast": "@cast",
+    "dot-t-n-c": ".tnc",
+}
+
+_ACTIVE_VOCAB = "core"
+
+
+def set_active_vocab(vocab: str) -> None:
+    global _ACTIVE_VOCAB
+    _ACTIVE_VOCAB = (vocab or "core").strip().lower()
+
+
+def resolve_episode_vocab(slug: str, meta: dict) -> str:
+    explicit = str(meta.get("vocab", "")).strip().lower()
+    if explicit:
+        return explicit
+    s = slug.lower()
+    if s.startswith(("ep0", "ep1", "ep2", "long01")) or "tinoc" in s:
+        return "tinoc"
+    return "core"
 
 
 def sha256_files(paths: list[Path]) -> str:
@@ -219,17 +256,19 @@ def fmt_srt_time(sec: float) -> str:
 
 
 def apply_spoken_fixes(text: str) -> str:
-    for pattern, dst in SPOKEN_REPLACEMENTS:
+    rules = SPOKEN_REPLACEMENTS + (TINOC_SPOKEN_REPLACEMENTS if _ACTIVE_VOCAB == "tinoc" else [])
+    for pattern, dst in rules:
         text = re.sub(pattern, dst, text)
     return text
 
 
 def restore_caption_word(word: str) -> str:
+    restore_map = CAPTION_RESTORE if _ACTIVE_VOCAB != "tinoc" else {**CAPTION_RESTORE, **TINOC_CAPTION_RESTORE}
     m = re.match(r"^([^A-Za-z0-9]*)([A-Za-z0-9'-]+)([^A-Za-z0-9]*)$", word)
     if not m:
-        return CAPTION_RESTORE.get(word.lower(), word)
+        return restore_map.get(word.lower(), word)
     lead, core, trail = m.groups()
-    restored = CAPTION_RESTORE.get(core.lower())
+    restored = restore_map.get(core.lower())
     return f"{lead}{restored}{trail}" if restored is not None else word
 
 
@@ -1358,11 +1397,17 @@ def master_final_mp3(
     bg_music: Path | None = None,
     bg_db: float = -34.0,
     voice_clone: bool = False,
+    pre_master: bool = False,
 ) -> None:
     final_mp3.parent.mkdir(parents=True, exist_ok=True)
-    base_af = CLONE_VOCAL_AF if voice_clone else (
-        STUDIO_VOCAL_AF if apply_studio_eq else "loudnorm=I=-14:TP=-1.5:LRA=11"
-    )
+    if pre_master:
+        base_af = CLONE_VOCAL_AF if voice_clone else (
+            STUDIO_VOCAL_AF if apply_studio_eq else "loudnorm=I=-14:TP=-1.5:LRA=11"
+        )
+    else:
+        # Leave heavy EQ, compression, and 2-pass -14 LUFS mastering to scripts/render.mjs
+        # so audio is never double-mastered.
+        base_af = RAW_VOICE_AF
     af = (HUMAN_DENOISE_PREFIX if denoise else "") + base_af
     if bg_music and bg_music.exists():
         # Mix subtle ambient track looped underneath the mastered vocal track
@@ -1404,6 +1449,7 @@ def concat_audio_sample_accurate(
     bg_music: Path | None = None,
     bg_db: float = -34.0,
     voice_clone: bool = False,
+    pre_master: bool = False,
 ) -> tuple[list[tuple[float, float]], float]:
     if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
         raise RuntimeError("ffmpeg and ffprobe are required.")
@@ -1461,7 +1507,7 @@ def concat_audio_sample_accurate(
             ["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(concat_list), "-c", "copy", str(merged_wav)],
             check=True,
         )
-        master_final_mp3(merged_wav, final_mp3, apply_studio_eq=apply_studio_eq, bg_music=bg_music, bg_db=bg_db, voice_clone=voice_clone)
+        master_final_mp3(merged_wav, final_mp3, apply_studio_eq=apply_studio_eq, bg_music=bg_music, bg_db=bg_db, voice_clone=voice_clone, pre_master=pre_master)
         return offsets, cursor
 
 
@@ -1494,6 +1540,8 @@ async def process_episode(
     force: bool = False,
     cli_engine: str | None = None,
     cli_audio: str | None = None,
+    commercial_safe: bool = False,
+    pre_master: bool = False,
 ) -> None:
     slug = ep_dir.name
     meta_path = ep_dir / "meta.json"
@@ -1505,8 +1553,27 @@ async def process_episode(
     script = json.loads(script_path.read_text(encoding="utf-8"))
     beats_in = script["beats"] if isinstance(script, dict) else script
 
+    set_active_vocab(resolve_episode_vocab(slug, meta))
+
     custom_audio = detect_custom_audio(ep_dir, meta, cli_audio)
-    engine = cli_engine or meta.get("engine") or ("audio" if custom_audio else "edge")
+    engine = cli_engine or meta.get("engine") or ("audio" if custom_audio else "qwen3")
+
+    enforce_commercial = commercial_safe or os.environ.get("COMMERCIAL_SAFE", "").strip().lower() in ("1", "true", "yes")
+    if enforce_commercial:
+        if engine == "edge":
+            raise RuntimeError(
+                "[tts] --commercial-safe blocked engine='edge' (unofficial Microsoft Edge TTS has no commercial YouTube license). "
+                "Use engine='qwen3' (Apache 2.0), 'pocket', 'kokoro', 'audio', or a paid Fish Audio plan."
+            )
+        if engine == "fish":
+            fish_model = str(meta.get("fishModel") or os.environ.get("FISH_MODEL") or "s3-pro-free").strip().lower()
+            if fish_model.endswith("-free"):
+                raise RuntimeError(
+                    f"[tts] --commercial-safe blocked Fish Audio free model '{fish_model}' (personal use only per Fish Audio terms). "
+                    "Upgrade to Fish Audio Plus (non-free model) or switch to 'qwen3' (Apache 2.0) / 'pocket' / 'audio'."
+                )
+
+    use_pre_master = bool(pre_master or meta.get("preMasterTts", False))
     bg_music, bg_db = resolve_bg_music(meta)
 
     gen_dir = ep_dir / "generated"
@@ -1678,7 +1745,7 @@ async def process_episode(
             beat_items: list[tuple[Path, float, float]] = []
 
             fallback_voice = meta.get("fallbackVoice", "am_fenrir")
-            active_engine = "edge" if engine == "auto" else engine
+            active_engine = "qwen3" if engine == "auto" else engine
 
             single_pass_wav: Path | None = None
             remote_gpu_wavs: list[Path] | None = None
@@ -1973,6 +2040,7 @@ async def process_episode(
                     bg_music=bg_music,
                     bg_db=bg_db,
                     voice_clone=(engine in ("pocket", "qwen3", "fish")),
+                    pre_master=use_pre_master,
                 )
                 if engine in ("pocket", "qwen3", "fish"):
                     vp = resolve_voice_prompt(ep_dir, meta)
@@ -2001,6 +2069,7 @@ async def process_episode(
     render_data = {
         "slug": slug,
         "ttsHash": cur_hash,
+        "ttsPreMastered": use_pre_master,
         "meta": meta,
         "audioSrc": f"/audio/{slug}.mp3",
         "totalDuration": round(total_dur, 4),
@@ -2023,8 +2092,10 @@ async def main() -> None:
     parser = argparse.ArgumentParser(description="Multi-engine TTS & audio sync for tinoc_videos")
     parser.add_argument("episode", help="Path to episode directory (e.g. episodes/cpp01-why-cpp-failed-better-c)")
     parser.add_argument("--force", action="store_true", help="Force regeneration even if cached")
-    parser.add_argument("--engine", choices=["qwen3", "pocket", "kokoro", "audio", "edge"], default=None, help="Override meta.json engine")
+    parser.add_argument("--engine", choices=["fish", "qwen3", "pocket", "kokoro", "audio", "edge"], default=None, help="Override meta.json engine")
     parser.add_argument("--audio", default=None, help="Path to custom .wav/.m4a/.mp3 voiceover (implies --engine audio)")
+    parser.add_argument("--commercial-safe", action="store_true", help="Block non-commercial engines (edge, fish *-free models)")
+    parser.add_argument("--pre-master", action="store_true", help="Apply full EQ/loudnorm inside tts.py (useful for voice_only standalone exports)")
     parser.add_argument("--compare-video", default=None, help="Compare a rendered MP4 audio track against reference voice and exit")
     args = parser.parse_args()
 
@@ -2047,7 +2118,7 @@ async def main() -> None:
             print(f"[tts] --compare-video skipped (ref={vp}, video={vid})")
         return
     engine = "audio" if args.audio and not args.engine else args.engine
-    await process_episode(ep_dir, force=args.force, cli_engine=engine, cli_audio=args.audio)
+    await process_episode(ep_dir, force=args.force, cli_engine=engine, cli_audio=args.audio, commercial_safe=args.commercial_safe, pre_master=args.pre_master)
 
 
 if __name__ == "__main__":
