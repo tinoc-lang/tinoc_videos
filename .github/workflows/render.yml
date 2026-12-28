@@ -1,31 +1,6 @@
 name: Render Videos (Revideo + HyperFrames Dual-Engine + Cached TTS)
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'episodes/**'
-      - '!episodes/**/*.md'
-      - '!episodes/**/*.txt'
-      - 'voices/**'
-      - '!voices/**/*.md'
-      - '!voices/**/*.txt'
-      - 'src/**'
-      - 'hyperframes/**'
-      - 'public/fonts/**'
-      - 'public/sfx/**'
-      - 'scripts/tts.py'
-      - 'scripts/fish_audio_tts.py'
-      - 'scripts/hf_qwen3_gpu.py'
-      - 'scripts/kaggle_tts_bridge.py'
-      - 'scripts/render.mjs'
-      - 'scripts/finalize_manim.mjs'
-      - 'scripts/qa.mjs'
-      - 'requirements-ci.txt'
-      - 'scripts/srt-to-hf-transcript.mjs'
-      - 'scripts/detect_changed.py'
-      - '.github/workflows/render.yml'
-      - 'package.json'
   workflow_dispatch:
     inputs:
       episode:
