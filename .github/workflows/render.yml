@@ -51,9 +51,13 @@ on:
         type: boolean
         default: false
       voice_only:
-        description: 'Generate ONLY the cloned voiceover MP3 + SRT (~1-2 min, skips video render)'
+        description: 'Generate ONLY the cloned voiceover MP3 + SRT + timings (~1-2 min, skips video render)'
         type: boolean
         default: false
+      split_parts:
+        description: 'With voice_only=true, split voiceover into N beat-aligned parts (e.g. 10 for a 10-min video; 0 = single file)'
+        required: false
+        default: '0'
       engine_override:
         description: 'Optional TTS engine override (leave blank to use meta.json, or set fish/qwen3/pocket/kokoro/edge)'
         required: false
@@ -352,6 +356,12 @@ jobs:
               fi
               "$PYBIN" scripts/tts.py "episodes/$ep" $FORCE_FLAG $TTS_ENGINE_FLAG $COMMERCIAL_FLAG $PRE_MASTER_FLAG
               cp "public/audio/${ep}.mp3" "output/${ep}.mp3"
+              if [ -s "episodes/${ep}/generated/render_data.json" ]; then
+                cp "episodes/${ep}/generated/render_data.json" "output/${ep}.render_data.json"
+              fi
+              if [ "${{ inputs.voice_only }}" = "true" ] && [ "${{ inputs.split_parts }}" != "" ] && [ "${{ inputs.split_parts }}" != "0" ]; then
+                "$PYBIN" scripts/split_voice_parts.py "$ep" --parts "${{ inputs.split_parts }}"
+              fi
               echo "::endgroup::"
             else
               echo "::notice::Skipping TTS for $ep (voiceless=$EP_VOICELESS)"
@@ -407,7 +417,7 @@ jobs:
             output/*.mp4
             output/*.mp3
             output/*.srt
-            output/*.qa.json
+            output/*.json
           if-no-files-found: error
           retention-days: 30
 
@@ -416,17 +426,32 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="latest-renders"
-          if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --title "Latest Rendered Videos" --notes "Auto-rendered 1080p60 videos, voiceover MP3s, SRT captions & QA reports."
+          if [ "${{ inputs.voice_only }}" = "true" ]; then
+            TAG="latest-voices"
+            if ! gh release view "$TAG" >/dev/null 2>&1; then
+              gh release create "$TAG" --title "Latest Voiceovers & Parts" --notes "Voice-only MP3s, beat-aligned part splits, SRT captions, and word-timing JSONs for StaticCast."
+            fi
+            for f in output/*.mp3 output/*.srt output/*.json; do
+              [ -e "$f" ] && gh release upload "$TAG" "$f" --clobber
+            done
+            echo "### Voiceover Release Ready" >> "$GITHUB_STEP_SUMMARY"
+            echo "Download from **Releases -> [latest-voices](https://github.com/${{ github.repository }}/releases/tag/latest-voices)**." >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            for f in output/*.mp3 output/*.srt output/*.json; do
+              [ -e "$f" ] && echo "- \`$(basename "$f")\` ($(du -h "$f" | cut -f1))" >> "$GITHUB_STEP_SUMMARY"
+            done
+          else
+            TAG="latest-renders"
+            if ! gh release view "$TAG" >/dev/null 2>&1; then
+              gh release create "$TAG" --title "Latest Rendered Videos" --notes "Auto-rendered 1080p60 videos, voiceover MP3s, SRT captions & QA reports."
+            fi
+            for f in output/*.mp4 output/*.mp3 output/*.srt output/*.qa.json; do
+              [ -e "$f" ] && gh release upload "$TAG" "$f" --clobber
+            done
+            echo "### Rendered Output Ready" >> "$GITHUB_STEP_SUMMARY"
+            echo "Download from **Releases -> [latest-renders](https://github.com/${{ github.repository }}/releases/tag/latest-renders)**." >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            for f in output/*.mp4 output/*.mp3 output/*.srt output/*.qa.json; do
+              [ -e "$f" ] && echo "- \`$(basename "$f")\` ($(du -h "$f" | cut -f1))" >> "$GITHUB_STEP_SUMMARY"
+            done
           fi
-          for f in output/*.mp4 output/*.mp3 output/*.srt output/*.qa.json; do
-            [ -e "$f" ] && gh release upload "$TAG" "$f" --clobber
-          done
-
-          echo "### Rendered Output Ready" >> "$GITHUB_STEP_SUMMARY"
-          echo "Download from **Releases -> [latest-renders](https://github.com/${{ github.repository }}/releases/tag/latest-renders)**." >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          for f in output/*.mp4 output/*.mp3 output/*.srt output/*.qa.json; do
-            [ -e "$f" ] && echo "- \`$(basename "$f")\` ($(du -h "$f" | cut -f1))" >> "$GITHUB_STEP_SUMMARY"
-          done
