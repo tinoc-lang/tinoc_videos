@@ -170,6 +170,14 @@ jobs:
           path: .venv
           key: py-venv-v3-${{ runner.os }}-${{ hashFiles('.github/workflows/render.yml', 'requirements-ci.txt') }}
 
+      - name: Cache Manim Python virtualenv (.venv-manim)
+        id: manim_cache
+        if: steps.detect.outputs.episodes != '' && inputs.voice_only != true
+        uses: actions/cache@v4
+        with:
+          path: .venv-manim
+          key: manim-venv-v1-${{ runner.os }}
+
       - name: Install system deps (FFmpeg + Chromium libs + fonts)
         if: steps.detect.outputs.episodes != ''
         run: |
@@ -226,27 +234,34 @@ jobs:
             npx --prefix hyperframes hyperframes browser ensure || true
           fi
 
-      - name: Ensure Puppeteer Chrome browser is installed (for Revideo)
+      - name: Ensure Puppeteer Chrome browser is installed (skipped when cached)
         if: steps.detect.outputs.episodes != '' && inputs.voice_only != true && inputs.render_engine != 'hyperframes'
-        run: npx puppeteer browsers install chrome
+        run: |
+          if [ "${{ steps.cache.outputs.cache-hit }}" = "true" ] && [ -d "$HOME/.cache/puppeteer/chrome" ] && [ -n "$(ls -A "$HOME/.cache/puppeteer/chrome" 2>/dev/null)" ]; then
+            echo "[ci] Puppeteer Chrome cache hit — skipping browser download."
+          else
+            npx puppeteer browsers install chrome
+          fi
 
-      - name: Install Manim + LaTeX (only when a queued episode uses renderEngine=manim)
+      - name: Install Manim + LaTeX (only when a queued episode uses manim or manimClips)
         if: steps.detect.outputs.episodes != '' && inputs.voice_only != true
         run: |
           NEED_MANIM="false"
           for ep in ${{ steps.detect.outputs.episodes }}; do
-            ENG=$(python3 -c 'import json,os,sys; p=sys.argv[1]; d=json.load(open(p)) if os.path.exists(p) else {}; print(str(d.get("renderEngine","")).lower())' "episodes/${ep}/meta.json")
-            if [ "$ENG" = "manim" ] || [ "${{ inputs.render_engine }}" = "manim" ]; then
+            HAS_M=$(python3 -c 'import json,os,sys; p=sys.argv[1]; d=json.load(open(p)) if os.path.exists(p) else {}; print("true" if str(d.get("renderEngine","")).lower()=="manim" or bool(d.get("manimClips")) else "false")' "episodes/${ep}/meta.json")
+            if [ "$HAS_M" = "true" ] || [ "${{ inputs.render_engine }}" = "manim" ]; then
               NEED_MANIM="true"
             fi
           done
           if [ "$NEED_MANIM" = "true" ]; then
-            echo "::group::Installing Manim + LaTeX"
+            echo "::group::Installing Manim + LaTeX (cached venv=${{ steps.manim_cache.outputs.cache-hit }})"
             sudo apt-get update -qq
             sudo apt-get install -y -qq libcairo2-dev libpango1.0-dev pkg-config python3-dev texlive-latex-base texlive-latex-extra texlive-fonts-recommended dvipng dvisvgm
-            python3 -m venv .venv-manim || true
-            .venv-manim/bin/python -m pip install --quiet --upgrade pip
-            .venv-manim/bin/python -m pip install --quiet manim
+            if [ ! -x ".venv-manim/bin/manim" ]; then
+              python3 -m venv .venv-manim || true
+              .venv-manim/bin/python -m pip install --quiet --upgrade pip
+              .venv-manim/bin/python -m pip install --quiet manim
+            fi
             echo "::endgroup::"
           fi
 
@@ -337,6 +352,7 @@ jobs:
                 node scripts/finalize_manim.mjs --input "$RAW_MP4" --output "output/${ep}.mp4" $AUDIO_FLAG $DUR_FLAG
                 echo "::endgroup::"
               else
+                python3 scripts/render_manim_clips.py "episodes/${ep}/meta.json"
                 echo "::group::Video Render for $ep (engine=$EFFECTIVE_ENGINE)"
                 EP_RENDER_ENGINE_FLAG="$RENDER_ENGINE_FLAG"
                 [ -z "$EP_RENDER_ENGINE_FLAG" ] && [ -n "$EFFECTIVE_ENGINE" ] && EP_RENDER_ENGINE_FLAG="--engine $EFFECTIVE_ENGINE"
@@ -348,7 +364,7 @@ jobs:
                 echo "::error::Expected output/${ep}.mp4 was not generated!"
                 exit 1
               fi
-              node scripts/qa.mjs "output/${ep}.mp4" --json "output/${ep}.qa.json"
+              node scripts/qa.mjs "output/${ep}.mp4" --json "output/${ep}.qa.json" --strict
             fi
           done
           ls -lh output/

@@ -51,7 +51,61 @@ function findWordTimeMs(beat, regex, fallbackRatio) {
  * All levels are relative to -3.0 dBFS peak-normalized WAVs in public/sfx/.
  * Returns [{ file, delayMs, gainDb }].
  */
+function buildDeclarativeSfxEvents(renderData) {
+  const beats = renderData.beats || [];
+  const rawCues = [];
+
+  // 1. Top-level meta.sfxCues
+  if (Array.isArray(renderData.meta?.sfxCues)) {
+    for (const cue of renderData.meta.sfxCues) {
+      rawCues.push({ cue, beat: typeof cue.beatIndex === 'number' ? beats[cue.beatIndex] : null });
+    }
+  }
+  // 2. Per-beat beat.sfxCues (from script.json)
+  for (const beat of beats) {
+    if (Array.isArray(beat.sfxCues)) {
+      for (const cue of beat.sfxCues) {
+        rawCues.push({ cue, beat });
+      }
+    }
+  }
+  if (rawCues.length === 0) return null;
+
+  const events = [];
+  for (const { cue, beat } of rawCues) {
+    if (!cue || !cue.file) continue;
+    const file = cue.file.endsWith('.wav') ? cue.file : `${cue.file}.wav`;
+    let delayMs = 0;
+    if (typeof cue.delayMs === 'number') {
+      delayMs = Math.round(cue.delayMs);
+    } else if (beat && cue.atWord) {
+      const rx = new RegExp(cue.atWord, 'i');
+      delayMs = findWordTimeMs(beat, rx, typeof cue.fallbackFrac === 'number' ? cue.fallbackFrac : 0.5);
+    } else if (beat && cue.atBeatStart) {
+      delayMs = Math.round((beat.start || 0) * 1000);
+    } else if (beat) {
+      delayMs = Math.round(((beat.start || 0) + (beat.duration || 0) * (typeof cue.fallbackFrac === 'number' ? cue.fallbackFrac : 0.5)) * 1000);
+    }
+    if (typeof cue.offsetMs === 'number') {
+      delayMs = Math.max(0, delayMs + Math.round(cue.offsetMs));
+    }
+    events.push({
+      file,
+      delayMs,
+      gainDb: typeof cue.gainDb === 'number' ? cue.gainDb : -15,
+    });
+  }
+
+  const maxMs = Math.max(0, Math.round((renderData.totalDuration || 600) * 1000) - 50);
+  return events
+    .filter((ev) => ev.delayMs >= 0 && ev.delayMs <= maxMs && fs.existsSync(path.join(SFX_DIR, ev.file)))
+    .sort((a, b) => a.delayMs - b.delayMs);
+}
+
 function buildSfxEvents(slug, renderData) {
+  const declarative = buildDeclarativeSfxEvents(renderData);
+  if (declarative !== null) return declarative;
+
   if (slug === 'math02-short-coin-paradox') {
     const beats = renderData.beats || [];
     const [b0, b1, b2, b3, b4, b5] = beats;

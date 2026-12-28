@@ -5,9 +5,9 @@
 
 export const THEME = {
   // Deep matte charcoal background (zero distracting glows)
-  bg: '#111216',
+  bg: '#16161A',
   bgPureBlack: '#000000',
-  bgMinimal: '#141416',
+  bgMinimal: '#16161A',
   bgCard: '#1B1D24',
   bgHeader: '#22252F',
   bgTerminal: '#15171D',

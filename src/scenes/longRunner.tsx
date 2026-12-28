@@ -15,6 +15,7 @@ import type { RenderData } from '../shared/types';
 import { runCpp01WhyCppFailed } from './episodes/cpp01WhyCppFailed';
 import { runLong01 } from './episodes/long01';
 import { runGenericWide } from './episodes/genericWide';
+import { runMathCodeHybridWide } from './episodes/mathCodeHybridWide';
 
 /**
  * Modular 1920x1080 wide-screen scene router.
@@ -100,6 +101,8 @@ export default makeScene2D('longRunner', function* (view) {
   function* runSelectedEpisode() {
     if (key === 'cpp01WhyCppFailed' || key === 'cpp01-why-cpp-failed-better-c') {
       yield* runCpp01WhyCppFailed(data, hooks);
+    } else if (key === 'mathCodeHybridWide') {
+      yield* runMathCodeHybridWide(data, hooks);
     } else if (isLegacyLong01) {
       yield* runLong01(data, hooks);
     } else {

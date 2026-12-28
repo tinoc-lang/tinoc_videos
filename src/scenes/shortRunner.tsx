@@ -477,11 +477,11 @@ export default makeScene2D('shortRunner', function* (view) {
       ref={captionPillRef}
       x={0}
       y={isWide ? 455 : 495}
-      padding={[15, 30]}
-      radius={18}
-      fill={THEME.bgCaption}
-      stroke={THEME.border}
-      lineWidth={1.5}
+      padding={[10, 20]}
+      radius={0}
+      fill={null}
+      stroke={null}
+      lineWidth={0}
       opacity={0}
       alignItems={'center'}
       justifyContent={'center'}

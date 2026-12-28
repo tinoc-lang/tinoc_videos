@@ -18,10 +18,12 @@ import os from 'node:os';
 import path from 'node:path';
 
 function parseArgs(argv) {
-  const args = { video: null, jsonOut: null };
+  const args = { video: null, jsonOut: null, strict: false };
   for (let i = 2; i < argv.length; i++) {
     if (argv[i] === '--json' && argv[i + 1]) {
       args.jsonOut = argv[++i];
+    } else if (argv[i] === '--strict') {
+      args.strict = true;
     } else if (!args.video && !argv[i].startsWith('--')) {
       args.video = argv[i];
     }
@@ -38,7 +40,7 @@ function runFfmpegStderr(ffArgs) {
 }
 
 function main() {
-  const { video, jsonOut } = parseArgs(process.argv);
+  const { video, jsonOut, strict } = parseArgs(process.argv);
   if (!video || !fs.existsSync(video)) {
     console.error('Usage: node scripts/qa.mjs <video.mp4> [--json <report.json>]');
     process.exit(1);
@@ -166,9 +168,42 @@ function main() {
   }
   console.log(`Loop    : MSE=${report.loop.mse} | PSNR=${report.loop.psnrDb} dB`);
 
+  const failures = [];
+  if (report.video.color_space !== 'bt709' || report.video.color_primaries !== 'bt709' || report.video.color_transfer !== 'bt709') {
+    failures.push(`Missing BT.709 color tags (${report.video.color_space}/${report.video.color_transfer}/${report.video.color_primaries})`);
+  }
+  if (report.audio) {
+    const lufs = report.audio.loudness?.integratedLUFS;
+    const tp = report.audio.loudness?.truePeakDBFS;
+    if (typeof lufs === 'number' && Math.abs(lufs - (-14.0)) > 1.5) {
+      failures.push(`Integrated loudness out of spec: ${lufs} LUFS (target -14.0 +/- 1.5 LUFS)`);
+    }
+    if (typeof tp === 'number' && tp > -0.5) {
+      failures.push(`True peak clipping risk: ${tp} dBFS (max -0.5 dBFS)`);
+    }
+    if (typeof report.audio.avDiffMs === 'number' && report.audio.avDiffMs > 80) {
+      failures.push(`A/V duration drift too high: ${report.audio.avDiffMs}ms (max 80ms)`);
+    }
+    if (typeof report.audio.maxAbsLast16 === 'number' && report.audio.maxAbsLast16 > 120) {
+      failures.push(`EOF audio click detected: maxAbsLast16=${report.audio.maxAbsLast16} (max 120)`);
+    }
+  }
+  report.passed = failures.length === 0;
+  report.failures = failures;
+
   if (jsonOut) {
     fs.mkdirSync(path.dirname(path.resolve(jsonOut)), { recursive: true });
     fs.writeFileSync(path.resolve(jsonOut), JSON.stringify(report, null, 2) + '\n', 'utf-8');
+  }
+
+  if (failures.length > 0) {
+    console.error('[qa] QA violations detected:');
+    for (const f of failures) console.error(`  - ${f}`);
+    if (strict) {
+      process.exit(1);
+    }
+  } else {
+    console.log('[qa] PASS (all BT.709, loudness, A/V sync, and EOF click checks passed)');
   }
 }
 

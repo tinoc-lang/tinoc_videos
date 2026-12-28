@@ -6,3 +6,7 @@ output/
 __pycache__/
 *.pyc
 .tinoc/
+
+# Phase 4: Manim venv & pre-rendered hybrid clips
+.venv-manim/
+public/clips/

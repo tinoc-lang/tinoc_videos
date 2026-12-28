@@ -9,6 +9,21 @@ export interface CaptionChunk {
   start: number;
   end: number;
   words: TimedWord[];
+  /** Optional declarative layout for mathCodeHybridWide */
+  layout?: 'title' | 'bullets' | 'code' | 'manim' | 'split';
+  bullets?: string[];
+  caveat?: string;
+  manimClip?: string;
+  highlightWord?: string;
+  sfxCues?: Array<{
+    file: string;
+    atWord?: string;
+    atBeatStart?: boolean;
+    delayMs?: number;
+    offsetMs?: number;
+    fallbackFrac?: number;
+    gainDb?: number;
+  }>;
 }
 
 export interface EpisodeBeat {
@@ -35,7 +50,12 @@ export interface EpisodeMeta {
   title: string;
   format: 'short' | 'wide';
   /** TTS/audio engine: 'kokoro' (Kokoro-82M CPU), 'audio' (custom .wav/.m4a), or 'edge' (legacy edge-tts) */
-  engine?: 'qwen3' | 'pocket' | 'kokoro' | 'audio' | 'edge';
+  engine?: 'fish' | 'qwen3' | 'pocket' | 'kokoro' | 'audio' | 'edge';
+  vocab?: 'core' | 'tinoc';
+  kaggleCacheDataset?: string;
+  qwenUseFaster?: boolean;
+  qwenDtype?: string;
+  manimClips?: Array<{ entry: string; scene: string; out: string }>;
   qwenModel?: string;
   qwenLanguage?: string;
   qwenSpeed?: number;
