@@ -20,6 +20,7 @@ v5 Upgrades (cuts 2-min video from 15+ min down to ~1.5-2.5 min):
 
 from __future__ import annotations
 
+import sys
 import base64
 import json
 import os
