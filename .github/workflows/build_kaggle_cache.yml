@@ -1,0 +1,113 @@
+name: Build Kaggle Qwen3-TTS Offline Cache (Zero Phone Data)
+
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: 'Which Qwen3-TTS weights to cache in your private Kaggle Dataset'
+        required: true
+        default: 'both'
+        type: choice
+        options:
+          - both
+          - 0.6B
+          - 1.7B
+      dataset_slug:
+        description: 'Private Kaggle Dataset slug (created under your KAGGLE_USERNAME)'
+        required: true
+        default: 'tinoc-qwen3-tts-cache'
+
+jobs:
+  build-cache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Hugging Face Hub & Kaggle CLI
+        run: |
+          python3 -m pip install --quiet --upgrade pip
+          python3 -m pip install --quiet huggingface_hub kaggle six
+
+      - name: Download Qwen3-TTS weights + offline wheels (on GitHub runner, 0 MB phone data)
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          mkdir -p /tmp/kaggle_cache/models /tmp/kaggle_cache/wheels
+
+          # 1. Download offline wheels for Kaggle's Linux x86_64 Python 3.11 runtime
+          python3 -m pip download -d /tmp/kaggle_cache/wheels \
+            --no-deps qwen-tts soundfile scipy || true
+          python3 -m pip download -d /tmp/kaggle_cache/wheels \
+            --no-deps faster-qwen3-tts || true
+
+          # 2. Download Qwen3-TTS Hugging Face weights directly into dataset package
+          python3 - << 'PY'
+          import os
+          from huggingface_hub import snapshot_download
+
+          choice = "${{ inputs.models }}"
+          targets = []
+          if choice in ("0.6B", "both"):
+              targets.append("Qwen/Qwen3-TTS-12Hz-0.6B-Base")
+          if choice in ("1.7B", "both"):
+              targets.append("Qwen/Qwen3-TTS-12Hz-1.7B-Base")
+
+          for repo_id in targets:
+              safe = repo_id.replace("/", "--")
+              dst = f"/tmp/kaggle_cache/models/{safe}"
+              print(f"[cache-builder] Downloading {repo_id} -> {dst}...")
+              snapshot_download(repo_id=repo_id, local_dir=dst)
+          PY
+
+          du -sh /tmp/kaggle_cache /tmp/kaggle_cache/models/* /tmp/kaggle_cache/wheels
+
+      - name: Upload Private Kaggle Dataset (create or update version)
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          python3 - << 'PY'
+          import json, os, subprocess
+          from pathlib import Path
+
+          env = os.environ.copy()
+          username = (env.get("KAGGLE_USERNAME") or "").strip()
+          key = (env.get("KAGGLE_KEY") or "").strip()
+          token = (env.get("KAGGLE_API_TOKEN") or "").strip()
+          if key.startswith("KGAT_") and not token:
+              env["KAGGLE_API_TOKEN"] = key
+              env.pop("KAGGLE_KEY", None)
+          if not username:
+              raise RuntimeError("KAGGLE_USERNAME secret is required.")
+
+          slug = "${{ inputs.dataset_slug }}".strip()
+          ds_id = f"{username}/{slug}"
+          pkg = Path("/tmp/kaggle_cache")
+          meta = {
+              "title": slug,
+              "id": ds_id,
+              "licenses": [{"name": "apache-2.0"}],
+          }
+          (pkg / "dataset-metadata.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+
+          # Check if dataset already exists; update version if yes, create private dataset if no
+          chk = subprocess.run(["kaggle", "datasets", "status", ds_id], env=env, text=True, capture_output=True)
+          if chk.returncode == 0 and "ready" in (chk.stdout + chk.stderr).lower():
+              print(f"[cache-builder] Updating existing private dataset: {ds_id}")
+              cmd = ["kaggle", "datasets", "version", "-p", str(pkg), "-m", "Update Qwen3-TTS offline weights & wheels", "--dir-mode", "tar"]
+          else:
+              print(f"[cache-builder] Creating new private dataset: {ds_id}")
+              cmd = ["kaggle", "datasets", "create", "-p", str(pkg), "--dir-mode", "tar"]
+
+          subprocess.run(cmd, env=env, check=True)
+          print(f"[cache-builder] SUCCESS! Add repo variable KAGGLE_CACHE_DATASET={ds_id}")
+          PY
