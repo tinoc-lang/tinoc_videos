@@ -177,11 +177,11 @@
       "id": "b13_batch_nondeterminism",
       "layout": "manim",
       "manimClip": "/clips/float_ai/batch_divergence.mp4",
-      "caveat": "Qwen3-235B-A22B · 1,000 runs @ temp = 0 (Horace He, Sep 2025) · Fix requires batch-invariant RMSNorm, MatMul & Attention",
+      "caveat": "Qwen 3 235B-A22B · 1,000 runs @ temp = 0 (Horace He, Sep 2025) · Fix requires batch-invariant RMSNorm, MatMul & Attention",
       "sfxCues": [
         { "file": "sub_hit.wav", "atWord": "three", "gainDb": -13 }
       ],
-      "narration": "And now we can solve that AI mystery from the opening. For years, engineers blamed chaotic GPU threads for language models giving different answers at temperature zero. In September 2025, Horace He at Thinking Machines Lab proved that wasn't true. Individual GPU kernels are deterministic. The real culprit was floating-point non-associativity. When a server handles different numbers of users at once, the batch size changes—and the GPU slices its reductions into different chunks, adding the exact same floats in a slightly different order. Across a thousand runs of Qwen3-235B at temperature zero, the first hundred and two tokens matched word for word. At token one hundred three, a single rounding flip split the answer between Queens, New York and New York City—creating eighty unique completions from one deterministic prompt.",
+      "narration": "And now we can solve that AI mystery from the opening. For years, engineers blamed chaotic GPU threads for language models giving different answers at temperature zero. In September 2025, Horace He at Thinking Machines Lab proved that wasn't true. Individual GPU kernels are deterministic. The real culprit was floating-point non-associativity. When a server handles different numbers of users at once, the batch size changes—and the GPU slices its reductions into different chunks, adding the exact same floats in a slightly different order. Across a thousand runs of Qwen 3 235B at temperature zero, the first hundred and two tokens matched word for word. At token one hundred three, a single rounding flip split the answer between Queens, New York and New York City—creating eighty unique completions from one deterministic prompt.",
       "pause_after": 0.5
     },
     {

@@ -15,10 +15,20 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import re
 import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+
+
+def _sanitize_for_fish(text: str) -> str:
+    """Prevent Fish Audio from reading model-ID hyphens aloud as 'dash'."""
+    text = text.replace("Qwen3-235B", "Qwen 3 235B")
+    text = text.replace("DeepSeek-V3", "DeepSeek V3")
+    # General rule: Qwen3-72B, Llama3-8B, etc. -> space instead of hyphen
+    text = re.sub(r"\b([A-Z][A-Za-z]+\d+)-(\d+[A-Za-z]*)\b", r"\1 \2", text)
+    return text
 
 
 def _is_free_model(model: str) -> bool:
@@ -207,9 +217,10 @@ def run_fish_audio_batch(
         if not beat_text:
             beat_text = (beat.get("text") or "").strip()
 
+        tts_text = _sanitize_for_fish(beat_text)
         raw_bytes = _synth_one_beat(
             api_key=api_key,
-            text=beat_text,
+            text=tts_text,
             model=model,
             ref_bytes=ref_bytes,
             ref_text=ref_text,
@@ -221,10 +232,11 @@ def run_fish_audio_batch(
         raw_wav.write_bytes(raw_bytes)
 
         filters = [
-            "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03",
+            "silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.05",
             "areverse",
-            "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03",
+            "silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.10",
             "areverse",
+            "apad=pad_dur=0.12",
         ]
         if local_atempo is not None:
             filters.append(f"atempo={local_atempo:.4f}")
